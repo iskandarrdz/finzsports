@@ -1,0 +1,187 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Booking;
+use App\Models\Facility;
+use App\Models\GameMatch;
+use App\Models\RewardRedemption;
+use App\Models\User;
+use App\Services\BookingService;
+use App\Services\PaymentService;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/** Staff portal data (userRole = Admin). Everything is read from the MongoDB database. */
+class AdminController extends Controller
+{
+    /** GET /api/admin/overview */
+    public function overview(): JsonResponse
+    {
+        PaymentService::releaseExpiredHolds();
+
+        $thisMonth = now()->startOfMonth();
+        $lastMonth = now()->startOfMonth()->subMonth();
+        $paid = fn () => Booking::where('paymentStatus', 'Paid')->where('bookingStatus', '!=', 'Cancelled');
+        $inMonth = fn (Builder $q, Carbon $m) => $q->whereBetween('bookingDate', [$m->toDateString(), $m->copy()->endOfMonth()->toDateString()]);
+
+        $monthly = collect(range(5, 0))->map(function (int $ago) use ($paid, $inMonth) {
+            $m = now()->startOfMonth()->subMonths($ago);
+            $q = $inMonth($paid(), $m);
+
+            return ['month' => $m->format('M'), 'revenue' => round((float) (clone $q)->sum('totalAmount'), 2), 'bookings' => $q->count()];
+        });
+
+        $bySport = $paid()->with('facility')->get(['bookingID', 'facilityID', 'totalAmount'])
+            ->filter(fn (Booking $b) => $b->facility !== null)
+            ->groupBy(fn (Booking $b) => BookingService::sportOf($b->facility->facilityType))
+            ->map(fn ($rows, $sport) => ['sport' => $sport, 'bookings' => $rows->count(), 'revenue' => round((float) $rows->sum('totalAmount'), 2)])
+            ->values();
+
+        $today = BookingService::earliestDate(); // current operating day (until 02:00 it's still yesterday's session)
+        $schedule = Booking::with(['facility', 'user', 'match'])
+            ->where('bookingDate', $today)->where('bookingStatus', '!=', 'Cancelled')
+            ->orderBy('startTime')->get()
+            ->map(fn (Booking $b) => self::presentBooking($b));
+
+        // Matches whose paid court session hasn't ended yet
+        $activeMatches = MatchController::baseQuery(MatchController::recentDate())->where('matchStatus', '!=', 'Cancelled')->get()
+            ->filter(fn (GameMatch $m) => $m->booking && BookingService::endsAt($m->booking)->greaterThan(now()))
+            ->count();
+
+        return response()->json([
+            'success' => true,
+            'stats' => [
+                'members' => User::where('userRole', '!=', 'Admin')->count(),
+                'newMembers' => User::where('userRole', '!=', 'Admin')->where('dateAdded', '>=', $thisMonth)->count(),
+                'bookingsThisMonth' => $inMonth($paid(), $thisMonth)->count(),
+                'bookingsLastMonth' => $inMonth($paid(), $lastMonth)->count(),
+                'revenueThisMonth' => round((float) $inMonth($paid(), $thisMonth)->sum('totalAmount'), 2),
+                'revenueLastMonth' => round((float) $inMonth($paid(), $lastMonth)->sum('totalAmount'), 2),
+                'revenueTotal' => round((float) $paid()->sum('totalAmount'), 2),
+                'pendingPayments' => Booking::where('paymentStatus', 'Pending')->where('bookingStatus', '!=', 'Cancelled')->count(),
+                'activeMatches' => $activeMatches,
+                'vouchersToCollect' => RewardRedemption::where('status', '!=', 'Claimed')->where('expiresAt', '>', now())->count(),
+                'courts' => Facility::count(),
+                'courtsMaintenance' => Facility::where('status', 'Maintenance')->count(),
+            ],
+            'monthly' => $monthly,
+            'bySport' => $bySport,
+            'today' => ['date' => Carbon::parse($today)->format('D, M d'), 'bookings' => $schedule],
+            'recent' => Booking::with(['facility', 'user', 'match'])->orderByDesc('dateAdded')->limit(6)->get()
+                ->map(fn (Booking $b) => self::presentBooking($b)),
+        ]);
+    }
+
+    /** GET /api/admin/users?q=&role= */
+    public function users(Request $request): JsonResponse
+    {
+        // Paid bookings per member: count + amount spent
+        $paidByUser = Booking::where('paymentStatus', 'Paid')->get(['userID', 'totalAmount'])->groupBy('userID');
+
+        $users = User::query()
+            ->when($request->query('q'), fn ($q, $s) => $q->where(fn ($w) => $w
+                ->where('userFullName', 'like', "%$s%")->orWhere('username', 'like', "%$s%")
+                ->orWhere('userEmail', 'like', "%$s%")->orWhere('userPhone', 'like', "%$s%")))
+            ->when(in_array($request->query('role'), ['User', 'Admin'], true), fn ($q) => $q->where('userRole', $request->query('role')))
+            ->orderByDesc('dateAdded')
+            ->get()
+            ->map(fn (User $u) => [
+                'id' => $u->userID,
+                'ref' => 'USR-'.str_pad($u->userID, 3, '0', STR_PAD_LEFT),
+                'name' => $u->userFullName,
+                'username' => $u->username,
+                'email' => $u->userEmail,
+                'phone' => $u->userPhone,
+                'unit' => $u->residentUnit,
+                'role' => $u->userRole ?: 'User',
+                'points' => (int) $u->rewardPoints,
+                'bookings' => $paidByUser->get($u->userID)?->count() ?? 0,
+                'spent' => round((float) ($paidByUser->get($u->userID)?->sum('totalAmount') ?? 0), 2),
+                'joined' => Carbon::parse($u->dateAdded)->format('M d, Y'),
+            ]);
+
+        return response()->json(['success' => true, 'users' => $users]);
+    }
+
+    /** PUT /api/admin/users/{id}/role  {role: User|Admin} */
+    public function updateRole(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate(['role' => ['required', Rule::in(['User', 'Admin'])]]);
+        if ($id === $request->user()->userID) {
+            return response()->json(['success' => false, 'message' => 'You cannot change your own role.'], 422);
+        }
+
+        $user = User::findOrFail($id);
+        $user->forceFill(['userRole' => $data['role']])->save();
+
+        return response()->json(['success' => true, 'message' => "{$user->userFullName} is now ".($data['role'] === 'Admin' ? 'staff (Admin).' : 'a member.')]);
+    }
+
+    /** GET /api/admin/bookings?q=&status=&when=today|upcoming|past|all */
+    public function bookings(Request $request): JsonResponse
+    {
+        PaymentService::releaseExpiredHolds();
+        $today = BookingService::earliestDate();
+
+        $query = Booking::with(['facility', 'user', 'match'])
+            ->when($request->query('q'), fn ($q, $s) => $q->where(fn ($w) => $w
+                ->where('transactionID', 'like', "%$s%")
+                ->orWhere('bookingID', (int) (ltrim(preg_replace('/\D/', '', $s), '0') ?: -1))
+                ->orWhereIn('userID', User::where('userFullName', 'like', "%$s%")->orWhere('username', 'like', "%$s%")->pluck('userID')->all())
+                ->orWhereIn('facilityID', Facility::withTrashed()->where('facilityName', 'like', "%$s%")->pluck('facilityID')->all())))
+            ->when(in_array($request->query('status'), ['Confirmed', 'Pending', 'Cancelled'], true), fn ($q) => $q->where('bookingStatus', $request->query('status')))
+            ->when($request->query('status') === 'Refunded', fn ($q) => $q->where('paymentStatus', 'Refunded'));
+
+        match ($request->query('when', 'all')) {
+            'today' => $query->where('bookingDate', $today)->orderBy('startTime'),
+            'upcoming' => $query->where('bookingDate', '>=', $today)->orderBy('bookingDate')->orderBy('startTime'),
+            'past' => $query->where('bookingDate', '<', $today)->orderByDesc('bookingDate')->orderByDesc('startTime'),
+            default => $query->orderByDesc('bookingDate')->orderByDesc('startTime'),
+        };
+
+        $total = (clone $query)->count();
+        $bookings = $query->limit(200)->get()->map(fn (Booking $b) => self::presentBooking($b));
+
+        return response()->json(['success' => true, 'total' => $total, 'bookings' => $bookings]);
+    }
+
+    /** One booking row for the staff portal (also used by AdminBookingController). */
+    public static function presentBooking(Booking $b): array
+    {
+        $ends = BookingService::endsAt($b);
+
+        return [
+            'id' => $b->bookingID,
+            'ref' => 'BKG-'.str_pad($b->bookingID, 4, '0', STR_PAD_LEFT),
+            'txnID' => $b->transactionID,
+            'member' => $b->user?->userFullName,
+            'username' => $b->user?->username,
+            'facility' => $b->facility?->facilityName,
+            'sport' => BookingService::sportOf($b->facility?->facilityType ?? ''),
+            'date' => Carbon::parse($b->bookingDate)->format('M d, Y'),
+            'time' => BookingService::displayTime($b->startTime).' – '.BookingService::displayTime($b->endTime),
+            'amount' => round((float) $b->totalAmount, 2),
+            'paymentStatus' => $b->paymentStatus,
+            'bookingStatus' => $b->bookingStatus,
+            'isMatch' => $b->match !== null,
+            'matchTitle' => $b->match?->matchTitle,
+            'createdAt' => Carbon::parse($b->dateAdded)->format('M d, H:i'),
+            'isoDate' => $b->bookingDate,
+            'email' => $b->user?->userEmail,
+            'phone' => $b->user?->userPhone,
+            'source' => $b->source === 'Counter' ? 'Counter' : 'Online',
+            'checkedInAt' => $b->checkedInAt?->format('H:i'),
+            'cancelReason' => $b->cancelReason,
+            'cancelledAt' => $b->cancelledAt?->format('M d, H:i'),
+            // what staff can do with it right now
+            'canCancel' => $b->bookingStatus === 'Confirmed' && $ends->greaterThan(now()),
+            'canCheckIn' => $b->bookingStatus === 'Confirmed' && $b->paymentStatus === 'Paid' && ! $b->checkedInAt
+                && now()->between(BookingService::startsAt($b)->subHour(), $ends),
+        ];
+    }
+}

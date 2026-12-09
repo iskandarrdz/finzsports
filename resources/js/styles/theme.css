@@ -1,0 +1,320 @@
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --font-size: 16px;
+  --background: #ffffff;
+  --foreground: oklch(0.145 0 0);
+  --card: #ffffff;
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: #DC1F26;
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.0058 264.53);
+  --secondary-foreground: #030213;
+  --muted: #ececf0;
+  --muted-foreground: #717182;
+  --accent: #e9ebef;
+  --accent-foreground: #030213;
+  --destructive: #d4183d;
+  --destructive-foreground: #ffffff;
+  --border: rgba(0, 0, 0, 0.1);
+  --input: transparent;
+  --input-background: #f3f3f5;
+  --switch-background: #cbced4;
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --ring: #DC1F26;
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: #030213;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* Day mode extras: page/surface tokens and chart colours (also used by the night mode below) */
+:root {
+  --page: #F3F4F7;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --chart-grid: #EEF0F3;
+  --chart-tick: #6B7280;
+  --chart-tick-muted: #9CA3AF;
+  --chart-ink: #121216;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #E5E7EB;
+  --chart-tooltip-text: #121216;
+}
+
+/*
+ * NIGHT MODE (html.dark, toggled by app/theme.ts).
+ * Deep blue-grey surfaces with the FINZ red as accent. Text stays at WCAG AA contrast (4.5:1+).
+ * Rather than adding dark: variants to every class, the neutral slate scale is reversed here
+ * (text-slate-800 becomes light, bg-slate-50 becomes a dark surface...), so every page follows.
+ */
+.dark {
+  color-scheme: dark;
+
+  --page: #0E1014;        /* app background */
+  --surface: #161920;     /* cards, panels, headers */
+  --surface-2: #1D2129;   /* inputs, raised areas */
+
+  /* Neutral scale, reversed */
+  --color-slate-50: #1B1F27;
+  --color-slate-100: #222731;
+  --color-slate-200: #2C323D;
+  --color-slate-300: #3A414E;
+  --color-slate-400: #7C8494;
+  --color-slate-500: #9BA3B2;
+  --color-slate-600: #B5BCC8;
+  --color-slate-700: #CDD2DB;
+  --color-slate-800: #E2E5EB;
+  --color-slate-900: #EEF0F4;
+  --color-slate-950: #F7F8FA;
+
+  /* Soft status tints become deep tints */
+  --color-red-50: #2A1517;
+  --color-red-100: #3A1B1E;
+  --color-red-200: #5C2329;
+  --color-amber-50: #2A2112;
+  --color-amber-100: #3A2D14;
+  --color-amber-200: #5A4517;
+
+  /* Social match blue, lifted for dark backgrounds */
+  --color-match: #3B82F6;
+  --color-match-dark: #2563EB;
+  --color-match-soft: #18223A;
+
+  --chart-grid: #262B35;
+  --chart-tick: #9BA3B2;
+  --chart-tick-muted: #7C8494;
+  --chart-ink: #CDD2DB;
+  --chart-tooltip-bg: #1D2129;
+  --chart-tooltip-border: #2C323D;
+  --chart-tooltip-text: #EEF0F4;
+
+  /* shadcn/ui tokens (components/ui) */
+  --background: #0E1014;
+  --foreground: #EEF0F4;
+  --card: #161920;
+  --card-foreground: #EEF0F4;
+  --popover: #1D2129;
+  --popover-foreground: #EEF0F4;
+  --primary: #DC1F26;
+  --primary-foreground: #ffffff;
+  --secondary: #222731;
+  --secondary-foreground: #EEF0F4;
+  --muted: #222731;
+  --muted-foreground: #9BA3B2;
+  --accent: #222731;
+  --accent-foreground: #EEF0F4;
+  --destructive: #EF4444;
+  --destructive-foreground: #ffffff;
+  --border: #2C323D;
+  --input: #3A414E;
+  --input-background: #1D2129;
+  --switch-background: #3A414E;
+  --ring: #DC1F26;
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --chart-1: #DC1F26;
+  --chart-2: #3B82F6;
+  --chart-3: #F59E0B;
+  --chart-4: #A78BFA;
+  --chart-5: #34D399;
+  --sidebar: #121216;
+  --sidebar-foreground: #EEF0F4;
+  --sidebar-primary: #DC1F26;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #222731;
+  --sidebar-accent-foreground: #EEF0F4;
+  --sidebar-border: #2C323D;
+  --sidebar-ring: #DC1F26;
+}
+
+/* Colours that change in night mode must be real CSS variables (not inlined) */
+@theme {
+  --color-match: #2563EB;
+  --color-match-dark: #1E40AF;
+  --color-match-soft: #EBF1FE;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  /* FINZ Sports brand (from the logo): racing red + carbon black */
+  --color-brand-dark: #121216;
+  --color-brand-ink: #1C1C22;
+  --color-brand-primary: #DC1F26;
+  --color-brand-red-dark: #A3121A;
+  --color-brand-secondary: #FF9A9E;
+  --color-brand-cream: #F3F4F7;
+  --color-brand-unavailable: #C9CBD1;
+  /* Social matches get their own colour (blue, defined in the @theme block above) */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Inter", sans-serif;
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /**
+  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
+  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
+  */
+
+  html {
+    font-size: var(--font-size);
+  }
+
+  h1 {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  h3 {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  h4 {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  label {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  button {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  input {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-normal);
+    line-height: 1.5;
+  }
+}
+
+/* ---------- FINZ Sports shared look ---------- */
+@layer components {
+  /* Diagonal "speed stripe" background used on hero panels */
+  .bg-speed {
+    background-color: #121216;
+    background-image:
+      linear-gradient(115deg, transparent 0 72%, rgba(220,31,38,.95) 72% 79%, transparent 79% 81.5%, rgba(220,31,38,.55) 81.5% 84%, transparent 84%),
+      radial-gradient(circle at 15% 0%, rgba(255,255,255,.07), transparent 45%);
+  }
+  .bg-carbon {
+    background-color: #121216;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 6px),
+      radial-gradient(circle at 100% 0%, rgba(220,31,38,.35), transparent 50%);
+  }
+  /* Blue variants for social match screens */
+  .bg-speed-match {
+    background-color: #0F1424;
+    background-image:
+      linear-gradient(115deg, transparent 0 72%, rgba(37,99,235,.95) 72% 79%, transparent 79% 81.5%, rgba(37,99,235,.55) 81.5% 84%, transparent 84%),
+      radial-gradient(circle at 15% 0%, rgba(255,255,255,.08), transparent 45%);
+  }
+  .bg-carbon-match {
+    background-color: #0F1424;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 6px),
+      radial-gradient(circle at 100% 0%, rgba(37,99,235,.45), transparent 55%);
+  }
+  .skew-tag { transform: skewX(-12deg); }
+  .skew-tag > * { transform: skewX(12deg); display: inline-block; }
+}
+
+/*
+ * Night mode for the few brand classes whose meaning flips (white cards, dark headings, cream page).
+ * :where() keeps these at the same weight as the original class, so hover:/focus: styles still win.
+ */
+@layer utilities {
+  .dark :where(.bg-white, .lg\:bg-white) { background-color: var(--surface); }
+  .dark :where(.bg-white\/90) { background-color: color-mix(in srgb, var(--surface) 90%, transparent); }
+  .dark :where(.bg-brand-cream) { background-color: var(--page); }
+  .dark :where(.text-brand-dark, .text-brand-ink) { color: var(--color-slate-900); }
+  .dark :where(.bg-brand-dark) { background-color: #2B303B; }
+  .dark :where(.border-brand-dark\/15) { border-color: rgb(255 255 255 / 0.12); }
+  .dark :where(.border-l-brand-dark) { border-left-color: var(--color-slate-500); }
+  .dark :where(.ring-brand-dark, .ring-brand-dark\/25) { --tw-ring-color: #3A414E; }
+  .dark :where(.text-red-600, .text-red-700) { color: #F87171; }
+  .dark :where(.text-amber-700, .text-amber-800, .text-amber-900) { color: #FBBF24; }
+  .dark .hover\:text-brand-dark:hover { color: var(--color-slate-950); }
+}
+
+@layer base {
+  /* Form fields without their own background */
+  .dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .dark select,
+  .dark textarea { background-color: var(--surface-2); }
+  .dark ::selection { background: rgb(220 31 38 / 0.45); color: #fff; }
+  html { transition: background-color .2s ease; }
+}

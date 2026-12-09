@@ -1,0 +1,185 @@
+import { Navigate, Outlet, NavLink, Link, useNavigate, useLocation } from "react-router";
+import {
+  LayoutDashboard,
+  CalendarDays,
+  ListOrdered,
+  Users,
+  Gift,
+  UserCircle,
+  LogOut,
+  Bell,
+  Menu,
+  X,
+  Plus,
+  Star,
+  MailWarning,
+} from "lucide-react";
+import { isUnverified, needsVerifiedEmail, VERIFY_PAGE } from "../verification";
+import { ThemeToggle } from "../components/ThemeToggle";
+import { useEffect, useState } from "react";
+import { apiFetch } from "../api";
+import { useConfirm } from "../components/ConfirmDialog";
+import { Logo, Avatar, useCurrentUser, saveUser, titleCase } from "../components/brand";
+import { useNotifications } from "../notifications";
+
+const NAV = [
+  { name: "Dashboard", path: "/user/dashboard", icon: LayoutDashboard },
+  { name: "Book a Court", path: "/user/booking", icon: CalendarDays },
+  { name: "My Bookings", path: "/user/my-bookings", icon: ListOrdered },
+  { name: "Match Lobby", path: "/user/matches", icon: Users, match: true },
+  { name: "Rewards", path: "/user/rewards", icon: Gift },
+  { name: "Notifications", path: "/user/notifications", icon: Bell },
+  { name: "My Profile", path: "/user/profile", icon: UserCircle },
+];
+
+export default function UserLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
+  const user = useCurrentUser();
+  const { unread } = useNotifications();
+
+  // Keep the stored user (points, name...) fresh from the database
+  useEffect(() => {
+    if (!localStorage.getItem("token")) return;
+    apiFetch("/me").then((r) => r.json()).then((d) => d.success && d.user && saveUser(d.user)).catch(() => {});
+  }, [location.pathname]);
+
+  useEffect(() => setMobileMenuOpen(false), [location.pathname]);
+
+  if (!localStorage.getItem("token")) return <Navigate to="/" replace />;
+
+  // Booking and payment pages need a verified email: send the member to the pending page first
+  const unverified = isUnverified(user);
+  if (unverified && needsVerifiedEmail(location.pathname)) {
+    return <Navigate to={`${VERIFY_PAGE}?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  }
+
+  const logout = async () => {
+    if (!(await confirm({ title: "Log out?", message: <p>You'll need to sign in again to book or join matches.</p>, confirmText: "Log Out", tone: "danger" }))) return;
+    await apiFetch("/logout", { method: "POST" }).catch(() => {});
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/");
+  };
+
+  const current = NAV.find((n) => location.pathname.startsWith(n.path)) ?? (location.pathname === VERIFY_PAGE ? { name: "Verify Email" } : undefined);
+
+  return (
+    <div className="flex h-screen bg-brand-cream overflow-hidden font-sans text-slate-900">
+      {mobileMenuOpen && <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden" onClick={() => setMobileMenuOpen(false)} />}
+
+      {/* Sidebar */}
+      <aside className={`fixed inset-y-0 left-0 z-50 w-72 h-screen shrink-0 overflow-hidden bg-carbon text-slate-300 flex flex-col transform transition-transform duration-300 md:relative md:translate-x-0 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="relative px-6 pt-4 pb-3 border-b border-white/10 shrink-0">
+          <button className="md:hidden absolute right-4 top-4 text-slate-400 hover:text-white" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">
+            <X size={20} />
+          </button>
+          <Link to="/user/dashboard"><Logo variant="light" className="h-16 mx-auto" /></Link>
+        </div>
+
+        <div className="px-4 pt-4 shrink-0">
+          <Link to="/user/booking" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-brand-primary hover:bg-brand-red-dark text-white font-display text-lg font-bold uppercase italic tracking-wide shadow-lg shadow-brand-primary/30 transition-colors">
+            <Plus size={18} strokeWidth={3} /> Book Now
+          </Link>
+        </div>
+
+        {/* Static menu: sized to fit the screen, never scrolls */}
+        <nav className="flex-1 min-h-0 overflow-hidden py-3 px-3 space-y-0.5">
+          <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Menu</p>
+          {NAV.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.name}
+                to={item.path}
+                className={({ isActive }) =>
+                  `group relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                    isActive ? "bg-white/10 text-white" : "text-slate-400 hover:bg-white/5 hover:text-white"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className={`absolute left-0 top-2 bottom-2 w-1 rounded-r ${"match" in item ? "bg-match" : "bg-brand-primary"} transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`} />
+                    <Icon size={18} className={isActive ? ("match" in item ? "text-match" : "text-brand-primary") : ("match" in item ? "text-match/70" : "")} />
+                    {item.name}
+                    {item.path === "/user/notifications" && unread > 0 && (
+                      <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-brand-primary text-white text-[11px] font-bold flex items-center justify-center">{unread > 9 ? "9+" : unread}</span>
+                    )}
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <div className="px-4 py-3 border-t border-white/10 shrink-0">
+          <div className="flex items-center gap-3 rounded-xl">
+            <Avatar name={user?.userFullName} />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-white truncate">{titleCase(user?.userFullName) || "Member"}</p>
+              <p className="text-xs text-slate-400 truncate">@{user?.username}</p>
+            </div>
+            <button onClick={logout} title="Log out" className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-brand-primary transition-colors">
+              <LogOut size={18} />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <header className="h-16 bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 z-30">
+          <div className="flex items-center gap-3">
+            <button className="md:hidden p-2 -ml-2 text-brand-dark hover:bg-slate-100 rounded-lg" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu">
+              <Menu size={22} />
+            </button>
+            <Logo className="h-9 md:hidden" />
+            <div className="hidden md:block">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">Pura Kencana Clubhouse</p>
+              <h1 className="font-display text-xl font-bold uppercase italic text-brand-dark leading-tight">{current?.name ?? "FINZ Sports"}</h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 md:gap-3">
+            <ThemeToggle />
+            <Link to="/user/rewards" className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-dark text-white text-sm font-semibold hover:bg-black">
+              <Star size={14} className="text-amber-400 fill-amber-400" />
+              {(user?.rewardPoints ?? 0).toLocaleString()} pts
+            </Link>
+            <Link to="/user/notifications" className="relative p-2 rounded-full text-slate-600 hover:bg-slate-100 hover:text-brand-dark" aria-label="Notifications">
+              <Bell size={20} />
+              {unread > 0 && (
+                <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-primary text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
+            </Link>
+            <Link to="/user/profile" className="flex items-center gap-2 pl-2 md:pl-3 md:border-l border-slate-200">
+              <Avatar name={user?.userFullName} size="sm" />
+              <span className="hidden lg:block text-sm font-semibold text-slate-700 max-w-[160px] truncate">{titleCase(user?.userFullName).split(" ").slice(0, 2).join(" ")}</span>
+            </Link>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-auto">
+          {unverified && location.pathname !== VERIFY_PAGE && (
+            <div className="bg-brand-dark text-white">
+              <div className="max-w-7xl mx-auto px-4 md:px-8 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <MailWarning size={17} className="text-brand-primary shrink-0" />
+                <span className="flex-1 min-w-0">Verify <b className="break-all">{user?.userEmail}</b> to book courts and pay online.</span>
+                <Link to={VERIFY_PAGE} className="font-semibold text-white underline decoration-brand-primary decoration-2 underline-offset-4 hover:text-brand-primary">Verify now</Link>
+              </div>
+            </div>
+          )}
+          <div className="max-w-7xl mx-auto p-4 md:p-8">
+            <Outlet />
+          </div>
+        </main>
+      </div>
+      {confirmDialog}
+    </div>
+  );
+}

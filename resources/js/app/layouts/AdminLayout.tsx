@@ -1,0 +1,101 @@
+import { useState, useEffect } from "react";
+import { Navigate, Outlet, NavLink, useNavigate, useLocation } from "react-router";
+import { LayoutDashboard, Users, Building2, CalendarCheck, CalendarRange, ScanLine, LogOut, ShieldCheck, Menu, X, Tags } from "lucide-react";
+import { apiFetch } from "../api";
+import { useConfirm } from "../components/ConfirmDialog";
+import { Logo, Avatar, titleCase, useCurrentUser } from "../components/brand";
+import { ThemeToggle } from "../components/ThemeToggle";
+
+const NAV = [
+  { name: "Overview", path: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "Schedule", path: "/admin/dashboard/schedule", icon: CalendarRange },
+  { name: "Bookings", path: "/admin/dashboard/bookings", icon: CalendarCheck },
+  { name: "Voucher Counter", path: "/admin/dashboard/vouchers", icon: ScanLine },
+  { name: "Facilities", path: "/admin/dashboard/facilities", icon: Building2 },
+  { name: "Pricing", path: "/admin/dashboard/pricing", icon: Tags },
+  { name: "Members", path: "/admin/dashboard/users", icon: Users },
+];
+
+export default function AdminLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [confirm, confirmDialog] = useConfirm(); // hooks must run before the redirect below
+  const [open, setOpen] = useState(false);
+  const staff = useCurrentUser();
+
+  useEffect(() => setOpen(false), [location.pathname]);
+
+  // Only signed-in staff (userRole Admin) may use the admin portal
+  if (!localStorage.getItem("token") || staff?.userRole !== "Admin") {
+    return <Navigate to="/" replace />; // the one login page; staff are sent here after signing in
+  }
+
+  const logout = async () => {
+    if (!(await confirm({ title: "Log out of the staff portal?", confirmText: "Log Out", tone: "danger" }))) return;
+    await apiFetch("/logout", { method: "POST" }).catch(() => {});
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/");
+  };
+
+  const current = [...NAV].reverse().find((n) => location.pathname.startsWith(n.path));
+
+  return (
+    <div className="flex h-screen bg-brand-cream overflow-hidden font-sans text-slate-900">
+      {open && <div className="fixed inset-0 bg-black/60 z-40 md:hidden" onClick={() => setOpen(false)} />}
+
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 h-screen shrink-0 overflow-hidden bg-carbon text-slate-300 flex flex-col transition-transform md:relative md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="relative px-6 pt-4 pb-3 border-b border-white/10 shrink-0">
+          <button className="md:hidden absolute right-4 top-4 text-slate-400" onClick={() => setOpen(false)} aria-label="Close menu"><X size={20} /></button>
+          <Logo variant="light" className="h-14 mx-auto" />
+          <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-brand-primary">
+            <ShieldCheck size={13} /> Staff Portal
+          </p>
+        </div>
+
+        {/* Static menu: never scrolls */}
+        <nav className="flex-1 min-h-0 overflow-hidden py-4 px-3 space-y-0.5">
+          {NAV.map((item) => (
+            <NavLink key={item.name} to={item.path} end={item.path === "/admin/dashboard"}
+              className={({ isActive }) => `relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive ? "bg-white/10 text-white" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}>
+              {({ isActive }) => (
+                <>
+                  <span className={`absolute left-0 top-2 bottom-2 w-1 rounded-r bg-brand-primary ${isActive ? "opacity-100" : "opacity-0"}`} />
+                  <item.icon size={18} className={isActive ? "text-brand-primary" : ""} />
+                  {item.name}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="px-4 py-3 border-t border-white/10 flex items-center gap-3 shrink-0">
+          <Avatar name={staff.userFullName} />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-white truncate">{titleCase(staff.userFullName) || "Staff"}</p>
+            <p className="text-xs text-slate-400">Administrator</p>
+          </div>
+          <button onClick={logout} title="Log out" className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-brand-primary"><LogOut size={18} /></button>
+        </div>
+      </aside>
+
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center gap-3 px-4 md:px-8 shrink-0">
+          <button className="md:hidden p-2 -ml-2 hover:bg-slate-100 rounded-lg" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={22} /></button>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">FINZ Sports · Administration</p>
+            <h1 className="font-display text-xl font-bold uppercase italic text-brand-dark leading-tight">{current?.name}</h1>
+          </div>
+          <ThemeToggle className="ml-auto sm:ml-0 sm:order-last" />
+          <span className="hidden sm:block sm:ml-auto text-sm text-slate-500">
+            {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          </span>
+        </header>
+        <main className="flex-1 overflow-auto">
+          <div className="max-w-7xl mx-auto p-4 md:p-8"><Outlet /></div>
+        </main>
+      </div>
+      {confirmDialog}
+    </div>
+  );
+}
