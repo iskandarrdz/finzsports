@@ -41,7 +41,7 @@ class GameMatch extends MongoModel
         }
         $type = $this->booking?->facility?->facilityType;
 
-        return ($type ? \App\Services\BookingService::sportOf($type) : 'Social').' Session';
+        return __(':sport Session', ['sport' => $type ? \App\Services\BookingService::sportOf($type) : __('Social')]);
     }
 
     public function booking(): BelongsTo

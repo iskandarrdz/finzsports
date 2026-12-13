@@ -18,7 +18,7 @@ class CounterController extends Controller
     {
         $voucher = $this->find($code);
         if (! $voucher) {
-            return response()->json(['success' => false, 'message' => 'No voucher found with that code.'], 404);
+            return response()->json(['success' => false, 'message' => __('No voucher found with that code.')], 404);
         }
 
         return response()->json(['success' => true, 'voucher' => $this->present($voucher)]);
@@ -31,7 +31,7 @@ class CounterController extends Controller
             $voucher = RewardRedemption::where('voucherCode', $this->normalise($code))->first();
 
             if (! $voucher) {
-                return 'No voucher found with that code.';
+                return __('No voucher found with that code.');
             }
 
             // Two counters scanning the same voucher can't both hand it over
@@ -39,8 +39,8 @@ class CounterController extends Controller
             $voucher->refresh()->load(['reward', 'user']);
 
             return match ($voucher->displayStatus()) {
-                'Claimed' => 'This voucher was already collected on '.$voucher->claimedAt->format('M d, Y H:i').'.',
-                'Expired' => 'This voucher expired on '.$voucher->expiresAt->format('M d, Y H:i').'.',
+                'Claimed' => __('This voucher was already collected on :date.', ['date' => $voucher->claimedAt->translatedFormat('M d, Y H:i')]),
+                'Expired' => __('This voucher expired on :date.', ['date' => $voucher->expiresAt->translatedFormat('M d, Y H:i')]),
                 default => tap($voucher, fn ($v) => $v->update([
                     'status' => 'Claimed',
                     'claimedAt' => now(),
@@ -55,7 +55,7 @@ class CounterController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Voucher marked as collected. Please hand over: '.$result->reward->rewardName.'.',
+            'message' => __('Voucher marked as collected. Please hand over: :reward.', ['reward' => $result->reward->rewardName]),
             'voucher' => $this->present($result),
         ]);
     }

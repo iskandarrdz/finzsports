@@ -54,7 +54,7 @@ class AdminFacilityController extends Controller
             'upcomingBookings' => $upcoming->get($f->facilityID)?->count() ?? 0,
             'totalBookings' => (int) ($history[$f->facilityID] ?? 0),
             'revenue' => round((float) ($revenue[$f->facilityID] ?? 0), 2),
-            'archivedAt' => $f->deletedAt?->format('M d, Y'),
+            'archivedAt' => $f->deletedAt?->translatedFormat('M d, Y'),
         ];
 
         return response()->json([
@@ -91,13 +91,13 @@ class AdminFacilityController extends Controller
         if ($data['facilityType'] !== $facility->facilityType && ($n = $this->upcomingCount($id)) > 0) {
             return response()->json([
                 'success' => false,
-                'message' => "This court has {$n} upcoming booking".($n > 1 ? 's' : '').'. Its type can only be changed once they are finished or cancelled.',
+                'message' => trans_choice('This court has :n upcoming booking. Its type can only be changed once it is finished or cancelled.|This court has :n upcoming bookings. Its type can only be changed once they are finished or cancelled.', $n, ['n' => $n]),
             ], 422);
         }
 
         $facility->update($data);
 
-        return response()->json(['success' => true, 'message' => "{$facility->facilityName} was updated."]);
+        return response()->json(['success' => true, 'message' => __(':name was updated.', ['name' => $facility->facilityName])]);
     }
 
     /** PUT /api/admin/facilities/{id}/status  {status: Available|Maintenance} */
@@ -110,8 +110,8 @@ class AdminFacilityController extends Controller
         return response()->json([
             'success' => true,
             'message' => $data['status'] === 'Maintenance'
-                ? "{$facility->facilityName} is closed for maintenance. Members can no longer book it (existing bookings are kept)."
-                : "{$facility->facilityName} is open for booking again.",
+                ? __(':name is closed for maintenance. Members can no longer book it (existing bookings are kept).', ['name' => $facility->facilityName])
+                : __(':name is open for booking again.', ['name' => $facility->facilityName]),
         ]);
     }
 
@@ -123,19 +123,19 @@ class AdminFacilityController extends Controller
         if (($n = $this->upcomingCount($id)) > 0) {
             return response()->json([
                 'success' => false,
-                'message' => "{$facility->facilityName} still has {$n} upcoming booking".($n > 1 ? 's' : '').'. Cancel '.($n > 1 ? 'them' : 'it').' first, or close the court for maintenance instead.',
+                'message' => trans_choice(':name still has :n upcoming booking. Cancel it first, or close the court for maintenance instead.|:name still has :n upcoming bookings. Cancel them first, or close the court for maintenance instead.', $n, ['name' => $facility->facilityName, 'n' => $n]),
             ], 422);
         }
 
         if (Booking::where('facilityID', $id)->exists()) {
             $facility->delete(); // archive: booking history keeps pointing at it
 
-            return response()->json(['success' => true, 'archived' => true, 'message' => "{$facility->facilityName} was removed. Its past bookings are kept in the history, and you can restore it from Archived courts."]);
+            return response()->json(['success' => true, 'archived' => true, 'message' => __(':name was removed. Its past bookings are kept in the history, and you can restore it from Archived courts.', ['name' => $facility->facilityName])]);
         }
 
         $facility->forceDelete();
 
-        return response()->json(['success' => true, 'archived' => false, 'message' => "{$facility->facilityName} was deleted."]);
+        return response()->json(['success' => true, 'archived' => false, 'message' => __(':name was deleted.', ['name' => $facility->facilityName])]);
     }
 
     /** POST /api/admin/facilities/{id}/restore */
@@ -149,7 +149,7 @@ class AdminFacilityController extends Controller
         $facility->restore();
         $facility->update(['status' => 'Maintenance']); // staff reopen it once it's ready
 
-        return response()->json(['success' => true, 'message' => "{$facility->facilityName} was restored in Maintenance mode. Reopen it when it is ready for booking."]);
+        return response()->json(['success' => true, 'message' => __(':name was restored in Maintenance mode. Reopen it when it is ready for booking.', ['name' => $facility->facilityName])]);
     }
 
     private function validated(Request $request): array
@@ -161,7 +161,7 @@ class AdminFacilityController extends Controller
             'capacity' => ['required', 'integer', 'min:1', 'max:50'],
             'description' => ['nullable', 'string', 'max:300'],
         ], [
-            'facilityType.in' => 'Choose a court type from the list.',
+            'facilityType.in' => __('Choose a court type from the list.'),
         ]);
 
         $data['facilityName'] = preg_replace('/\s+/', ' ', trim($data['facilityName']));
@@ -177,7 +177,7 @@ class AdminFacilityController extends Controller
             ->contains(fn ($n) => mb_strtolower($n) === mb_strtolower($name));
 
         return $taken
-            ? response()->json(['success' => false, 'message' => "A court named \"{$name}\" already exists.", 'errors' => ['facilityName' => ['This name is already used by another court.']]], 422)
+            ? response()->json(['success' => false, 'message' => __('A court named ":name" already exists.', ['name' => $name]), 'errors' => ['facilityName' => [__('This name is already used by another court.')]]], 422)
             : null;
     }
 

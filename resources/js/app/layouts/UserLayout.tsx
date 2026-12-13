@@ -13,7 +13,9 @@ import {
   Plus,
   Star,
   MailWarning,
+  Settings,
 } from "lucide-react";
+import { t, tr } from "../i18n";
 import { isUnverified, needsVerifiedEmail, VERIFY_PAGE } from "../verification";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useEffect, useState } from "react";
@@ -30,6 +32,7 @@ const NAV = [
   { name: "Rewards", path: "/user/rewards", icon: Gift },
   { name: "Notifications", path: "/user/notifications", icon: Bell },
   { name: "My Profile", path: "/user/profile", icon: UserCircle },
+  { name: "Settings", path: "/user/settings", icon: Settings },
 ];
 
 export default function UserLayout() {
@@ -57,7 +60,7 @@ export default function UserLayout() {
   }
 
   const logout = async () => {
-    if (!(await confirm({ title: "Log out?", message: <p>You'll need to sign in again to book or join matches.</p>, confirmText: "Log Out", tone: "danger" }))) return;
+    if (!(await confirm({ title: t("Log out?"), message: <p>{t("You'll need to sign in again to book or join matches.")}</p>, confirmText: t("Log Out"), tone: "danger" }))) return;
     await apiFetch("/logout", { method: "POST" }).catch(() => {});
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -73,7 +76,7 @@ export default function UserLayout() {
       {/* Sidebar */}
       <aside className={`fixed inset-y-0 left-0 z-50 w-72 h-screen shrink-0 overflow-hidden bg-carbon text-slate-300 flex flex-col transform transition-transform duration-300 md:relative md:translate-x-0 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="relative px-6 pt-4 pb-3 border-b border-white/10 shrink-0">
-          <button className="md:hidden absolute right-4 top-4 text-slate-400 hover:text-white" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">
+          <button className="md:hidden absolute right-4 top-4 text-slate-400 hover:text-white" onClick={() => setMobileMenuOpen(false)} aria-label={t("Close menu")}>
             <X size={20} />
           </button>
           <Link to="/user/dashboard"><Logo variant="light" className="h-16 mx-auto" /></Link>
@@ -81,13 +84,13 @@ export default function UserLayout() {
 
         <div className="px-4 pt-4 shrink-0">
           <Link to="/user/booking" className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-brand-primary hover:bg-brand-red-dark text-white font-display text-lg font-bold uppercase italic tracking-wide shadow-lg shadow-brand-primary/30 transition-colors">
-            <Plus size={18} strokeWidth={3} /> Book Now
+            <Plus size={18} strokeWidth={3} /> {t("Book Now")}
           </Link>
         </div>
 
         {/* Static menu: sized to fit the screen, never scrolls */}
         <nav className="flex-1 min-h-0 overflow-hidden py-3 px-3 space-y-0.5">
-          <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Menu</p>
+          <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">{t("Menu")}</p>
           {NAV.map((item) => {
             const Icon = item.icon;
             return (
@@ -104,7 +107,7 @@ export default function UserLayout() {
                   <>
                     <span className={`absolute left-0 top-2 bottom-2 w-1 rounded-r ${"match" in item ? "bg-match" : "bg-brand-primary"} transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`} />
                     <Icon size={18} className={isActive ? ("match" in item ? "text-match" : "text-brand-primary") : ("match" in item ? "text-match/70" : "")} />
-                    {item.name}
+                    {t(item.name)}
                     {item.path === "/user/notifications" && unread > 0 && (
                       <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-brand-primary text-white text-[11px] font-bold flex items-center justify-center">{unread > 9 ? "9+" : unread}</span>
                     )}
@@ -119,10 +122,10 @@ export default function UserLayout() {
           <div className="flex items-center gap-3 rounded-xl">
             <Avatar name={user?.userFullName} />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-white truncate">{titleCase(user?.userFullName) || "Member"}</p>
+              <p className="text-sm font-semibold text-white truncate">{titleCase(user?.userFullName) || t("Member")}</p>
               <p className="text-xs text-slate-400 truncate">@{user?.username}</p>
             </div>
-            <button onClick={logout} title="Log out" className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-brand-primary transition-colors">
+            <button onClick={logout} title={t("Log out")} className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-brand-primary transition-colors">
               <LogOut size={18} />
             </button>
           </div>
@@ -133,13 +136,13 @@ export default function UserLayout() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <header className="h-16 bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 z-30">
           <div className="flex items-center gap-3">
-            <button className="md:hidden p-2 -ml-2 text-brand-dark hover:bg-slate-100 rounded-lg" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu">
+            <button className="md:hidden p-2 -ml-2 text-brand-dark hover:bg-slate-100 rounded-lg" onClick={() => setMobileMenuOpen(true)} aria-label={t("Open menu")}>
               <Menu size={22} />
             </button>
             <Logo className="h-9 md:hidden" />
             <div className="hidden md:block">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">Pura Kencana Clubhouse</p>
-              <h1 className="font-display text-xl font-bold uppercase italic text-brand-dark leading-tight">{current?.name ?? "FINZ Sports"}</h1>
+              <h1 className="font-display text-xl font-bold uppercase italic text-brand-dark leading-tight">{current ? t(current.name) : "FINZ Sports"}</h1>
             </div>
           </div>
 
@@ -147,9 +150,9 @@ export default function UserLayout() {
             <ThemeToggle />
             <Link to="/user/rewards" className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-dark text-white text-sm font-semibold hover:bg-black">
               <Star size={14} className="text-amber-400 fill-amber-400" />
-              {(user?.rewardPoints ?? 0).toLocaleString()} pts
+              {t("{n} pts", { n: (user?.rewardPoints ?? 0).toLocaleString() })}
             </Link>
-            <Link to="/user/notifications" className="relative p-2 rounded-full text-slate-600 hover:bg-slate-100 hover:text-brand-dark" aria-label="Notifications">
+            <Link to="/user/notifications" className="relative p-2 rounded-full text-slate-600 hover:bg-slate-100 hover:text-brand-dark" aria-label={t("Notifications")}>
               <Bell size={20} />
               {unread > 0 && (
                 <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-primary text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">
@@ -169,8 +172,8 @@ export default function UserLayout() {
             <div className="bg-brand-dark text-white">
               <div className="max-w-7xl mx-auto px-4 md:px-8 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <MailWarning size={17} className="text-brand-primary shrink-0" />
-                <span className="flex-1 min-w-0">Verify <b className="break-all">{user?.userEmail}</b> to book courts and pay online.</span>
-                <Link to={VERIFY_PAGE} className="font-semibold text-white underline decoration-brand-primary decoration-2 underline-offset-4 hover:text-brand-primary">Verify now</Link>
+                <span className="flex-1 min-w-0">{tr("Verify {email} to book courts and pay online.", { email: <b className="break-all">{user?.userEmail}</b> })}</span>
+                <Link to={VERIFY_PAGE} className="font-semibold text-white underline decoration-brand-primary decoration-2 underline-offset-4 hover:text-brand-primary">{t("Verify now")}</Link>
               </div>
             </div>
           )}

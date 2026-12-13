@@ -4,6 +4,7 @@ import { apiFetch } from "../../api";
 import { PageHeader, Panel, StatusBadge, EmptyState, Spinner, KindTag, Notice, money, sportIcon, titleCase, inputCls, btn } from "../../components/brand";
 import { WalkInModal, CancelBookingModal, downloadCsv, send } from "../../components/admin";
 import { BookingDetails, type AdminBooking } from "./Schedule";
+import { t, tn } from "../../i18n";
 
 type Row = AdminBooking & { createdAt: string };
 
@@ -34,27 +35,27 @@ export default function BookingManagement() {
     setReload((n) => n + 1);
   };
   const exportCsv = () => rows && downloadCsv(`finz-bookings-${when}-${new Date().toISOString().slice(0, 10)}.csv`,
-    ["Booking", "Transaction", "Member", "Username", "Email", "Phone", "Court", "Sport", "Type", "Date", "Time", "Amount (RM)", "Payment", "Status", "Source", "Checked in", "Cancel reason", "Created"],
+    ["Booking", "Transaction", "Member", "Username", "Email", "Phone", "Court", "Sport", "Type", "Date", "Time", "Amount (RM)", "Payment", "Status", "Source", "Checked in", "Cancel reason", "Created"].map((h) => t(h)),
     rows.map((b) => [b.ref, b.txnID, titleCase(b.member), b.username, b.email, b.phone, b.facility, b.sport, b.isMatch ? "Social match" : "Court", b.date, b.time.replace("–", "-"), b.amount.toFixed(2), b.paymentStatus, b.bookingStatus, b.source, b.checkedInAt, b.cancelReason, b.createdAt]));
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       setRows(null);
       apiFetch(`/admin/bookings?${new URLSearchParams({ when, status, q })}`).then((r) => r.json())
         .then((d) => { if (d.success) { setRows(d.bookings); setTotal(d.total); } })
         .catch(() => setRows([]));
     }, 250);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [when, status, q, reload]);
 
   const revenue = (rows ?? []).filter((r) => r.paymentStatus === "Paid" && r.bookingStatus !== "Cancelled").reduce((s, r) => s + r.amount, 0);
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Schedule" title="Bookings" subtitle={rows ? `${total} booking${total === 1 ? "" : "s"} · ${money(revenue)} paid${total > rows.length ? ` (showing first ${rows.length})` : ""}` : "Loading..."}
+      <PageHeader eyebrow={t("Schedule")} title={t("Bookings")} subtitle={rows ? `${tn(total, "{n} booking", "{n} bookings")} · ${t("{amount} paid", { amount: money(revenue) })}${total > rows.length ? ` ${t("(showing first {n})", { n: rows.length })}` : ""}` : t("Loading...")}
         actions={<>
-          <button onClick={exportCsv} disabled={!rows?.length} className={btn.ghost}><Download size={16} /> Export CSV</button>
-          <button onClick={() => setWalkIn(true)} className={btn.primary}><Plus size={18} /> Walk-in booking</button>
+          <button onClick={exportCsv} disabled={!rows?.length} className={btn.ghost}><Download size={16} /> {t("Export CSV")}</button>
+          <button onClick={() => setWalkIn(true)} className={btn.primary}><Plus size={18} /> {t("Walk-in booking")}</button>
         </>} />
 
       {message && <Notice tone={message.ok ? "success" : "error"}>{message.text}</Notice>}
@@ -64,35 +65,35 @@ export default function BookingManagement() {
           <div className="inline-flex p-1 rounded-xl bg-slate-100">
             {WHEN.map((w) => (
               <button key={w.key} onClick={() => setWhen(w.key)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition ${when === w.key ? "bg-white text-brand-dark shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>{w.label}</button>
+                className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition ${when === w.key ? "bg-white text-brand-dark shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>{t(w.label)}</button>
             ))}
           </div>
           <div className="relative flex-1 max-w-md">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search member, court, BKG- or TXN- ref..." className={`${inputCls} pl-10`} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search member, court, BKG- or TXN- ref...")} className={`${inputCls} pl-10`} />
           </div>
           <select value={status} onChange={(e) => setStatus(e.target.value)} className={`${inputCls} lg:w-44`}>
-            <option value="">All statuses</option>
-            <option value="Confirmed">Confirmed</option>
-            <option value="Pending">Awaiting payment</option>
-            <option value="Cancelled">Cancelled</option>
-            <option value="Refunded">Refunded</option>
+            <option value="">{t("All statuses")}</option>
+            <option value="Confirmed">{t("Confirmed")}</option>
+            <option value="Pending">{t("Awaiting payment")}</option>
+            <option value="Cancelled">{t("Cancelled")}</option>
+            <option value="Refunded">{t("Refunded")}</option>
           </select>
         </div>
 
-        {!rows ? <Spinner /> : rows.length === 0 ? <EmptyState icon={CalendarCheck} title="No bookings found">Try another date range or filter.</EmptyState> : (
+        {!rows ? <Spinner /> : rows.length === 0 ? <EmptyState icon={CalendarCheck} title={t("No bookings found")}>{t("Try another date range or filter.")}</EmptyState> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[900px]">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wider text-slate-500 bg-slate-50">
-                  <th className="px-5 py-3 font-semibold">Booking</th>
-                  <th className="px-5 py-3 font-semibold">Member</th>
-                  <th className="px-5 py-3 font-semibold">Court</th>
-                  <th className="px-5 py-3 font-semibold">Session</th>
-                  <th className="px-5 py-3 font-semibold text-right">Amount</th>
-                  <th className="px-5 py-3 font-semibold">Payment</th>
-                  <th className="px-5 py-3 font-semibold">Status</th>
-                  <th className="px-5 py-3 font-semibold text-right">Actions</th>
+                  <th className="px-5 py-3 font-semibold">{t("Booking")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("Member")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("Court")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("Session")}</th>
+                  <th className="px-5 py-3 font-semibold text-right">{t("Amount")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("Payment")}</th>
+                  <th className="px-5 py-3 font-semibold">{t("Status")}</th>
+                  <th className="px-5 py-3 font-semibold text-right">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -110,7 +111,7 @@ export default function BookingManagement() {
                       </td>
                       <td className="px-5 py-3">
                         <span className="flex items-center gap-2 text-slate-700"><Icon size={15} className={`${b.isMatch ? "text-match" : "text-brand-primary"} shrink-0`} /> {b.facility}</span>
-                        <div className="mt-1"><KindTag kind={b.isMatch ? "match" : "court"} label={b.isMatch ? (b.matchTitle ? `Match · ${b.matchTitle}` : "Social Match") : "Court"} /></div>
+                        <div className="mt-1"><KindTag kind={b.isMatch ? "match" : "court"} label={b.isMatch ? (b.matchTitle ? `${t("Match")} · ${b.matchTitle}` : t("Social Match")) : t("Court")} /></div>
                       </td>
                       <td className="px-5 py-3 whitespace-nowrap">
                         <p className="font-medium text-slate-800">{b.date}</p>
@@ -120,13 +121,13 @@ export default function BookingManagement() {
                       <td className="px-5 py-3"><StatusBadge status={b.paymentStatus} /></td>
                       <td className="px-5 py-3">
                         <StatusBadge status={b.bookingStatus} />
-                        {b.checkedInAt && <p className="text-[11px] text-slate-500 mt-1">✓ In at {b.checkedInAt}</p>}
-                        {b.source === "Counter" && <p className="text-[11px] text-slate-500 mt-1">Walk-in</p>}
+                        {b.checkedInAt && <p className="text-[11px] text-slate-500 mt-1">✓ {t("In at {time}", { time: b.checkedInAt })}</p>}
+                        {b.source === "Counter" && <p className="text-[11px] text-slate-500 mt-1">{t("Walk-in")}</p>}
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap">
-                        {b.canCheckIn && <button onClick={() => checkIn(b)} className="inline-flex items-center gap-1 px-2.5 py-1 mr-1 rounded-lg text-xs font-bold bg-brand-dark text-white hover:bg-black"><LogIn size={13} /> Check in</button>}
-                        <button onClick={() => setSelected(b)} title="Details" aria-label="Details" className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><Eye size={16} /></button>
-                        {b.canCancel && <button onClick={() => setCancelling(b)} title="Cancel booking" aria-label="Cancel booking" className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><XCircle size={16} /></button>}
+                        {b.canCheckIn && <button onClick={() => checkIn(b)} className="inline-flex items-center gap-1 px-2.5 py-1 mr-1 rounded-lg text-xs font-bold bg-brand-dark text-white hover:bg-black"><LogIn size={13} /> {t("Check in")}</button>}
+                        <button onClick={() => setSelected(b)} title={t("Details")} aria-label={t("Details")} className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><Eye size={16} /></button>
+                        {b.canCancel && <button onClick={() => setCancelling(b)} title={t("Cancel booking")} aria-label={t("Cancel booking")} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><XCircle size={16} /></button>}
                       </td>
                     </tr>
                   );

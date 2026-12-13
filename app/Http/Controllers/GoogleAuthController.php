@@ -83,12 +83,12 @@ class GoogleAuthController extends Controller
         $user = $userID ? User::find($userID) : null;
 
         if (! $user) {
-            return response()->json(['success' => false, 'message' => 'This Google sign-in has expired. Please try again.'], 401);
+            return response()->json(['success' => false, 'message' => __('This Google sign-in has expired. Please try again.')], 401);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Login successful',
+            'message' => __('Login successful'),
             'token' => $user->createToken('web')->plainTextToken,
             'user' => $user,
         ]);

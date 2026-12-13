@@ -3,6 +3,7 @@ import { X, Search, UserRound, Check, Banknote } from "lucide-react";
 import { apiFetch } from "../api";
 import { useConfirm } from "./ConfirmDialog";
 import { Notice, Spinner, money, btn, inputCls, titleCase, sportIcon } from "./brand";
+import { t, tn, tr, locale } from "../i18n";
 import { startHourOptions, durationOptions, firstAvailableHour, minBookingDate, hourLabel } from "../time";
 
 /* ---------- shared building blocks for the staff portal ---------- */
@@ -25,7 +26,7 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
             <h3 className="font-display text-2xl font-bold uppercase italic leading-tight text-brand-dark">{title}</h3>
             {subtitle && <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>}
           </div>
-          <button onClick={onClose} className="p-2 -mr-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close"><X size={20} /></button>
+          <button onClick={onClose} className="p-2 -mr-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={t("Close")}><X size={20} /></button>
         </header>
         <div className="px-6 pb-5 overflow-y-auto space-y-4">{children}</div>
         {footer && <footer className="px-6 py-4 border-t border-slate-100 bg-slate-50 flex flex-wrap justify-end gap-2 shrink-0">{footer}</footer>}
@@ -51,9 +52,9 @@ export async function send(path: string, method: string, body?: unknown) {
     const data = await res.json().catch(() => ({}));
     const errors: Record<string, string> = {};
     Object.entries(data.errors ?? {}).forEach(([k, v]) => { errors[k] = Array.isArray(v) ? String(v[0]) : String(v); });
-    return { ok: res.ok && data.success !== false, message: (data.message as string) || (res.ok ? "Done." : "Something went wrong."), errors, data };
+    return { ok: res.ok && data.success !== false, message: (data.message as string) || t(res.ok ? "Done." : "Something went wrong."), errors, data };
   } catch {
-    return { ok: false, message: "Could not reach the server.", errors: {} as Record<string, string>, data: {} };
+    return { ok: false, message: t("Could not reach the server."), errors: {} as Record<string, string>, data: {} };
   }
 }
 
@@ -100,11 +101,11 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
   // member search
   useEffect(() => {
     if (member) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       apiFetch(`/admin/users?${new URLSearchParams({ q, role: "User" })}`).then((r) => r.json())
         .then((d) => setMembers(d.success ? d.users.slice(0, 8) : [])).catch(() => setMembers([]));
     }, 250);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [q, member]);
 
   // keep the slot valid when the date changes
@@ -122,7 +123,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
     setError("");
     apiFetch(`/availability?${new URLSearchParams({ sport, date, startHour: String(startHour), duration: String(duration) })}`).then((r) => r.json())
       .then((d) => {
-        if (!d.success) { setCourts([]); setError(d.message || "That slot can't be booked."); return; }
+        if (!d.success) { setCourts([]); setError(d.message || t("That slot can't be booked.")); return; }
         setCourts(d.facilities);
         setPicked((p) => p.filter((id) => d.facilities.some((c: Court) => c.facilityID === id && c.status === "Available")));
       })
@@ -131,13 +132,13 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
 
   const chosen = (courts ?? []).filter((c) => picked.includes(c.facilityID));
   const total = chosen.reduce((s, c) => s + (c.subtotal ?? 0), 0);
-  const slot = `${new Date(date + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${hourLabel(startHour)} – ${hourLabel(startHour + duration)}`;
+  const slot = `${new Date(date + "T00:00").toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" })}, ${hourLabel(startHour)} – ${hourLabel(startHour + duration)}`;
 
   const submit = async () => {
     if (!member || chosen.length === 0) return;
     const ok = await confirm([
-      { title: "Check the booking", message: <><p><strong>{titleCase(member.name)}</strong> · {chosen.map((c) => c.facilityName).join(", ")}</p><p>{slot}</p></>, confirmText: "Continue" },
-      { title: `Collect ${money(total)}?`, message: <p>Confirm the member has paid <strong>{money(total)}</strong> by <strong>{method}</strong>. The booking is confirmed straight away and a receipt is emailed to them.</p>, confirmText: "Payment received", tone: "payment" },
+      { title: t("Check the booking"), message: <><p><strong>{titleCase(member.name)}</strong> · {chosen.map((c) => c.facilityName).join(", ")}</p><p>{slot}</p></>, confirmText: t("Continue") },
+      { title: t("Collect {amount}?", { amount: money(total) }), message: <p>{tr("Confirm the member has paid {amount} by {method}. The booking is confirmed straight away and a receipt is emailed to them.", { amount: <strong>{money(total)}</strong>, method: <strong>{t(method)}</strong> })}</p>, confirmText: t("Payment received"), tone: "payment" },
     ]);
     if (!ok) return;
     setBusy(true);
@@ -148,31 +149,31 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
   };
 
   return (
-    <Modal title="Walk-in booking" subtitle="Book courts at the counter for a registered member, paid on the spot." onClose={onClose} wide
+    <Modal title={t("Walk-in booking")} subtitle={t("Book courts at the counter for a registered member, paid on the spot.")} onClose={onClose} wide
       footer={<>
-        <button onClick={onClose} className={btn.ghost}>Cancel</button>
-        <button onClick={submit} disabled={busy || !member || chosen.length === 0} className={btn.primary}><Banknote size={18} /> {busy ? "Booking..." : `Book & collect ${money(total)}`}</button>
+        <button onClick={onClose} className={btn.ghost}>{t("Cancel")}</button>
+        <button onClick={submit} disabled={busy || !member || chosen.length === 0} className={btn.primary}><Banknote size={18} /> {busy ? t("Booking...") : t("Book & collect {amount}", { amount: money(total) })}</button>
       </>}>
       {error && <Notice tone="error">{error}</Notice>}
 
-      <Field label="Member">
+      <Field label={t("Member")}>
         {member ? (
           <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-brand-dark/20 bg-brand-cream">
             <div className="min-w-0">
               <p className="font-semibold text-slate-800 truncate">{titleCase(member.name)} <span className="text-xs font-normal text-slate-500">@{member.username}</span></p>
               <p className="text-xs text-slate-500 truncate">{member.email}{member.phone ? ` · ${member.phone}` : ""}</p>
             </div>
-            <button type="button" onClick={() => setMember(null)} className="text-xs font-bold text-brand-primary hover:underline shrink-0">Change</button>
+            <button type="button" onClick={() => setMember(null)} className="text-xs font-bold text-brand-primary hover:underline shrink-0">{t("Change")}</button>
           </div>
         ) : (
           <div>
             <div className="relative">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, username, email or phone..." className={`${inputCls} pl-10`} />
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search name, username, email or phone...")} className={`${inputCls} pl-10`} />
             </div>
             <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100">
-              {members === null ? <p className="p-3 text-sm text-slate-500">Searching...</p>
-                : members.length === 0 ? <p className="p-3 text-sm text-slate-500">No member found. They need an account first (they can register at the counter).</p>
+              {members === null ? <p className="p-3 text-sm text-slate-500">{t("Searching...")}</p>
+                : members.length === 0 ? <p className="p-3 text-sm text-slate-500">{t("No member found. They need an account first (they can register at the counter).")}</p>
                 : members.map((m) => (
                   <button type="button" key={m.id} onClick={() => setMember(m)} className="w-full text-left px-3 py-2 hover:bg-slate-50 flex items-center gap-3">
                     <UserRound size={16} className="text-slate-400 shrink-0" />
@@ -188,26 +189,26 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
       </Field>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Field label="Sport">
+        <Field label={t("Sport")}>
           <select value={sport} onChange={(e) => { setSport(e.target.value); setPicked([]); }} className={inputCls}>
-            {SPORTS.map((s) => <option key={s}>{s}</option>)}
+            {SPORTS.map((s) => <option key={s} value={s}>{t(s)}</option>)}
           </select>
         </Field>
-        <Field label="Date"><input type="date" value={date} min={minBookingDate()} onChange={(e) => e.target.value && setDate(e.target.value)} className={inputCls} /></Field>
-        <Field label="Start">
+        <Field label={t("Date")}><input type="date" value={date} min={minBookingDate()} onChange={(e) => e.target.value && setDate(e.target.value)} className={inputCls} /></Field>
+        <Field label={t("Start")}>
           <select value={startHour} onChange={(e) => setStartHour(Number(e.target.value))} className={inputCls}>
             {startHourOptions(date).map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
           </select>
         </Field>
-        <Field label="Duration">
+        <Field label={t("Duration")}>
           <select value={duration} onChange={(e) => setDuration(Number(e.target.value))} className={inputCls}>
             {durationOptions(startHour).map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
           </select>
         </Field>
       </div>
 
-      <Field label="Courts" hint="Pick one or more free courts.">
-        {courts === null ? <Spinner label="Checking availability..." /> : (
+      <Field label={t("Courts")} hint={t("Pick one or more free courts.")}>
+        {courts === null ? <Spinner label={t("Checking availability...")} /> : (
           <div className="grid sm:grid-cols-2 gap-2">
             {courts.map((c) => {
               const free = c.status === "Available";
@@ -220,30 +221,30 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
                   <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${on ? "bg-brand-primary text-white" : "bg-slate-100 text-slate-500"}`}>{on ? <Check size={16} /> : <Icon size={16} />}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-slate-800 truncate">{c.facilityName}</span>
-                    <span className="block text-xs text-slate-500">{free ? `${money(c.subtotal ?? 0)}` : c.status}</span>
+                    <span className="block text-xs text-slate-500">{free ? `${money(c.subtotal ?? 0)}` : t(c.status)}</span>
                   </span>
                 </button>
               );
             })}
-            {courts.length === 0 && !error && <p className="text-sm text-slate-500">No courts for this sport.</p>}
+            {courts.length === 0 && !error && <p className="text-sm text-slate-500">{t("No courts for this sport.")}</p>}
           </div>
         )}
       </Field>
 
       <div className="grid sm:grid-cols-2 gap-3">
-        <Field label="Payment method">
+        <Field label={t("Payment method")}>
           <select value={method} onChange={(e) => setMethod(e.target.value)} className={inputCls}>
-            {METHODS.map((m) => <option key={m}>{m}</option>)}
+            {METHODS.map((m) => <option key={m} value={m}>{t(m)}</option>)}
           </select>
         </Field>
-        <Field label="Reference (optional)" hint="Terminal slip or QR transaction no.">
-          <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={60} className={inputCls} placeholder={method === "Cash" ? "—" : "e.g. 004512"} />
+        <Field label={t("Reference (optional)")} hint={t("Terminal slip or QR transaction no.")}>
+          <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={60} className={inputCls} placeholder={method === "Cash" ? "—" : t("e.g. 004512")} />
         </Field>
       </div>
 
       {chosen.length > 0 && (
         <div className="flex items-center justify-between p-4 rounded-2xl bg-carbon text-white">
-          <div><p className="text-xs uppercase tracking-wider text-white/60">{chosen.length} court{chosen.length > 1 ? "s" : ""} · {slot}</p><p className="text-sm text-white/80">+{Math.floor(total)} reward points for the member</p></div>
+          <div><p className="text-xs uppercase tracking-wider text-white/60">{tn(chosen.length, "{n} court", "{n} courts")} · {slot}</p><p className="text-sm text-white/80">{t("+{n} reward points for the member", { n: Math.floor(total) })}</p></div>
           <p className="font-display text-3xl font-bold">{money(total)}</p>
         </div>
       )}
@@ -263,13 +264,13 @@ export function CancelBookingModal({ booking, onClose, onDone }: { booking: Acti
   const [refund, setRefund] = useState(paid);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const REASONS = ["Court maintenance", "Member requested cancellation", "Weather / outdoor court closed", "Double booking"];
+  const REASONS = ["Court maintenance", "Member requested cancellation", "Weather / outdoor court closed", "Double booking"].map((r) => t(r));
 
   const submit = async () => {
-    if (reason.trim().length < 3) { setError("Give a short reason. The member will see it."); return; }
+    if (reason.trim().length < 3) { setError(t("Give a short reason. The member will see it.")); return; }
     const ok = await confirm([
-      { title: `Cancel ${booking.ref}?`, message: <p>{titleCase(booking.member)} · {booking.facility}<br />{booking.date}, {booking.time}{booking.isMatch && <><br /><strong>The social match on this court is cancelled too.</strong></>}</p>, confirmText: "Continue" },
-      { title: "This cannot be undone", message: <p>{refund ? <>Mark <strong>{money(booking.amount)}</strong> as refunded and take back the reward points. Remember to return the money to the member.</> : "The booking is cancelled without a refund."}</p>, confirmText: "Cancel Booking", tone: "danger" },
+      { title: t("Cancel {ref}?", { ref: booking.ref }), message: <p>{titleCase(booking.member)} · {booking.facility}<br />{booking.date}, {booking.time}{booking.isMatch && <><br /><strong>{t("The social match on this court is cancelled too.")}</strong></>}</p>, confirmText: t("Continue") },
+      { title: t("This cannot be undone"), message: <p>{refund ? tr("Mark {amount} as refunded and take back the reward points. Remember to return the money to the member.", { amount: <strong>{money(booking.amount)}</strong> }) : t("The booking is cancelled without a refund.")}</p>, confirmText: t("Cancel Booking"), tone: "danger" },
     ]);
     if (!ok) return;
     setBusy(true);
@@ -280,14 +281,14 @@ export function CancelBookingModal({ booking, onClose, onDone }: { booking: Acti
   };
 
   return (
-    <Modal title="Cancel booking" subtitle={`${booking.ref} · ${booking.facility} · ${booking.date}, ${booking.time}`} onClose={onClose}
+    <Modal title={t("Cancel booking")} subtitle={`${booking.ref} · ${booking.facility} · ${booking.date}, ${booking.time}`} onClose={onClose}
       footer={<>
-        <button onClick={onClose} className={btn.ghost}>Keep booking</button>
-        <button onClick={submit} disabled={busy} className={`${btn.primary} !bg-red-600 hover:!bg-red-700`}>{busy ? "Cancelling..." : "Cancel booking"}</button>
+        <button onClick={onClose} className={btn.ghost}>{t("Keep booking")}</button>
+        <button onClick={submit} disabled={busy} className={`${btn.primary} !bg-red-600 hover:!bg-red-700`}>{busy ? t("Cancelling...") : t("Cancel booking")}</button>
       </>}>
       {error && <Notice tone="error">{error}</Notice>}
-      <Field label="Reason" hint="Shown to the member in My Bookings.">
-        <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={200} className={inputCls} placeholder="Why is this booking cancelled?" />
+      <Field label={t("Reason")} hint={t("Shown to the member in My Bookings.")}>
+        <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={200} className={inputCls} placeholder={t("Why is this booking cancelled?")} />
       </Field>
       <div className="flex flex-wrap gap-2">
         {REASONS.map((r) => <button type="button" key={r} onClick={() => setReason(r)} className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">{r}</button>)}
@@ -295,7 +296,7 @@ export function CancelBookingModal({ booking, onClose, onDone }: { booking: Acti
       {paid && (
         <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer">
           <input type="checkbox" checked={refund} onChange={(e) => setRefund(e.target.checked)} className="mt-1 accent-brand-primary" />
-          <span className="text-sm text-slate-700"><strong>Refund {money(booking.amount)}</strong><br /><span className="text-slate-500">Marks the payment as Refunded and removes the {Math.floor(booking.amount)} reward points it earned. Return the money via the original method.</span></span>
+          <span className="text-sm text-slate-700"><strong>{t("Refund {amount}", { amount: money(booking.amount) })}</strong><br /><span className="text-slate-500">{t("Marks the payment as Refunded and removes the {n} reward points it earned. Return the money via the original method.", { n: Math.floor(booking.amount) })}</span></span>
         </label>
       )}
       {confirmDialog}

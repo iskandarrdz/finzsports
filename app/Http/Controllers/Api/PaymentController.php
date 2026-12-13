@@ -26,11 +26,11 @@ class PaymentController extends Controller
         } catch (ApiErrorException $e) {
             Log::error('Stripe confirm failed', ['error' => $e->getMessage()]);
 
-            return response()->json(['success' => false, 'message' => 'Could not reach the payment gateway to confirm. Please refresh in a moment.'], 502);
+            return response()->json(['success' => false, 'message' => __('Could not reach the payment gateway to confirm. Please refresh in a moment.')], 502);
         }
 
         if (! $payment) {
-            return response()->json(['success' => false, 'message' => 'Payment not found.'], 404);
+            return response()->json(['success' => false, 'message' => __('Payment not found.')], 404);
         }
 
         return response()->json(['success' => $payment->status === 'Paid', 'payment' => PaymentService::present($payment)]);
@@ -49,11 +49,11 @@ class PaymentController extends Controller
         } catch (ApiErrorException $e) {
             Log::error('Stripe cancel failed', ['error' => $e->getMessage()]);
 
-            return response()->json(['success' => false, 'message' => 'Could not reach the payment gateway.'], 502);
+            return response()->json(['success' => false, 'message' => __('Could not reach the payment gateway.')], 502);
         }
 
         if (! $payment) {
-            return response()->json(['success' => false, 'message' => 'Payment not found.'], 404);
+            return response()->json(['success' => false, 'message' => __('Payment not found.')], 404);
         }
 
         return response()->json(['success' => true, 'payment' => PaymentService::present($payment)]);

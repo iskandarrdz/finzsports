@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { API_URL } from "../../api";
 import { Spinner } from "../../components/brand";
+import { t } from "../../i18n";
 
 /**
  * Google sends the member back to Laravel, which redirects here with a one-time code in the URL
@@ -37,5 +38,5 @@ export default function GoogleComplete() {
       .catch(() => navigate("/?oauth_error=failed", { replace: true }));
   }, [navigate]);
 
-  return <Spinner label="Signing you in with Google..." />;
+  return <Spinner label={t("Signing you in with Google...")} />;
 }

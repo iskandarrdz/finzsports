@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import { Calendar, Clock, MapPin, CreditCard, AlertCircle } from "lucide-react";
+import { t } from "../../i18n";
 
 export default function BookingConfirm() {
   const navigate = useNavigate();
@@ -11,8 +12,8 @@ export default function BookingConfirm() {
           <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-md">
             <Calendar size={32} />
           </div>
-          <h2 className="text-2xl font-bold">Booking Confirmation</h2>
-          <p className="text-brand-cream/80 mt-1">Please review details before payment</p>
+          <h2 className="text-2xl font-bold">{t("Booking Confirmation")}</h2>
+          <p className="text-brand-cream/80 mt-1">{t("Please review details before payment")}</p>
         </div>
 
         <div className="p-6">
@@ -22,7 +23,7 @@ export default function BookingConfirm() {
                 <MapPin size={18} />
               </div>
               <div>
-                <p className="text-xs text-slate-500 font-medium">Facility</p>
+                <p className="text-xs text-slate-500 font-medium">{t("Facility")}</p>
                 <p className="font-semibold text-slate-800">Futsal Court A</p>
               </div>
             </div>
@@ -32,7 +33,7 @@ export default function BookingConfirm() {
                 <Calendar size={18} />
               </div>
               <div>
-                <p className="text-xs text-slate-500 font-medium">Date</p>
+                <p className="text-xs text-slate-500 font-medium">{t("Date")}</p>
                 <p className="font-semibold text-slate-800">October 15, 2024</p>
               </div>
             </div>
@@ -42,14 +43,14 @@ export default function BookingConfirm() {
                 <Clock size={18} />
               </div>
               <div>
-                <p className="text-xs text-slate-500 font-medium">Time</p>
+                <p className="text-xs text-slate-500 font-medium">{t("Time")}</p>
                 <p className="font-semibold text-slate-800">20:00 - 22:00 (2 Hours)</p>
               </div>
             </div>
           </div>
 
           <div className="flex justify-between items-center mb-8 px-2">
-            <span className="text-slate-600 font-medium">Total Cost</span>
+            <span className="text-slate-600 font-medium">{t("Total Cost")}</span>
             <span className="text-3xl font-bold text-slate-900">RM 80.00</span>
           </div>
 
@@ -58,13 +59,13 @@ export default function BookingConfirm() {
               onClick={() => navigate(-1)}
               className="flex-1 py-3 px-4 border border-slate-300 rounded-xl font-medium text-slate-700 hover:bg-slate-50 transition-colors"
             >
-              Edit
+              {t("Edit")}
             </button>
             <button 
               onClick={() => navigate("/user/payment")}
               className="flex-1 py-3 px-4 bg-brand-primary hover:bg-brand-red-dark text-white rounded-xl font-bold shadow-md flex items-center justify-center gap-2 transition-all"
             >
-              Proceed to Pay <CreditCard size={18} />
+              {t("Proceed to Pay")} <CreditCard size={18} />
             </button>
           </div>
         </div>

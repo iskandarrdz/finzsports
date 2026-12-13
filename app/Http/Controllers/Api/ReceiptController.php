@@ -27,7 +27,7 @@ class ReceiptController extends Controller
         $receipt = ReceiptService::forTransaction($user, $txnID);
 
         if (! $receipt) {
-            return response()->json(['success' => false, 'message' => 'No paid booking found for this receipt.'], 404);
+            return response()->json(['success' => false, 'message' => __('No paid booking found for this receipt.')], 404);
         }
 
         return $this->output($request, ReceiptService::pdf($user, $receipt), ReceiptService::filename($receipt));
@@ -44,7 +44,7 @@ class ReceiptController extends Controller
             ->values();
 
         if ($receipts->isEmpty()) {
-            return response()->json(['success' => false, 'message' => 'You have no paid bookings yet.'], 404);
+            return response()->json(['success' => false, 'message' => __('You have no paid bookings yet.')], 404);
         }
 
         $paid = $receipts->where('refunded', false);

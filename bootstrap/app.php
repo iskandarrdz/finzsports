@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // English or Bahasa Melayu, as chosen on the Settings page (X-Locale header)
+        $middleware->api(prepend: [\App\Http\Middleware\SetLocale::class]);
+
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureAdmin::class, // staff-only API routes
             'verified.email' => \App\Http\Middleware\EnsureEmailVerified::class, // booking + payment need a verified email
@@ -27,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'The system cannot reach the database right now. Please try again in a moment.',
+                    'message' => __('The system cannot reach the database right now. Please try again in a moment.'),
                 ], 503);
             }
         });

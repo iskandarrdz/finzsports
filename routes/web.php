@@ -50,6 +50,7 @@ Route::prefix('user')->name('user.')->group(function () use ($page) {
     Route::get('/profile', $page('Profile'))->name('profile');
     Route::get('/notifications', $page('Notifications'))->name('notifications');
     Route::get('/verify-email', $page('Verify Your Email'))->name('verification.notice');
+    Route::get('/settings', $page('Settings'))->name('settings');
 });
 
 // Admin area
@@ -63,6 +64,7 @@ Route::prefix('admin')->name('admin.')->group(function () use ($page) {
     Route::get('/dashboard/vouchers', $page('Voucher Counter'))->name('vouchers');
     Route::get('/dashboard/schedule', $page('Court Schedule'))->name('schedule');
     Route::get('/dashboard/pricing', $page('Pricing'))->name('pricing');
+    Route::get('/dashboard/settings', $page('Settings'))->name('settings');
 });
 
 // Unknown pages (but not /api/*) go back to the login page, matching React's "*" route

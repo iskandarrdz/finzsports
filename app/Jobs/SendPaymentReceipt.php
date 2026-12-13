@@ -48,7 +48,7 @@ class SendPaymentReceipt implements ShouldQueue
                 return;
             }
 
-            Mail::to($user->userEmail, $user->userFullName)->send(new BookingReceiptMail($user, $payment, $receipt));
+            Mail::to($user->userEmail, $user->userFullName)->locale($user->preferredLocale())->send(new BookingReceiptMail($user, $payment, $receipt));
         } catch (\Throwable $e) {
             self::unclaim($payment); // let the retry send it
             throw $e;

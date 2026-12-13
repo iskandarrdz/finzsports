@@ -38,6 +38,6 @@ class SendBookingReminder implements ShouldQueue
             return;
         }
 
-        Mail::to($user->userEmail, $user->userFullName)->send(new BookingReminderMail($user, $bookings, $this->hoursBefore));
+        Mail::to($user->userEmail, $user->userFullName)->locale($user->preferredLocale())->send(new BookingReminderMail($user, $bookings, $this->hoursBefore));
     }
 }

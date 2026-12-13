@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, HelpCircle, ShieldCheck } from "lucide-react";
+import { t } from "../i18n";
 
 /**
  * Promise-based confirmation pop-up with one or more steps (double confirmation = two steps).
@@ -54,7 +55,7 @@ export function useConfirm(): [(steps: ConfirmStep | ConfirmStep[]) => Promise<b
             </div>
             <div className="flex-1 min-w-0">
               {steps!.length > 1 && (
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Step {index + 1} of {steps!.length}</p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">{t("Step {n} of {total}", { n: index + 1, total: steps!.length })}</p>
               )}
               <h3 className="font-display text-2xl font-bold uppercase italic leading-tight text-brand-dark">{step.title}</h3>
               {step.message && <div className="text-sm text-slate-600 mt-2 space-y-2">{step.message}</div>}
@@ -65,7 +66,7 @@ export function useConfirm(): [(steps: ConfirmStep | ConfirmStep[]) => Promise<b
           <button
             onClick={() => (index > 0 ? setIndex(index - 1) : finish(false))}
             className="flex-1 py-2.5 border border-slate-300 rounded-xl font-semibold text-slate-700 hover:bg-slate-50">
-            {index > 0 ? "Back" : step.cancelText ?? "Cancel"}
+            {index > 0 ? t("Back") : step.cancelText ?? t("Cancel")}
           </button>
           <button
             autoFocus
@@ -73,7 +74,7 @@ export function useConfirm(): [(steps: ConfirmStep | ConfirmStep[]) => Promise<b
             className={`flex-1 py-2.5 rounded-xl font-bold text-white shadow-md ${
               step.tone === "danger" ? "bg-red-600 hover:bg-red-700" : "bg-brand-primary hover:bg-brand-red-dark"
             }`}>
-            {step.confirmText ?? (isLast ? "Confirm" : "Continue")}
+            {step.confirmText ?? t(isLast ? "Confirm" : "Continue")}
           </button>
         </div>
       </div>

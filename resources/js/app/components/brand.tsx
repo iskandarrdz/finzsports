@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useTheme } from "../theme";
+import { t, locale } from "../i18n";
 import { Feather, Goal, CircleDot, Trophy, CalendarCheck, Users, CheckCircle2, AlertCircle, Info, type LucideIcon } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -67,7 +68,7 @@ export const initials = (name?: string | null) =>
 /** "ISKANDAR DZULKARNAIN BIN ABDULLAH" -> "Iskandar Dzulkarnain Bin Abdullah" */
 export const titleCase = (s?: string | null) => (s || "").toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase());
 
-export const firstName = (s?: string | null) => titleCase(s).split(" ")[0] || "Player";
+export const firstName = (s?: string | null) => titleCase(s).split(" ")[0] || t("Player");
 
 export function Avatar({ name, size = "md", className = "" }: { name?: string | null; size?: "sm" | "md" | "lg" | "xl"; className?: string }) {
   const sizes = { sm: "w-8 h-8 text-xs", md: "w-10 h-10 text-sm", lg: "w-16 h-16 text-xl", xl: "w-28 h-28 text-4xl" };
@@ -117,7 +118,7 @@ export function KindTag({ kind, label, solid = false, className = "" }: { kind: 
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide whitespace-nowrap ${
       solid ? `${k.bg} text-white` : `${k.soft} ${k.text} ring-1 ring-inset ${k.ring}`
     } ${className}`}>
-      <Icon size={12} /> {label ?? k.label}
+      <Icon size={12} /> {label ?? t(k.label)}
     </span>
   );
 }
@@ -222,7 +223,7 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ring-1 ring-inset whitespace-nowrap ${BADGE[status] ?? "bg-slate-100 text-slate-600 ring-slate-500/20"}`}>
       <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70" />
-      {label ?? status}
+      {label ?? t(status)}
     </span>
   );
 }
@@ -237,11 +238,11 @@ export function EmptyState({ icon: Icon, title, children }: { icon: LucideIcon; 
   );
 }
 
-export function Spinner({ label = "Loading..." }: { label?: string }) {
+export function Spinner({ label }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-3 py-16 text-slate-500">
       <span className="w-5 h-5 rounded-full border-2 border-brand-primary border-t-transparent animate-spin" />
-      {label}
+      {label ?? t("Loading...")}
     </div>
   );
 }
@@ -251,13 +252,13 @@ export const money = (n: number | string) => `RM ${Number(n || 0).toLocaleString
 /** "2026-11-24T04:20:11+08:00" -> "5 min ago" / "Yesterday" / "Nov 20" */
 export function timeAgo(iso: string) {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
-  if (diff < 0) return new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
-  if (diff < 60) return "Just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} h ago`;
-  if (diff < 172800) return "Yesterday";
-  if (diff < 604800) return `${Math.floor(diff / 86400)} days ago`;
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  if (diff < 0) return new Date(iso).toLocaleString(locale(), { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+  if (diff < 60) return t("Just now");
+  if (diff < 3600) return t("{n} min ago", { n: Math.floor(diff / 60) });
+  if (diff < 86400) return t("{n} h ago", { n: Math.floor(diff / 3600) });
+  if (diff < 172800) return t("Yesterday");
+  if (diff < 604800) return t("{n} days ago", { n: Math.floor(diff / 86400) });
+  return new Date(iso).toLocaleDateString(locale(), { day: "2-digit", month: "short", year: "numeric" });
 }
 
 /** Shared button / input styles */

@@ -33,7 +33,7 @@ class AdminController extends Controller
             $m = now()->startOfMonth()->subMonths($ago);
             $q = $inMonth($paid(), $m);
 
-            return ['month' => $m->format('M'), 'revenue' => round((float) (clone $q)->sum('totalAmount'), 2), 'bookings' => $q->count()];
+            return ['month' => $m->translatedFormat('M'), 'revenue' => round((float) (clone $q)->sum('totalAmount'), 2), 'bookings' => $q->count()];
         });
 
         $bySport = $paid()->with('facility')->get(['bookingID', 'facilityID', 'totalAmount'])
@@ -71,7 +71,7 @@ class AdminController extends Controller
             ],
             'monthly' => $monthly,
             'bySport' => $bySport,
-            'today' => ['date' => Carbon::parse($today)->format('D, M d'), 'bookings' => $schedule],
+            'today' => ['date' => Carbon::parse($today)->translatedFormat('D, M d'), 'bookings' => $schedule],
             'recent' => Booking::with(['facility', 'user', 'match'])->orderByDesc('dateAdded')->limit(6)->get()
                 ->map(fn (Booking $b) => self::presentBooking($b)),
         ]);
@@ -102,7 +102,7 @@ class AdminController extends Controller
                 'points' => (int) $u->rewardPoints,
                 'bookings' => $paidByUser->get($u->userID)?->count() ?? 0,
                 'spent' => round((float) ($paidByUser->get($u->userID)?->sum('totalAmount') ?? 0), 2),
-                'joined' => Carbon::parse($u->dateAdded)->format('M d, Y'),
+                'joined' => Carbon::parse($u->dateAdded)->translatedFormat('M d, Y'),
             ]);
 
         return response()->json(['success' => true, 'users' => $users]);
@@ -113,13 +113,13 @@ class AdminController extends Controller
     {
         $data = $request->validate(['role' => ['required', Rule::in(['User', 'Admin'])]]);
         if ($id === $request->user()->userID) {
-            return response()->json(['success' => false, 'message' => 'You cannot change your own role.'], 422);
+            return response()->json(['success' => false, 'message' => __('You cannot change your own role.')], 422);
         }
 
         $user = User::findOrFail($id);
         $user->forceFill(['userRole' => $data['role']])->save();
 
-        return response()->json(['success' => true, 'message' => "{$user->userFullName} is now ".($data['role'] === 'Admin' ? 'staff (Admin).' : 'a member.')]);
+        return response()->json(['success' => true, 'message' => $data['role'] === 'Admin' ? __(':name is now staff (Admin).', ['name' => $user->userFullName]) : __(':name is now a member.', ['name' => $user->userFullName])]);
     }
 
     /** GET /api/admin/bookings?q=&status=&when=today|upcoming|past|all */
@@ -163,21 +163,21 @@ class AdminController extends Controller
             'username' => $b->user?->username,
             'facility' => $b->facility?->facilityName,
             'sport' => BookingService::sportOf($b->facility?->facilityType ?? ''),
-            'date' => Carbon::parse($b->bookingDate)->format('M d, Y'),
+            'date' => Carbon::parse($b->bookingDate)->translatedFormat('M d, Y'),
             'time' => BookingService::displayTime($b->startTime).' – '.BookingService::displayTime($b->endTime),
             'amount' => round((float) $b->totalAmount, 2),
             'paymentStatus' => $b->paymentStatus,
             'bookingStatus' => $b->bookingStatus,
             'isMatch' => $b->match !== null,
             'matchTitle' => $b->match?->matchTitle,
-            'createdAt' => Carbon::parse($b->dateAdded)->format('M d, H:i'),
+            'createdAt' => Carbon::parse($b->dateAdded)->translatedFormat('M d, H:i'),
             'isoDate' => $b->bookingDate,
             'email' => $b->user?->userEmail,
             'phone' => $b->user?->userPhone,
             'source' => $b->source === 'Counter' ? 'Counter' : 'Online',
             'checkedInAt' => $b->checkedInAt?->format('H:i'),
             'cancelReason' => $b->cancelReason,
-            'cancelledAt' => $b->cancelledAt?->format('M d, H:i'),
+            'cancelledAt' => $b->cancelledAt?->translatedFormat('M d, H:i'),
             // what staff can do with it right now
             'canCancel' => $b->bookingStatus === 'Confirmed' && $ends->greaterThan(now()),
             'canCheckIn' => $b->bookingStatus === 'Confirmed' && $b->paymentStatus === 'Paid' && ! $b->checkedInAt

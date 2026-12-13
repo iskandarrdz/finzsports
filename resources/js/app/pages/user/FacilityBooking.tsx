@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { MapPin, Info, Check, X, Users, ArrowRight, CalendarCheck } from "lucide-react";
 import { KindTag } from "../../components/brand";
+import { t, tn, tr } from "../../i18n";
 import {
   minBookingDate, hourLabel, isPastSlot, startHourOptions, firstAvailableHour,
   durationOptions, endTimeLabel, maxDurationFrom, rm,
@@ -67,9 +68,9 @@ export default function FacilityBooking() {
 
   const checkAvailability = async () => {
     setFormError("");
-    if (!date) return setFormError("Please choose a date.");
-    if (date < minBookingDate()) return setFormError("You can't book a date that has already passed.");
-    if (isPastSlot(date, hour)) return setFormError("That start time has already passed. Please choose a later time.");
+    if (!date) return setFormError(t("Please choose a date."));
+    if (date < minBookingDate()) return setFormError(t("You can't book a date that has already passed."));
+    if (isPastSlot(date, hour)) return setFormError(t("That start time has already passed. Please choose a later time."));
 
     setLoading(true);
     resetResults();
@@ -80,10 +81,10 @@ export default function FacilityBooking() {
         setCourts(data.facilities);
         setChecked(true);
       } else {
-        setFormError(data.message || "Could not check availability.");
+        setFormError(data.message || t("Could not check availability."));
       }
     } catch {
-      setFormError("Failed to connect to the server.");
+      setFormError(t("Failed to connect to the server."));
     } finally {
       setLoading(false);
     }
@@ -124,10 +125,10 @@ export default function FacilityBooking() {
       <section className="relative overflow-hidden rounded-3xl bg-speed text-white p-6 md:p-8">
         <div className="relative z-10 max-w-xl">
           <KindTag kind="court" solid />
-          <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic tracking-tight mt-3 leading-none">Book a Court</h2>
-          <p className="text-white/75 mt-2">Reserve one or more courts for yourself and your friends. Pay once, play right away.</p>
+          <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic tracking-tight mt-3 leading-none">{t("Book a Court")}</h2>
+          <p className="text-white/75 mt-2">{t("Reserve one or more courts for yourself and your friends. Pay once, play right away.")}</p>
           <Link to="/user/matches" className="inline-flex items-center gap-2 mt-5 px-4 py-2.5 rounded-xl border border-white/25 text-white/85 hover:bg-white/10 text-sm font-semibold">
-            <Users size={15} /> Looking for players? Join a social match <ArrowRight size={15} />
+            <Users size={15} /> {t("Looking for players? Join a social match")} <ArrowRight size={15} />
           </Link>
         </div>
         <CalendarCheck size={200} className="absolute right-40 -bottom-12 text-white/[0.05] pointer-events-none hidden md:block" />
@@ -139,18 +140,18 @@ export default function FacilityBooking() {
           {SPORTS.map((s) => (
             <button key={s} onClick={() => changeSport(s)}
               className={`px-6 py-2 rounded-lg font-semibold border transition-colors ${sport === s ? "bg-brand-primary border-brand-primary text-white" : "bg-white border-slate-200 text-slate-600 hover:border-brand-primary/50"}`}>
-              {s}
+              {t(s)}
             </button>
           ))}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 items-end">
           <label className="flex flex-col gap-1 text-sm text-slate-500">
-            Date
+            {t("Date")}
             <input type="date" min={minBookingDate()} value={date} onChange={(e) => changeDate(e.target.value)} className="p-3 border rounded-lg text-slate-800" />
           </label>
           <label className="flex flex-col gap-1 text-sm text-slate-500">
-            Start Time
+            {t("Start Time")}
             <select value={hour} onChange={(e) => changeHour(Number(e.target.value))} className="p-3 border rounded-lg w-full bg-white text-slate-800">
               {startHourOptions(date).map((o) => (
                 <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
@@ -158,7 +159,7 @@ export default function FacilityBooking() {
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm text-slate-500">
-            Duration
+            {t("Duration")}
             <select value={duration} onChange={(e) => changeDuration(Number(e.target.value))} className="p-3 border rounded-lg bg-white text-slate-800">
               {durationOptions(hour).map((o) => (
                 <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
@@ -166,14 +167,14 @@ export default function FacilityBooking() {
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm text-slate-500">
-            End Time
+            {t("End Time")}
             <div className="p-3 border rounded-lg bg-slate-50 font-semibold text-slate-800">{endTime}</div>
           </label>
           <button onClick={checkAvailability} disabled={loading} className="bg-brand-primary hover:bg-brand-red-dark text-white py-3 rounded-lg font-bold uppercase tracking-wide transition-colors">
-            {loading ? "Checking..." : "Check Availability"}
+            {loading ? t("Checking...") : t("Check Availability")}
           </button>
         </div>
-        <p className="text-xs text-slate-400">Open daily 08:00 – 02:00. Times marked (+1) are after midnight.</p>
+        <p className="text-xs text-slate-400">{t("Open daily 08:00 – 02:00. Times marked (+1) are after midnight.")}</p>
         {formError && <p className="text-sm text-red-600">{formError}</p>}
       </div>
 
@@ -182,14 +183,14 @@ export default function FacilityBooking() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-slate-600 text-sm">
-              {sport} courts on <span className="font-semibold">{date}</span>, {startTime} – {endTime}.{" "}
-              Tap courts to select one or more.
+              {tr("{sport} courts on {date}, {start} – {end}.", { sport: t(sport), date: <span className="font-semibold">{date}</span>, start: startTime, end: endTime })}{" "}
+              {t("Tap courts to select one or more.")}
             </p>
             {availableIds.length > 0 && (
               <button
                 onClick={() => setSelectedIds(allSelected ? [] : availableIds)}
                 className="text-sm font-semibold text-brand-primary hover:underline">
-                {allSelected ? "Clear selection" : `Select all available (${availableIds.length})`}
+                {allSelected ? t("Clear selection") : t("Select all available ({n})", { n: availableIds.length })}
               </button>
             )}
           </div>
@@ -212,13 +213,13 @@ export default function FacilityBooking() {
                     </span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
                       isAvailable ? "bg-brand-dark text-white" : "bg-slate-200 text-slate-600"
-                    }`}>{c.status}</span>
+                    }`}>{t(c.status)}</span>
                   </div>
                   <h4 className={`font-bold ${!isAvailable ? "text-slate-400" : "text-slate-800"}`}>{c.facilityName}</h4>
                   <p className="text-[10px] text-slate-400 mt-1 uppercase">{c.location}</p>
                   {isAvailable && c.rate !== null ? (
                     <div className="mt-4">
-                      <p className="text-slate-500 text-xs">RM {rm(c.rate)}/hr × {duration}h</p>
+                      <p className="text-slate-500 text-xs">RM {rm(c.rate)}/{t("hr")} × {duration}{t("h")}</p>
                       <p className="text-brand-primary font-bold">RM {rm(c.rate * duration)}</p>
                     </div>
                   ) : (
@@ -239,10 +240,10 @@ export default function FacilityBooking() {
             <h3 className="font-bold text-xl mb-2">{infoCourt.facilityName}</h3>
             <p className="text-slate-600 mb-6">
               {infoCourt.status === "Booked"
-                ? `This court is already booked between ${startTime} and ${endTime}.`
-                : `This court is currently ${infoCourt.status.toLowerCase()}.`}
+                ? t("This court is already booked between {start} and {end}.", { start: startTime, end: endTime })
+                : t("This court is currently {status}.", { status: t(infoCourt.status).toLowerCase() })}
             </p>
-            <button onClick={() => setInfoCourt(null)} className="w-full bg-brand-primary text-white py-3 rounded-xl font-bold">Understood</button>
+            <button onClick={() => setInfoCourt(null)} className="w-full bg-brand-primary text-white py-3 rounded-xl font-bold">{t("Understood")}</button>
           </div>
         </div>
       )}
@@ -253,37 +254,37 @@ export default function FacilityBooking() {
           <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
             <div className="bg-brand-primary p-6 text-white text-center relative">
               <button onClick={() => setShowConfirm(false)} className="absolute right-4 top-4 text-white/80 hover:text-white"><X size={20} /></button>
-              <h3 className="font-display text-3xl font-bold uppercase italic">Court Booking</h3>
-              <p className="text-white/80">Please review details before payment</p>
+              <h3 className="font-display text-3xl font-bold uppercase italic">{t("Court Booking")}</h3>
+              <p className="text-white/80">{t("Please review details before payment")}</p>
             </div>
 
             <div className="p-6 bg-slate-50 space-y-3 overflow-y-auto">
-              <div className="flex justify-between"><p className="text-slate-500">Sport</p><p className="font-bold text-slate-800">{sport}</p></div>
-              <div className="flex justify-between"><p className="text-slate-500">Date</p><p className="font-bold text-slate-800">{date}</p></div>
-              <div className="flex justify-between"><p className="text-slate-500">Time</p><p className="font-bold text-slate-800">{startTime} – {endTime} ({duration} Hour{duration > 1 ? "s" : ""})</p></div>
+              <div className="flex justify-between"><p className="text-slate-500">{t("Sport")}</p><p className="font-bold text-slate-800">{t(sport)}</p></div>
+              <div className="flex justify-between"><p className="text-slate-500">{t("Date")}</p><p className="font-bold text-slate-800">{date}</p></div>
+              <div className="flex justify-between"><p className="text-slate-500">{t("Time")}</p><p className="font-bold text-slate-800">{startTime} – {endTime} ({tn(duration, "{n} Hour", "{n} Hours")})</p></div>
 
               <div className="pt-3 border-t border-slate-200 space-y-2">
-                <p className="text-slate-500 text-sm">Courts ({selectedCourts.length})</p>
+                <p className="text-slate-500 text-sm">{t("Courts ({n})", { n: selectedCourts.length })}</p>
                 {selectedCourts.map((c) => (
                   <div key={c.facilityID} className="flex justify-between text-sm">
                     <span className="text-slate-700">{c.facilityName}</span>
-                    <span className="text-slate-600">RM {rm(c.rate ?? 0)} × {duration}h = <span className="font-semibold text-slate-800">RM {rm((c.rate ?? 0) * duration)}</span></span>
+                    <span className="text-slate-600">RM {rm(c.rate ?? 0)} × {duration}{t("h")} = <span className="font-semibold text-slate-800">RM {rm((c.rate ?? 0) * duration)}</span></span>
                   </div>
                 ))}
               </div>
 
               <div className="pt-4 border-t border-slate-200 flex justify-between items-center">
-                <p className="font-bold text-slate-800">Total Cost</p>
+                <p className="font-bold text-slate-800">{t("Total Cost")}</p>
                 <p className="font-display text-4xl font-bold text-brand-primary">RM {rm(total)}</p>
               </div>
             </div>
 
             <div className="p-6 flex gap-4">
               <button onClick={() => setShowConfirm(false)} className="w-1/2 border border-slate-300 py-3.5 rounded-xl font-bold text-slate-700 hover:bg-slate-50">
-                Edit
+                {t("Edit")}
               </button>
               <button onClick={proceedToPayment} className="w-1/2 bg-brand-primary text-white py-3.5 rounded-xl font-bold hover:bg-brand-red-dark transition-all">
-                Proceed to Pay
+                {t("Proceed to Pay")}
               </button>
             </div>
           </div>
@@ -296,27 +297,27 @@ export default function FacilityBooking() {
           <div className="p-3 bg-white/10 rounded-xl"><MapPin size={24} className="text-brand-primary" /></div>
           <div>
             <p className="text-white/60 text-xs font-bold uppercase tracking-wider">
-              {selectedCourts.length === 0 ? "Selected" : `${selectedCourts.length} court${selectedCourts.length > 1 ? "s" : ""} × ${duration}h`}
+              {selectedCourts.length === 0 ? t("Selected") : `${tn(selectedCourts.length, "{n} court", "{n} courts")} × ${duration}${t("h")}`}
             </p>
             <p className="font-bold text-lg">
               {selectedCourts.length === 0
-                ? "None Selected"
+                ? t("None Selected")
                 : selectedCourts.length <= 2
                   ? selectedCourts.map((c) => c.facilityName).join(", ")
-                  : `${selectedCourts[0].facilityName} +${selectedCourts.length - 1} more`}
+                  : t("{name} +{n} more", { name: selectedCourts[0].facilityName, n: selectedCourts.length - 1 })}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-4">
           {selectedCourts.length > 0 && (
             <div className="text-right text-white">
-              <p className="text-xs text-white/70">RM {rm(totalPerHour)}/hr × {duration}h</p>
+              <p className="text-xs text-white/70">RM {rm(totalPerHour)}/{t("hr")} × {duration}{t("h")}</p>
               <p className="font-display text-3xl font-bold">RM {rm(total)}</p>
             </div>
           )}
           <button onClick={() => setShowConfirm(true)} disabled={selectedCourts.length === 0}
             className="bg-brand-primary hover:bg-brand-red-dark text-white px-8 py-3 rounded-xl font-display text-lg font-bold uppercase italic tracking-wide shadow-lg shadow-brand-primary/40 disabled:opacity-50 transition-colors">
-            Book Now
+            {t("Book Now")}
           </button>
         </div>
       </div>

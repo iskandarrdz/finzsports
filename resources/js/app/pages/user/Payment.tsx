@@ -5,6 +5,7 @@ import { CreditCard, Lock, QrCode } from "lucide-react";
 import DuitNowCheckout, { type DuitNowPayment } from "../../components/DuitNowCheckout";
 import { rm } from "../../time";
 import { useConfirm } from "../../components/ConfirmDialog";
+import { t, tn } from "../../i18n";
 
 type PaymentCourt = { facilityID: number; facilityName: string; rate: number; subtotal: number };
 
@@ -25,9 +26,9 @@ export default function Payment() {
   if (!booking?.courts?.length) {
     return (
       <div className="max-w-3xl mx-auto p-8 pt-20 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-slate-800">No booking selected</h1>
-        <p className="text-slate-500">Choose your courts first, then continue to payment.</p>
-        <Link to="/user/booking" className="inline-block bg-brand-primary text-white px-6 py-3 rounded-xl font-bold">Book a Facility</Link>
+        <h1 className="text-2xl font-bold text-slate-800">{t("No booking selected")}</h1>
+        <p className="text-slate-500">{t("Choose your courts first, then continue to payment.")}</p>
+        <Link to="/user/booking" className="inline-block bg-brand-primary text-white px-6 py-3 rounded-xl font-bold">{t("Book a Facility")}</Link>
       </div>
     );
   }
@@ -40,26 +41,26 @@ export default function Payment() {
     // Double confirmation before charging
     const ok = await confirm([
       {
-        title: "Confirm your booking details",
+        title: t("Confirm your booking details"),
         message: (
           <>
-            <p><strong>{booking.sport}</strong>: {courtNames}</p>
-            <p>{booking.date}, {booking.time} – {booking.endTime} ({booking.duration} Hour{booking.duration > 1 ? "s" : ""})</p>
+            <p><strong>{t(booking.sport)}</strong>: {courtNames}</p>
+            <p>{booking.date}, {booking.time} – {booking.endTime} ({tn(booking.duration, "{n} Hour", "{n} Hours")})</p>
           </>
         ),
-        confirmText: "Details are correct",
+        confirmText: t("Details are correct"),
       },
       {
-        title: `Pay RM ${booking.total} now?`,
+        title: t("Pay RM {amount} now?", { amount: booking.total }),
         message: (
           <>
             {method === "card"
-              ? <p>You'll be taken to our secure payment page (Stripe). Your court{booking.courts.length > 1 ? "s are" : " is"} held for 30 minutes while you pay.</p>
-              : <p>A DuitNow QR will appear on this page. Scan it with your banking app or e-wallet. Your court{booking.courts.length > 1 ? "s are" : " is"} held for 15 minutes while you pay.</p>}
-            <p className="font-medium text-slate-700">Bookings are non-refundable once paid.</p>
+              ? <p>{tn(booking.courts.length, "You'll be taken to our secure payment page (Stripe). Your court is held for 30 minutes while you pay.", "You'll be taken to our secure payment page (Stripe). Your courts are held for 30 minutes while you pay.")}</p>
+              : <p>{tn(booking.courts.length, "A DuitNow QR will appear on this page. Scan it with your banking app or e-wallet. Your court is held for 15 minutes while you pay.", "A DuitNow QR will appear on this page. Scan it with your banking app or e-wallet. Your courts are held for 15 minutes while you pay.")}</p>}
+            <p className="font-medium text-slate-700">{t("Bookings are non-refundable once paid.")}</p>
           </>
         ),
-        confirmText: `Pay RM ${booking.total}`,
+        confirmText: t("Pay RM {amount}", { amount: booking.total }),
         tone: "payment",
       },
     ]);
@@ -88,9 +89,9 @@ export default function Payment() {
         window.location.href = data.checkoutUrl; // Stripe Checkout
         return;
       }
-      setError(data.message || "Could not start the payment.");
+      setError(data.message || t("Could not start the payment."));
     } catch {
-      setError("Could not start the payment. Please check your connection.");
+      setError(t("Could not start the payment. Please check your connection."));
     }
     setLoading(false);
   };
@@ -98,7 +99,7 @@ export default function Payment() {
   if (qr) {
     return (
       <div className="max-w-3xl mx-auto p-8 pt-20 space-y-6">
-        <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-brand-dark">Payment</h1>
+        <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-brand-dark">{t("Payment")}</h1>
         <DuitNowCheckout txnID={qr.txnID} initial={qr} />
       </div>
     );
@@ -106,10 +107,10 @@ export default function Payment() {
 
   return (
     <div className="max-w-3xl mx-auto p-8 pt-20">
-      <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-brand-dark mb-2">Payment</h1>
+      <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-brand-dark mb-2">{t("Payment")}</h1>
       <p className="text-slate-500 mb-8">
-        {booking.sport} on <span className="font-semibold">{booking.date}</span>,{" "}
-        <span className="font-semibold">{booking.time} – {booking.endTime}</span> ({booking.duration} Hour{booking.duration > 1 ? "s" : ""})
+        {t("{sport} on", { sport: t(booking.sport) })} <span className="font-semibold">{booking.date}</span>,{" "}
+        <span className="font-semibold">{booking.time} – {booking.endTime}</span> ({tn(booking.duration, "{n} Hour", "{n} Hours")})
       </p>
 
       <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-xl space-y-6">
@@ -117,19 +118,19 @@ export default function Payment() {
           {booking.courts.map((c) => (
             <div key={c.facilityID} className="flex justify-between text-sm">
               <span className="text-slate-700">{c.facilityName}</span>
-              <span className="text-slate-600">RM {rm(c.rate)} × {booking.duration}h = <span className="font-semibold text-slate-800">RM {rm(c.subtotal)}</span></span>
+              <span className="text-slate-600">RM {rm(c.rate)} × {booking.duration}{t("h")} = <span className="font-semibold text-slate-800">RM {rm(c.subtotal)}</span></span>
             </div>
           ))}
         </div>
 
         <div className="border-t border-slate-100 pt-4">
-          <div className="text-sm text-slate-500 uppercase tracking-widest">Amount Due</div>
+          <div className="text-sm text-slate-500 uppercase tracking-widest">{t("Amount Due")}</div>
           <div className="text-5xl font-bold text-brand-primary">RM {booking.total}</div>
         </div>
 
         {/* Payment method: two independent gateways */}
         <div>
-          <div className="text-sm text-slate-500 uppercase tracking-widest mb-2">Payment method</div>
+          <div className="text-sm text-slate-500 uppercase tracking-widest mb-2">{t("Payment method")}</div>
           <div className="grid sm:grid-cols-2 gap-3">
             {([
               { key: "card", icon: CreditCard, title: "Card", hint: "Visa / Mastercard via Stripe" },
@@ -139,8 +140,8 @@ export default function Payment() {
                 className={`flex items-center gap-3 p-4 rounded-2xl border-2 text-left transition-all ${method === m.key ? "border-brand-primary bg-brand-primary/5" : "border-slate-200 hover:border-slate-300"}`}>
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${method === m.key ? "bg-brand-primary text-white" : "bg-slate-100 text-slate-500"}`}><m.icon size={20} /></div>
                 <div>
-                  <p className="font-bold text-slate-800">{m.title}</p>
-                  <p className="text-xs text-slate-500">{m.hint}</p>
+                  <p className="font-bold text-slate-800">{t(m.title)}</p>
+                  <p className="text-xs text-slate-500">{t(m.hint)}</p>
                 </div>
               </button>
             ))}
@@ -152,8 +153,8 @@ export default function Payment() {
         <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 text-slate-600 text-sm flex items-start gap-2">
           <Lock size={16} className="shrink-0 mt-0.5" />
           <span>{method === "card"
-            ? "Payments are processed securely by Stripe. Your card details never reach FINZ Sports."
-            : "DuitNow QR payments are confirmed automatically by the payment provider."} Bookings are non-refundable.</span>
+            ? t("Payments are processed securely by Stripe. Your card details never reach FINZ Sports.")
+            : t("DuitNow QR payments are confirmed automatically by the payment provider.")} {t("Bookings are non-refundable.")}</span>
         </div>
 
         <button
@@ -162,7 +163,7 @@ export default function Payment() {
           className="w-full bg-brand-primary hover:bg-brand-red-dark disabled:opacity-60 text-white py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2"
         >
           {method === "card" ? <CreditCard size={20} /> : <QrCode size={20} />}{" "}
-          {loading ? (method === "card" ? "Redirecting to secure payment..." : "Generating your QR...") : method === "card" ? `Pay RM ${booking.total} by Card` : `Get DuitNow QR for RM ${booking.total}`}
+          {loading ? t(method === "card" ? "Redirecting to secure payment..." : "Generating your QR...") : t(method === "card" ? "Pay RM {amount} by Card" : "Get DuitNow QR for RM {amount}", { amount: booking.total })}
         </button>
       </div>
       {confirmDialog}

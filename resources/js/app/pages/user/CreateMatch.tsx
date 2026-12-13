@@ -8,6 +8,7 @@ import {
 } from "../../time";
 import { useConfirm } from "../../components/ConfirmDialog";
 import { KindTag, Notice, sportIcon, inputMatchCls } from "../../components/brand";
+import { t, tn, tr } from "../../i18n";
 
 type Court = {
   facilityID: number;
@@ -65,9 +66,9 @@ export default function CreateMatch() {
       .then((data) => {
         if (ignore) return;
         if (data.success) setCourts(data.facilities);
-        else { setCourts([]); setCourtsError(data.message || "Could not load courts."); }
+        else { setCourts([]); setCourtsError(data.message || t("Could not load courts.")); }
       })
-      .catch(() => !ignore && setCourtsError("Failed to load courts from the server."))
+      .catch(() => !ignore && setCourtsError(t("Failed to load courts from the server.")))
       .finally(() => !ignore && setCourtsLoading(false));
     return () => { ignore = true; };
   }, [form.sport, form.date, form.hour, form.duration, slotReady]);
@@ -103,37 +104,37 @@ export default function CreateMatch() {
     e.preventDefault();
     setError("");
 
-    if (title.length < 3) return setError("Give your match a name (at least 3 characters).");
-    if (!form.date || form.date < minBookingDate()) return setError("Please choose a date that hasn't passed.");
-    if (isPastSlot(form.date, form.hour)) return setError("That start time has already passed. Please choose a later time.");
-    if (!court) return setError("Please choose an available court.");
+    if (title.length < 3) return setError(t("Give your match a name (at least 3 characters)."));
+    if (!form.date || form.date < minBookingDate()) return setError(t("Please choose a date that hasn't passed."));
+    if (isPastSlot(form.date, form.hour)) return setError(t("That start time has already passed. Please choose a later time."));
+    if (!court) return setError(t("Please choose an available court."));
 
     // Double confirmation: match details, then payment
     const ok = await confirm([
       {
-        title: "Create this match?",
+        title: t("Create this match?"),
         message: (
           <>
             <p className="font-display text-xl font-bold uppercase italic text-match">{title}</p>
-            <p><strong>{form.sport}</strong> at {court.facilityName}</p>
-            <p>{form.date}, {startTime} – {endTime} ({form.duration} Hour{form.duration > 1 ? "s" : ""})</p>
-            <p>{form.level} · {players} players (including you)</p>
+            <p>{tr("{sport} at {court}", { sport: <strong>{t(form.sport)}</strong>, court: court.facilityName })}</p>
+            <p>{form.date}, {startTime} – {endTime} ({tn(form.duration, "{n} Hour", "{n} Hours")})</p>
+            <p>{t(form.level)} · {t("{n} players (including you)", { n: players })}</p>
           </>
         ),
-        confirmText: "Details are correct",
+        confirmText: t("Details are correct"),
       },
       {
-        title: `Pay RM ${rm(courtTotal ?? 0)} for the court?`,
+        title: t("Pay RM {amount} for the court?", { amount: rm(courtTotal ?? 0) }),
         message: (
           <>
             {method === "card"
-              ? <p>You'll be taken to our secure payment page (Stripe). The court is held for 30 minutes while you pay.</p>
-              : <p>A DuitNow QR will appear next. Scan it with your banking app or e-wallet. The court is held for 15 minutes while you pay.</p>}
-            <p>Your match opens to other players once payment succeeds.</p>
-            <p className="font-medium text-slate-700">The court booking is non-refundable, even if you cancel the match later.</p>
+              ? <p>{t("You'll be taken to our secure payment page (Stripe). The court is held for 30 minutes while you pay.")}</p>
+              : <p>{t("A DuitNow QR will appear next. Scan it with your banking app or e-wallet. The court is held for 15 minutes while you pay.")}</p>}
+            <p>{t("Your match opens to other players once payment succeeds.")}</p>
+            <p className="font-medium text-slate-700">{t("The court booking is non-refundable, even if you cancel the match later.")}</p>
           </>
         ),
-        confirmText: `Pay RM ${rm(courtTotal ?? 0)}`,
+        confirmText: t("Pay RM {amount}", { amount: rm(courtTotal ?? 0) }),
         tone: "payment",
       },
     ]);
@@ -167,9 +168,9 @@ export default function CreateMatch() {
         return;
       }
       const firstError = data.errors ? (Object.values(data.errors)[0] as string[])[0] : null;
-      setError(firstError || data.message || "Failed to create match.");
+      setError(firstError || data.message || t("Failed to create match."));
     } catch {
-      setError("An error occurred while creating the match.");
+      setError(t("An error occurred while creating the match."));
     }
     setLoading(false);
   };
@@ -184,8 +185,8 @@ export default function CreateMatch() {
       {/* Header */}
       <section className="relative overflow-hidden rounded-3xl bg-speed-match text-white p-6 md:p-8">
         <KindTag kind="match" solid />
-        <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic tracking-tight mt-3 leading-none">Host a Social Match</h2>
-        <p className="text-white/75 mt-2 max-w-xl">Book a court, give your game a name, and let other residents join you.</p>
+        <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic tracking-tight mt-3 leading-none">{t("Host a Social Match")}</h2>
+        <p className="text-white/75 mt-2 max-w-xl">{t("Book a court, give your game a name, and let other residents join you.")}</p>
         <Users size={200} className="absolute -right-6 -bottom-10 text-white/[0.06] pointer-events-none" />
       </section>
 
@@ -198,37 +199,37 @@ export default function CreateMatch() {
 
             {/* Match name */}
             <div>
-              <Label>Match name</Label>
+              <Label>{t("Match name")}</Label>
               <div className="relative">
                 <input required minLength={3} maxLength={TITLE_MAX} value={form.title} autoFocus
-                  placeholder={`e.g. ${TITLE_IDEAS[form.sport][0]}`}
+                  placeholder={t("e.g. {example}", { example: t(TITLE_IDEAS[form.sport][0]) })}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   className={`${inputMatchCls} pl-10 pr-16 text-base font-semibold`} />
                 <Type className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
                 <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">{form.title.length}/{TITLE_MAX}</span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                <span className="text-xs text-slate-400">Ideas:</span>
-                {TITLE_IDEAS[form.sport].map((t) => (
-                  <button type="button" key={t} onClick={() => setForm({ ...form, title: t })}
-                    className="px-2.5 py-1 rounded-full bg-match-soft text-match text-xs font-semibold hover:bg-match hover:text-white transition-colors">{t}</button>
+                <span className="text-xs text-slate-400">{t("Ideas:")}</span>
+                {TITLE_IDEAS[form.sport].map((idea) => t(idea)).map((idea) => (
+                  <button type="button" key={idea} onClick={() => setForm({ ...form, title: idea })}
+                    className="px-2.5 py-1 rounded-full bg-match-soft text-match text-xs font-semibold hover:bg-match hover:text-white transition-colors">{idea}</button>
                 ))}
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <Label>Sport</Label>
+                <Label>{t("Sport")}</Label>
                 <div className="relative">
                   <select required className={field} value={form.sport} onChange={(e) => changeSport(e.target.value)}>
-                    {SPORTS.map((s) => <option key={s}>{s}</option>)}
+                    {SPORTS.map((s) => <option key={s} value={s}>{t(s)}</option>)}
                   </select>
                   <Trophy className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={17} />
                 </div>
               </div>
 
               <div>
-                <Label>Date</Label>
+                <Label>{t("Date")}</Label>
                 <div className="relative">
                   <input type="date" required min={minBookingDate()} value={form.date} className={field} onChange={(e) => changeDate(e.target.value)} />
                   <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={17} />
@@ -236,7 +237,7 @@ export default function CreateMatch() {
               </div>
 
               <div>
-                <Label>Start time</Label>
+                <Label>{t("Start time")}</Label>
                 <div className="relative">
                   <select required value={form.hour} onChange={(e) => changeHour(Number(e.target.value))} className={field}>
                     {startHourOptions(form.date).map((o) => (
@@ -248,7 +249,7 @@ export default function CreateMatch() {
               </div>
 
               <div>
-                <Label>Duration</Label>
+                <Label>{t("Duration")}</Label>
                 <div className="relative">
                   <select required value={form.duration} onChange={(e) => setForm({ ...form, duration: Number(e.target.value) })} className={field}>
                     {durationOptions(form.hour).map((o) => (
@@ -260,7 +261,7 @@ export default function CreateMatch() {
               </div>
 
               <div>
-                <Label>End time</Label>
+                <Label>{t("End time")}</Label>
                 <div className="relative">
                   <div className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 font-semibold text-slate-800">{endTime}</div>
                   <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
@@ -268,17 +269,17 @@ export default function CreateMatch() {
               </div>
 
               <div>
-                <Label>Court</Label>
+                <Label>{t("Court")}</Label>
                 <div className="relative">
                   <select required className={field} value={form.facilityID || ""} disabled={!slotReady || courtsLoading}
                     onChange={(e) => setForm({ ...form, facilityID: Number(e.target.value) })}>
-                    {!slotReady ? <option value="">Choose date & time first</option>
-                      : courtsLoading ? <option value="">Checking courts...</option>
-                      : !courts.some((c) => c.status === "Available") ? <option value="">No courts free at this time</option>
+                    {!slotReady ? <option value="">{t("Choose date & time first")}</option>
+                      : courtsLoading ? <option value="">{t("Checking courts...")}</option>
+                      : !courts.some((c) => c.status === "Available") ? <option value="">{t("No courts free at this time")}</option>
                       : null}
                     {courts.map((c) => (
                       <option key={c.facilityID} value={c.facilityID} disabled={c.status !== "Available"}>
-                        {c.facilityName}{c.status === "Available" ? ` — RM ${rm(c.rate ?? 0)}/hr` : ` (${c.status})`}
+                        {c.facilityName}{c.status === "Available" ? ` — RM ${rm(c.rate ?? 0)}/${t("hr")}` : ` (${t(c.status)})`}
                       </option>
                     ))}
                   </select>
@@ -288,34 +289,31 @@ export default function CreateMatch() {
               </div>
 
               <div>
-                <Label>Skill level</Label>
+                <Label>{t("Skill level")}</Label>
                 <div className="relative">
                   <select required className={field} value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}>
-                    <option>Beginner</option>
-                    <option>Intermediate</option>
-                    <option>Advanced</option>
-                    <option>All Levels</option>
+                    {["Beginner", "Intermediate", "Advanced", "All Levels"].map((l) => <option key={l} value={l}>{t(l)}</option>)}
                   </select>
                   <Gauge className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={17} />
                 </div>
               </div>
 
               <div>
-                <Label>Total players (incl. you)</Label>
+                <Label>{t("Total players (incl. you)")}</Label>
                 <div className="relative">
                   <input type="number" min={2} max={MAX_PLAYERS} required value={form.players} className={`${inputMatchCls} pl-10`}
                     onChange={(e) => setForm({ ...form, players: Number(e.target.value) })}
                     onBlur={() => setForm({ ...form, players })} />
                   <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={17} />
                 </div>
-                <p className="text-xs text-slate-400 mt-1">At least 2 players.</p>
+                <p className="text-xs text-slate-400 mt-1">{t("At least 2 players.")}</p>
               </div>
 
               <div className="md:col-span-2">
-                <Label>Description (optional)</Label>
+                <Label>{t("Description (optional)")}</Label>
                 <div className="relative">
                   <textarea rows={3} maxLength={500} value={form.description}
-                    placeholder="e.g. Friendly game, bring a light and a dark shirt."
+                    placeholder={t("e.g. Friendly game, bring a light and a dark shirt.")}
                     className={`${inputMatchCls} pl-10`}
                     onChange={(e) => setForm({ ...form, description: e.target.value })} />
                   <AlignLeft className="absolute left-3.5 top-3 text-slate-400" size={17} />
@@ -325,7 +323,7 @@ export default function CreateMatch() {
 
             {/* Payment method for the court: two independent gateways */}
             <div>
-              <Label>Pay for the court with</Label>
+              <Label>{t("Pay for the court with")}</Label>
               <div className="grid sm:grid-cols-2 gap-3">
                 {([
                   { key: "card", icon: CreditCard, title: "Card", hint: "Visa / Mastercard via Stripe" },
@@ -334,7 +332,7 @@ export default function CreateMatch() {
                   <button key={m.key} type="button" onClick={() => setMethod(m.key)}
                     className={`flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-all ${method === m.key ? "border-match bg-match-soft" : "border-slate-200 hover:border-slate-300"}`}>
                     <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${method === m.key ? "bg-match text-white" : "bg-slate-100 text-slate-500"}`}><m.icon size={18} /></div>
-                    <div><p className="font-bold text-slate-800 text-sm">{m.title}</p><p className="text-xs text-slate-500">{m.hint}</p></div>
+                    <div><p className="font-bold text-slate-800 text-sm">{t(m.title)}</p><p className="text-xs text-slate-500">{t(m.hint)}</p></div>
                   </button>
                 ))}
               </div>
@@ -342,11 +340,11 @@ export default function CreateMatch() {
 
             <div className="flex gap-3 pt-5 border-t border-slate-100">
               <button type="button" onClick={() => navigate(-1)} className="px-6 py-3 border border-slate-300 text-slate-700 rounded-xl font-medium hover:bg-slate-50 transition-colors">
-                Cancel
+                {t("Cancel")}
               </button>
               <button type="submit" disabled={loading || !court || title.length < 3}
                 className="flex-1 bg-match hover:bg-match-dark disabled:opacity-50 disabled:cursor-not-allowed text-white py-3 rounded-xl font-bold shadow-md shadow-match/25 transition-all text-lg">
-                {loading ? "Processing..." : courtTotal !== null ? `Create Match & Pay RM ${rm(courtTotal)}` : "Create Match & Pay"}
+                {loading ? t("Processing...") : courtTotal !== null ? t("Create Match & Pay RM {amount}", { amount: rm(courtTotal) }) : t("Create Match & Pay")}
               </button>
             </div>
           </form>
@@ -355,23 +353,23 @@ export default function CreateMatch() {
         {/* Right: Preview card (looks like the lobby card) */}
         <div className="w-full lg:w-[340px]">
           <div className="sticky top-24 space-y-4">
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Lobby preview</h3>
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">{t("Lobby preview")}</h3>
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-lg overflow-hidden">
               <div className="h-1.5 bg-match" />
               <div className="p-5">
                 <div className="flex justify-between items-start gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-match-soft text-match text-xs font-bold uppercase tracking-wide"><SportIcon size={13} /> {form.sport}</span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase bg-brand-dark text-white"><Crown size={11} /> Host</span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-match-soft text-match text-xs font-bold uppercase tracking-wide"><SportIcon size={13} /> {t(form.sport)}</span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase bg-brand-dark text-white"><Crown size={11} /> {t("Host")}</span>
                 </div>
                 <h4 className={`font-display text-2xl font-bold uppercase italic leading-tight mt-3 break-words ${title ? "text-brand-dark" : "text-slate-300"}`}>
-                  {title || "Your match name"}
+                  {title || t("Your match name")}
                 </h4>
-                <p className="text-sm text-slate-500">Hosted by <span className="font-medium text-slate-700">You</span> · {form.level}</p>
+                <p className="text-sm text-slate-500">{t("Hosted by")} <span className="font-medium text-slate-700">{t("You")}</span> · {t(form.level)}</p>
                 <div className="mt-4 space-y-2 text-sm text-slate-600">
-                  <p className="flex items-center gap-2.5"><MapPin size={15} className="text-match" /> {court?.facilityName ?? "Court"}</p>
-                  <p className="flex items-center gap-2.5"><Calendar size={15} className="text-match" /> {form.date || "Date"}</p>
+                  <p className="flex items-center gap-2.5"><MapPin size={15} className="text-match" /> {court?.facilityName ?? t("Court")}</p>
+                  <p className="flex items-center gap-2.5"><Calendar size={15} className="text-match" /> {form.date || t("Date")}</p>
                   <p className="flex items-center gap-2.5"><Clock size={15} className="text-match" /> {startTime} – {endTime}</p>
-                  <p className="flex items-center gap-2.5 font-semibold text-slate-700"><Users size={15} className="text-match" /> 1/{players} players</p>
+                  <p className="flex items-center gap-2.5 font-semibold text-slate-700"><Users size={15} className="text-match" /> {t("{joined}/{total} players", { joined: 1, total: players })}</p>
                 </div>
               </div>
             </div>
@@ -380,11 +378,11 @@ export default function CreateMatch() {
               <Info className="shrink-0 mt-0.5 text-match" size={18} />
               {courtTotal !== null && court?.rate != null ? (
                 <p>
-                  As the host, you pay for the court: <strong className="text-brand-dark">RM {rm(court.rate)}/hr × {form.duration}h = RM {rm(courtTotal)}</strong>.
-                  The court booking is <strong className="text-brand-dark">non-refundable</strong>, even if you cancel the match.
+                  {tr("As the host, you pay for the court: {price}.", { price: <strong className="text-brand-dark">RM {rm(court.rate)}/{t("hr")} × {form.duration}{t("h")} = RM {rm(courtTotal)}</strong> })}{" "}
+                  {tr("The court booking is {nonRefundable}, even if you cancel the match.", { nonRefundable: <strong className="text-brand-dark">{t("non-refundable")}</strong> })}
                 </p>
               ) : (
-                <p>Choose a date, time and court to see the court price. Court bookings are non-refundable.</p>
+                <p>{t("Choose a date, time and court to see the court price. Court bookings are non-refundable.")}</p>
               )}
             </div>
           </div>

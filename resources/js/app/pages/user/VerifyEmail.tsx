@@ -4,6 +4,7 @@ import { MailCheck, RefreshCw, Send, ShieldCheck, CalendarDays, CreditCard, Bell
 import { apiFetch } from "../../api";
 import { Panel, Notice, btn, saveUser, useCurrentUser } from "../../components/brand";
 import { cooldownLeft, refreshUser, rememberNext, takeNext } from "../../verification";
+import { t, tr } from "../../i18n";
 
 /** Shown after sign-up, and whenever an unverified member tries to book or pay. */
 export default function VerifyEmail() {
@@ -20,14 +21,14 @@ export default function VerifyEmail() {
   // Resend countdown
   useEffect(() => {
     if (wait <= 0) return;
-    const t = setTimeout(() => setWait((w) => w - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(timer);
   }, [wait]);
 
   // Notice a verification done in another tab or on the phone
   useEffect(() => {
-    const t = setInterval(() => { if (document.visibilityState === "visible") refreshUser(); }, 8000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => { if (document.visibilityState === "visible") refreshUser(); }, 8000);
+    return () => clearInterval(timer);
   }, []);
 
   // Verified (here, in another tab, or never needed): continue to where they were heading
@@ -53,12 +54,12 @@ export default function VerifyEmail() {
         setWait(data.retryAfter ?? 60);
       } else if (res.status === 429) {
         setWait(Number(data.retryAfter ?? res.headers.get("Retry-After") ?? 60));
-        setStatus({ type: "info", message: data.message || "Too many requests. Please wait a little before trying again." });
+        setStatus({ type: "info", message: data.message || t("Too many requests. Please wait a little before trying again.") });
       } else {
-        setStatus({ type: "error", message: data.message || "Could not send the email. Please try again." });
+        setStatus({ type: "error", message: data.message || t("Could not send the email. Please try again.") });
       }
     } catch {
-      setStatus({ type: "error", message: "Failed to connect to the server." });
+      setStatus({ type: "error", message: t("Failed to connect to the server.") });
     } finally {
       setSending(false);
     }
@@ -69,7 +70,7 @@ export default function VerifyEmail() {
     const fresh = await refreshUser();
     setChecking(false);
     if (fresh?.emailVerified) navigate(takeNext(fresh), { replace: true });
-    else setStatus({ type: "info", message: "Not verified yet. Open the link in the email we sent you, then try again." });
+    else setStatus({ type: "info", message: t("Not verified yet. Open the link in the email we sent you, then try again.") });
   };
 
   return (
@@ -79,11 +80,11 @@ export default function VerifyEmail() {
           <div className="mx-auto w-16 h-16 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center">
             <MailCheck size={32} />
           </div>
-          <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-brand-primary">Verification pending</p>
-          <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic text-brand-dark mt-1">Check your inbox</h2>
+          <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-brand-primary">{t("Verification pending")}</p>
+          <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic text-brand-dark mt-1">{t("Check your inbox")}</h2>
           <p className="mt-3 text-slate-600">
-            We sent a verification link to <b className="text-brand-dark break-all">{user.userEmail}</b>.
-            Open it to unlock court booking and payments.
+            {tr("We sent a verification link to {email}.", { email: <b className="text-brand-dark break-all">{user.userEmail}</b> })}{" "}
+            {t("Open it to unlock court booking and payments.")}
           </p>
         </div>
 
@@ -94,7 +95,7 @@ export default function VerifyEmail() {
             { icon: BellRing, text: "Get receipts & reminders" },
           ].map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-2 rounded-xl bg-brand-cream px-3 py-2.5 text-slate-700">
-              <Icon size={16} className="text-brand-primary shrink-0" /> {text}
+              <Icon size={16} className="text-brand-primary shrink-0" /> {t(text)}
             </li>
           ))}
         </ul>
@@ -103,17 +104,17 @@ export default function VerifyEmail() {
 
         <div className="mt-6 flex flex-col sm:flex-row gap-3">
           <button onClick={check} disabled={checking} className={`${btn.primary} flex-1`}>
-            <ShieldCheck size={18} /> {checking ? "Checking..." : "I've verified my email"}
+            <ShieldCheck size={18} /> {checking ? t("Checking...") : t("I've verified my email")}
           </button>
           <button onClick={resend} disabled={sending || wait > 0} className={`${btn.ghost} flex-1`}>
             {sending ? <RefreshCw size={18} className="animate-spin" /> : <Send size={18} />}
-            {wait > 0 ? `Resend in ${wait}s` : sending ? "Sending..." : "Resend verification email"}
+            {wait > 0 ? t("Resend in {n}s", { n: wait }) : sending ? t("Sending...") : t("Resend verification email")}
           </button>
         </div>
 
         <p className="mt-6 text-sm text-slate-500 text-center">
-          Can't find it? Check your spam or promotions folder. The link expires after 60 minutes.<br />
-          Wrong address? <Link to="/user/profile" className="font-semibold text-brand-primary hover:underline">Update your email</Link> and we'll send a new link.
+          {t("Can't find it? Check your spam or promotions folder. The link expires after 60 minutes.")}<br />
+          {tr("Wrong address? {link} and we'll send a new link.", { link: <Link to="/user/profile" className="font-semibold text-brand-primary hover:underline">{t("Update your email")}</Link> })}
         </p>
       </Panel>
     </div>

@@ -4,6 +4,7 @@ import { apiFetch } from "../../api";
 import { PageHeader, Panel, Notice, Spinner, StatCard, StatusBadge, KindTag, money, sportIcon, titleCase, btn, inputCls } from "../../components/brand";
 import { Modal, WalkInModal, CancelBookingModal, send, type WalkInPreset } from "../../components/admin";
 import { hourLabel, minBookingDate, isPastSlot } from "../../time";
+import { t } from "../../i18n";
 
 type Court = { id: number; name: string; type: string; sport: string; status: string };
 export type AdminBooking = {
@@ -35,10 +36,10 @@ export default function Schedule() {
   const [, tick] = useState(0);
 
   const load = useCallback(() => {
-    apiFetch(`/admin/schedule?date=${date}`).then((r) => r.json()).then((d) => d.success && setDay(d)).catch(() => setMessage({ ok: false, text: "Could not load the schedule." }));
+    apiFetch(`/admin/schedule?date=${date}`).then((r) => r.json()).then((d) => d.success && setDay(d)).catch(() => setMessage({ ok: false, text: t("Could not load the schedule.") }));
   }, [date]);
   useEffect(() => { setDay(null); load(); }, [load]);
-  useEffect(() => { const t = setInterval(() => { tick((n) => n + 1); load(); }, 60_000); return () => clearInterval(t); }, [load]); // live "now" line + refresh
+  useEffect(() => { const timer = setInterval(() => { tick((n) => n + 1); load(); }, 60_000); return () => clearInterval(timer); }, [load]); // live "now" line + refresh
 
   const done = (text: string) => { setWalkIn(null); setCancelling(null); setSelected(null); setMessage({ ok: true, text }); load(); };
 
@@ -63,42 +64,42 @@ export default function Schedule() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Front desk" title="Schedule" subtitle={day?.label ?? "Loading..."}
-        actions={<button onClick={() => setWalkIn({ date })} className={btn.primary}><Plus size={18} /> Walk-in booking</button>} />
+      <PageHeader eyebrow={t("Front desk")} title={t("Schedule")} subtitle={day?.label ?? t("Loading...")}
+        actions={<button onClick={() => setWalkIn({ date })} className={btn.primary}><Plus size={18} /> {t("Walk-in booking")}</button>} />
 
       {message && <Notice tone={message.ok ? "success" : "error"}>{message.text}</Notice>}
 
       {day && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard label="Bookings" value={day.summary.bookings} icon={CalendarDays} tone="dark" hint={day.summary.pending ? `${day.summary.pending} awaiting payment` : "All paid"} />
-          <StatCard label="Revenue" value={money(day.summary.revenue)} icon={Banknote} hint="Paid bookings this day" />
-          <StatCard label="Occupancy" value={`${day.summary.occupancy}%`} icon={Percent} hint="Court-hours booked" />
-          <StatCard label="Checked in" value={`${day.summary.checkedIn}/${day.summary.bookings}`} icon={UserCheck} hint="Arrived at the counter" />
+          <StatCard label={t("Bookings")} value={day.summary.bookings} icon={CalendarDays} tone="dark" hint={day.summary.pending ? t("{n} awaiting payment", { n: day.summary.pending }) : t("All paid")} />
+          <StatCard label={t("Revenue")} value={money(day.summary.revenue)} icon={Banknote} hint={t("Paid bookings this day")} />
+          <StatCard label={t("Occupancy")} value={`${day.summary.occupancy}%`} icon={Percent} hint={t("Court-hours booked")} />
+          <StatCard label={t("Checked in")} value={`${day.summary.checkedIn}/${day.summary.bookings}`} icon={UserCheck} hint={t("Arrived at the counter")} />
         </div>
       )}
 
       <Panel bodyClassName="">
         <div className="p-4 border-b border-slate-100 flex flex-col lg:flex-row gap-3 lg:items-center">
           <div className="flex items-center gap-2">
-            <button onClick={() => setDate(shift(date, -1))} className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50" aria-label="Previous day"><ChevronLeft size={18} /></button>
+            <button onClick={() => setDate(shift(date, -1))} className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50" aria-label={t("Previous day")}><ChevronLeft size={18} /></button>
             <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={`${inputCls} !w-44`} />
-            <button onClick={() => setDate(shift(date, 1))} className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50" aria-label="Next day"><ChevronRight size={18} /></button>
-            <button onClick={() => setDate(minBookingDate())} className="px-3 py-2 rounded-lg text-sm font-semibold text-brand-primary hover:bg-brand-primary/5">Today</button>
+            <button onClick={() => setDate(shift(date, 1))} className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50" aria-label={t("Next day")}><ChevronRight size={18} /></button>
+            <button onClick={() => setDate(minBookingDate())} className="px-3 py-2 rounded-lg text-sm font-semibold text-brand-primary hover:bg-brand-primary/5">{t("Today")}</button>
           </div>
           <div className="flex gap-2 overflow-x-auto lg:ml-auto">
             {sports.map((s) => (
-              <button key={s} onClick={() => setSport(s)} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold ${sport === s ? "bg-brand-dark text-white" : "bg-slate-100 text-slate-600"}`}>{s}</button>
+              <button key={s} onClick={() => setSport(s)} className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold ${sport === s ? "bg-brand-dark text-white" : "bg-slate-100 text-slate-600"}`}>{t(s)}</button>
             ))}
           </div>
         </div>
 
         <div className="px-4 py-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 border-b border-slate-100">
-          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-brand-primary" /> Court booking</span>
-          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-match" /> Social match</span>
-          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-amber-400" /> Awaiting payment</span>
-          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-brand-dark" /> Checked in</span>
-          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-slate-200" /> Maintenance</span>
-          <span className="sm:ml-auto">Click an empty slot to book a walk-in.</span>
+          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-brand-primary" /> {t("Court booking")}</span>
+          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-match" /> {t("Social match")}</span>
+          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-amber-400" /> {t("Awaiting payment")}</span>
+          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-brand-dark" /> {t("Checked in")}</span>
+          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-slate-200" /> {t("Maintenance")}</span>
+          <span className="sm:ml-auto">{t("Click an empty slot to book a walk-in.")}</span>
         </div>
 
         {!day ? <Spinner /> : (
@@ -106,7 +107,7 @@ export default function Schedule() {
             <div style={{ width: 176 + hours.length * COL }} className="relative">
               {/* hour header */}
               <div className="flex sticky top-0 z-20 bg-slate-50 border-b border-slate-200">
-                <div className="w-44 shrink-0 sticky left-0 z-30 bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500">Court</div>
+                <div className="w-44 shrink-0 sticky left-0 z-30 bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500">{t("Court")}</div>
                 {hours.map((h) => <div key={h} style={{ width: COL }} className="shrink-0 py-2 text-[11px] font-semibold text-slate-500 border-l border-slate-200 pl-1">{hourLabel(h).replace(" (+1)", "⁺")}</div>)}
               </div>
 
@@ -127,7 +128,7 @@ export default function Schedule() {
                         const can = !down && !past;
                         return (
                           <button key={h} type="button" disabled={!can} onClick={() => setWalkIn({ date: day.date, startHour: h, facilityID: c.id, sport: c.sport })}
-                            style={{ width: COL }} title={can ? `Book ${c.name} at ${hourLabel(h)}` : undefined}
+                            style={{ width: COL }} title={can ? t("Book {court} at {time}", { court: c.name, time: hourLabel(h) }) : undefined}
                             className={`shrink-0 h-full border-l border-slate-100 ${down ? "bg-slate-100 [background-image:repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,.04)_6px,rgba(0,0,0,.04)_12px)]" : past ? "bg-slate-50/60" : "hover:bg-brand-primary/5"}`} />
                         );
                       })}
@@ -137,8 +138,8 @@ export default function Schedule() {
                           <button key={b.id} type="button" onClick={() => setSelected(b)}
                             style={{ left: ((b.start ?? 0) - day.open) * COL + 2, width: ((b.end ?? 0) - (b.start ?? 0)) * COL - 4 }}
                             className={`absolute top-1.5 bottom-1.5 rounded-lg px-2 text-left shadow-sm overflow-hidden hover:ring-2 hover:ring-offset-1 hover:ring-brand-dark/40 transition ${color}`}>
-                            <span className="block text-xs font-bold truncate">{b.isMatch ? (b.matchTitle || "Social match") : titleCase(b.member)}</span>
-                            <span className="block text-[10px] opacity-80 truncate">{b.checkedInAt ? `✓ In ${b.checkedInAt}` : b.paymentStatus !== "Paid" ? "Awaiting payment" : b.time}</span>
+                            <span className="block text-xs font-bold truncate">{b.isMatch ? (b.matchTitle || t("Social match")) : titleCase(b.member)}</span>
+                            <span className="block text-[10px] opacity-80 truncate">{b.checkedInAt ? `✓ ${t("In {time}", { time: b.checkedInAt })}` : b.paymentStatus !== "Paid" ? t("Awaiting payment") : b.time}</span>
                           </button>
                         );
                       })}
@@ -148,7 +149,7 @@ export default function Schedule() {
               })}
 
               {nowAt !== null && <div className="absolute top-0 bottom-0 w-0.5 bg-brand-primary z-20 pointer-events-none" style={{ left: 176 + nowAt }}><span className="absolute -top-0 -left-1 w-2.5 h-2.5 rounded-full bg-brand-primary" /></div>}
-              {courts.length === 0 && <p className="p-8 text-center text-slate-500">No courts.</p>}
+              {courts.length === 0 && <p className="p-8 text-center text-slate-500">{t("No courts.")}</p>}
             </div>
           </div>
         )}
@@ -172,15 +173,15 @@ export function BookingDetails({ booking: b, onClose, onCheckIn, onCancel }: { b
   return (
     <Modal title={b.ref} subtitle={<span className="flex items-center gap-1.5"><Icon size={14} /> {b.facility}</span>} onClose={onClose}
       footer={<>
-        {b.canCancel && <button onClick={onCancel} className={`${btn.ghost} !text-red-600`}><XCircle size={16} /> Cancel booking</button>}
-        {b.canCheckIn && <button onClick={onCheckIn} className={btn.dark}><LogIn size={16} /> Check in</button>}
-        {!b.canCancel && !b.canCheckIn && <button onClick={onClose} className={btn.ghost}>Close</button>}
+        {b.canCancel && <button onClick={onCancel} className={`${btn.ghost} !text-red-600`}><XCircle size={16} /> {t("Cancel booking")}</button>}
+        {b.canCheckIn && <button onClick={onCheckIn} className={btn.dark}><LogIn size={16} /> {t("Check in")}</button>}
+        {!b.canCancel && !b.canCheckIn && <button onClick={onClose} className={btn.ghost}>{t("Close")}</button>}
       </>}>
       <div className="flex flex-wrap gap-2">
         <StatusBadge status={b.bookingStatus} />
-        <StatusBadge status={b.paymentStatus} label={b.paymentStatus === "Pending" ? "Awaiting payment" : undefined} />
-        <KindTag kind={b.isMatch ? "match" : "court"} label={b.isMatch ? (b.matchTitle ? `Match · ${b.matchTitle}` : "Social Match") : "Court"} />
-        {b.source === "Counter" && <StatusBadge status="Counter" label="Walk-in" />}
+        <StatusBadge status={b.paymentStatus} label={b.paymentStatus === "Pending" ? t("Awaiting payment") : undefined} />
+        <KindTag kind={b.isMatch ? "match" : "court"} label={b.isMatch ? (b.matchTitle ? `${t("Match")} · ${b.matchTitle}` : t("Social Match")) : t("Court")} />
+        {b.source === "Counter" && <StatusBadge status="Counter" label={t("Walk-in")} />}
       </div>
       <div className="p-4 rounded-2xl bg-brand-cream">
         <p className="font-semibold text-slate-800">{titleCase(b.member)} <span className="text-slate-500 font-normal text-sm">@{b.username}</span></p>
@@ -188,13 +189,13 @@ export function BookingDetails({ booking: b, onClose, onCheckIn, onCancel }: { b
         {b.phone && <p className="text-sm text-slate-600 flex items-center gap-1.5"><Phone size={13} /> <a href={`tel:${b.phone}`} className="hover:underline">{b.phone}</a></p>}
       </div>
       <div>
-        {row("Session", <span className="flex items-center gap-1.5 justify-end"><Clock size={13} /> {b.date}, {b.time}</span>)}
-        {row("Amount", money(b.amount))}
-        {row("Transaction", <span className="font-mono text-xs">{b.txnID ?? "—"}</span>)}
-        {row("Checked in", b.checkedInAt ?? "Not yet")}
-        {b.cancelReason && row("Cancel reason", b.cancelReason)}
+        {row(t("Session"), <span className="flex items-center gap-1.5 justify-end"><Clock size={13} /> {b.date}, {b.time}</span>)}
+        {row(t("Amount"), money(b.amount))}
+        {row(t("Transaction"), <span className="font-mono text-xs">{b.txnID ?? "—"}</span>)}
+        {row(t("Checked in"), b.checkedInAt ?? t("Not yet"))}
+        {b.cancelReason && row(t("Cancel reason"), b.cancelReason)}
       </div>
-      {!b.canCheckIn && b.bookingStatus === "Confirmed" && !b.checkedInAt && <p className="text-xs text-slate-500">Check-in opens 1 hour before the session starts.</p>}
+      {!b.canCheckIn && b.bookingStatus === "Confirmed" && !b.checkedInAt && <p className="text-xs text-slate-500">{t("Check-in opens 1 hour before the session starts.")}</p>}
     </Modal>
   );
 }
