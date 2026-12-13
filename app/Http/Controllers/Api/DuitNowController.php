@@ -15,7 +15,7 @@ class DuitNowController extends Controller
     {
         $payment = $duitnow->find($request->user(), $txnID);
         if (! $payment) {
-            return response()->json(['success' => false, 'message' => 'Payment not found.'], 404);
+            return response()->json(['success' => false, 'message' => __('Payment not found.')], 404);
         }
 
         return response()->json(['success' => true, 'payment' => DuitNowService::present($payment)]);
@@ -26,7 +26,7 @@ class DuitNowController extends Controller
     {
         $payment = $duitnow->cancel($request->user(), $txnID);
         if (! $payment) {
-            return response()->json(['success' => false, 'message' => 'Payment not found.'], 404);
+            return response()->json(['success' => false, 'message' => __('Payment not found.')], 404);
         }
 
         return response()->json(['success' => true, 'payment' => DuitNowService::present($payment)]);
@@ -37,7 +37,7 @@ class DuitNowController extends Controller
     {
         [$status, $message] = $duitnow->simulatePayment($request->user(), $txnID);
 
-        return response()->json(['success' => $status === 200, 'message' => $message], $status);
+        return response()->json(['success' => $status === 200, 'message' => __($message)], $status);
     }
 
     /** POST /api/duitnow/webhook: public, server-to-server, authenticity checked by the gateway driver. */

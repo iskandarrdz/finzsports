@@ -50,14 +50,14 @@ class MatchController extends Controller
         $match = self::fetch(self::baseQuery()->with('participants.user')->where('matchID', $id), $userID)->first();
 
         if (! $match) {
-            return response()->json(['success' => false, 'message' => 'Match not found.'], 404);
+            return response()->json(['success' => false, 'message' => __('Match not found.')], 404);
         }
 
         $players = $match->participants
             ->sortBy(fn ($p) => [$p->userID !== $match->hostUserID, $p->joinDate])
             ->values()
             ->map(fn (MatchParticipant $p) => [
-                'name' => $p->user?->userFullName ?? 'Unknown player',
+                'name' => $p->user?->userFullName ?? __('Unknown player'),
                 'isHost' => $p->userID === $match->hostUserID,
                 'isYou' => $p->userID === $userID,
             ]);
@@ -124,14 +124,14 @@ class MatchController extends Controller
         } catch (ApiErrorException $e) {
             Log::error('Stripe checkout failed', ['error' => $e->getMessage()]);
 
-            return response()->json(['success' => false, 'message' => 'The payment gateway is unavailable right now. Please try again.'], 502);
+            return response()->json(['success' => false, 'message' => __('The payment gateway is unavailable right now. Please try again.')], 502);
         } catch (\RuntimeException $e) {
             if ($method !== 'duitnow') {
                 throw $e;
             }
             Log::error('DuitNow QR creation failed', ['error' => $e->getMessage()]);
 
-            return response()->json(['success' => false, 'message' => 'DuitNow QR is unavailable right now. Please try again or pay by card.'], 502);
+            return response()->json(['success' => false, 'message' => __('DuitNow QR is unavailable right now. Please try again or pay by card.')], 502);
         }
 
         if (is_string($result)) {
@@ -323,7 +323,7 @@ class MatchController extends Controller
             'host' => $m->host?->userFullName,
             'level' => $m->skillLevel,
             'description' => $m->description,
-            'date' => Carbon::parse($b->bookingDate)->format('M d, Y'), // operating date
+            'date' => Carbon::parse($b->bookingDate)->translatedFormat('M d, Y'), // operating date
             'dateISO' => (string) $b->bookingDate,
             'time' => BookingService::displayTime($b->startTime),
             'endTime' => BookingService::displayTime($b->endTime),
@@ -343,6 +343,6 @@ class MatchController extends Controller
     {
         [$ok, $message] = $result;
 
-        return response()->json(['success' => $ok, 'message' => $message], $ok ? 200 : 422);
+        return response()->json(['success' => $ok, 'message' => __($message)], $ok ? 200 : 422);
     }
 }

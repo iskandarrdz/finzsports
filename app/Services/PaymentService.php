@@ -227,11 +227,11 @@ class PaymentService
             'amount' => number_format($payment->amount, 2, '.', ''),
             'currency' => strtoupper($payment->currency),
             'txnID' => $payment->transactionID,
-            'paidAt' => $payment->paidAt?->format('M d, Y H:i'),
+            'paidAt' => $payment->paidAt?->translatedFormat('M d, Y H:i'),
             'pointsEarned' => $payment->status === 'Paid' ? (int) floor($payment->amount) : 0,
             'bookingIDs' => $bookings->map(fn ($b) => 'BKG-'.$b->bookingID)->values(),
             'courts' => $bookings->map(fn ($b) => $b->facility?->facilityName)->values(),
-            'date' => $first ? \Carbon\Carbon::parse($first->bookingDate)->format('M d, Y') : null,
+            'date' => $first ? \Carbon\Carbon::parse($first->bookingDate)->translatedFormat('M d, Y') : null,
             'time' => $first ? self::timeRange($first) : null,
             'matchID' => $match?->matchID,
         ];
@@ -244,6 +244,6 @@ class PaymentService
 
     private static function slotLabel(Booking $b): string
     {
-        return \Carbon\Carbon::parse($b->bookingDate)->format('D, M d Y').', '.self::timeRange($b);
+        return \Carbon\Carbon::parse($b->bookingDate)->translatedFormat('D, M d Y').', '.self::timeRange($b);
     }
 }

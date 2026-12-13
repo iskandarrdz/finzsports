@@ -68,7 +68,7 @@ class ReceiptService
                     'court' => $b->facility?->facilityName ?? 'Court',
                     'location' => $b->facility?->location,
                     'sport' => BookingService::sportOf($b->facility?->facilityType ?? ''),
-                    'date' => str_starts_with((string) $b->bookingDate, '0000') ? 'Date not set' : Carbon::parse($b->bookingDate)->format('D, d M Y'),
+                    'date' => str_starts_with((string) $b->bookingDate, '0000') ? __('Date not set') : Carbon::parse($b->bookingDate)->translatedFormat('D, d M Y'),
                     'time' => BookingService::displayTime($b->startTime).' – '.BookingService::displayTime($b->endTime),
                     'hours' => $hours,
                     'rate' => round($amount / $hours, 2),
@@ -82,14 +82,14 @@ class ReceiptService
         return [
             'number' => 'RCP-'.preg_replace('/^(TXN|BKG)-/', '', $txnID),
             'txnID' => $txnID,
-            'type' => $match ? 'Social Match (Host)' : 'Court Booking',
-            'matchTitle' => $match ? ($match->matchTitle ?: BookingService::sportOf($first->facility?->facilityType ?? '').' Session') : null,
+            'type' => $match ? __('Social Match (Host)') : __('Court Booking'),
+            'matchTitle' => $match ? ($match->matchTitle ?: __(':sport Session', ['sport' => BookingService::sportOf($first->facility?->facilityType ?? '')])) : null,
             'paidAt' => $payment?->paidAt ?? Carbon::parse($first->dateUpdated),
             'method' => match (true) {
-                ! $payment => 'Counter payment',
+                ! $payment => __('Counter payment'),
                 $payment->gateway === 'DuitNow' => 'DuitNow QR',
-                $payment->gateway === 'Counter' => 'Counter ('.($payment->providerRef ?: 'Cash').')', // walk-in booked by staff
-                default => 'Card (Stripe)',
+                $payment->gateway === 'Counter' => __('Counter').' ('.__($payment->providerRef ?: 'Cash').')', // walk-in booked by staff
+                default => __('Card (Stripe)'),
             },
             'reference' => match ($payment?->gateway) {
                 'DuitNow' => $payment->providerTxnRef,

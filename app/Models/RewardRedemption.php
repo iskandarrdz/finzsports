@@ -62,9 +62,9 @@ class RewardRedemption extends MongoModel
             'category' => $this->reward->category,
             'pointsSpent' => $this->pointsSpent,
             'status' => $this->displayStatus(),
-            'claimedOn' => $this->dateAdded?->format('M d, Y H:i'),
-            'expiresOn' => $this->expiresAt->format('M d, Y H:i'),
-            'collectedOn' => $this->claimedAt?->format('M d, Y H:i'),
+            'claimedOn' => $this->dateAdded?->translatedFormat('M d, Y H:i'),
+            'expiresOn' => $this->expiresAt->translatedFormat('M d, Y H:i'),
+            'collectedOn' => $this->claimedAt?->translatedFormat('M d, Y H:i'),
         ];
     }
 }

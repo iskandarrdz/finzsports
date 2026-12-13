@@ -18,7 +18,7 @@ class EnsureEmailVerified
             return response()->json([
                 'success' => false,
                 'code' => 'email_unverified',
-                'message' => 'Please verify your email address before booking or paying.',
+                'message' => __('Please verify your email address before booking or paying.'),
             ], 403);
         }
 

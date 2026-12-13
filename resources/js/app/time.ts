@@ -1,3 +1,5 @@
+import { tn } from "./i18n";
+
 // Shared 24-hour time helpers for booking screens.
 //
 // Courts open 08:00 - 02:00. Hours are counted on the "operating day" the session starts on,
@@ -62,7 +64,7 @@ export function maxDurationFrom(startHour: number): number {
 export function durationOptions(startHour: number) {
   return Array.from({ length: MAX_DURATION }, (_, i) => i + 1).map((d) => ({
     value: d,
-    label: `${d} Hour${d > 1 ? "s" : ""}`,
+    label: tn(d, "{n} Hour", "{n} Hours"),
     disabled: startHour + d > CLOSING_HOUR,
   }));
 }

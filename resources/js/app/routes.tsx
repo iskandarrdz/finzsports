@@ -28,6 +28,7 @@ import Rewards from "./pages/user/Rewards";
 import Profile from "./pages/user/Profile";
 import Notifications from "./pages/user/Notifications";
 import VerifyEmail from "./pages/user/VerifyEmail";
+import Settings from "./pages/Settings";
 
 // Admin Pages
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -70,6 +71,7 @@ export const router = createBrowserRouter([
       { path: "profile", element: <Profile /> },
       { path: "notifications", element: <Notifications /> },
       { path: "verify-email", element: <VerifyEmail /> },
+      { path: "settings", element: <Settings /> },
     ],
   },
   {
@@ -88,6 +90,7 @@ export const router = createBrowserRouter([
           { path: "vouchers", element: <VoucherCounter /> },
           { path: "schedule", element: <Schedule /> },
           { path: "pricing", element: <PricingManagement /> },
+          { path: "settings", element: <Settings /> },
         ]
       }
     ],

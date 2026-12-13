@@ -17,7 +17,7 @@ class BookingReceiptMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Payment received – your FINZ Sports receipt {$this->receipt['number']}");
+        return new Envelope(subject: __('Payment received – your FINZ Sports receipt :number', ['number' => $this->receipt['number']]));
     }
 
     public function content(): Content

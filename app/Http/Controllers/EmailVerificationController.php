@@ -43,7 +43,7 @@ class EmailVerificationController extends Controller
         $user = $request->user();
 
         if ($user->hasVerifiedEmail()) {
-            return response()->json(['success' => true, 'alreadyVerified' => true, 'message' => 'Your email is already verified.', 'user' => $user]);
+            return response()->json(['success' => true, 'alreadyVerified' => true, 'message' => __('Your email is already verified.'), 'user' => $user]);
         }
 
         if (! $user->sendVerificationEmail()) {
@@ -51,14 +51,14 @@ class EmailVerificationController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => "A verification email was just sent. Please wait {$wait} seconds before asking for another.",
+                'message' => __('A verification email was just sent. Please wait :seconds seconds before asking for another.', ['seconds' => $wait]),
                 'retryAfter' => $wait,
             ], 429)->header('Retry-After', (string) $wait);
         }
 
         return response()->json([
             'success' => true,
-            'message' => "A new verification link has been sent to {$user->userEmail}.",
+            'message' => __('A new verification link has been sent to :email.', ['email' => $user->userEmail]),
             'retryAfter' => User::VERIFICATION_COOLDOWN,
         ]);
     }

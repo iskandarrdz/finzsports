@@ -1,5 +1,7 @@
 // The React app is served by Laravel itself, so the API is on the same origin (routes/api.php).
 // Override with VITE_API_URL in the Laravel .env if the API ever lives elsewhere.
+import { getLang } from "./i18n";
+
 export const API_URL: string = import.meta.env.VITE_API_URL ?? "/api";
 
 /**
@@ -14,6 +16,7 @@ export async function apiFetch(path: string, options: RequestInit = {}): Promise
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
+      "X-Locale": getLang(), // server messages, emails and receipts in the member's language
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },

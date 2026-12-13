@@ -1,5 +1,7 @@
+import { t } from "../i18n";
+
 /** "Continue with Google": a full-page redirect through Laravel Socialite (/auth/google/redirect). */
-export function GoogleButton({ label = "Continue with Google" }: { label?: string }) {
+export function GoogleButton({ label }: { label?: string }) {
   return (
     <a
       href="/auth/google/redirect"
@@ -11,22 +13,23 @@ export function GoogleButton({ label = "Continue with Google" }: { label?: strin
         <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
         <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
       </svg>
-      {label}
+      {label ?? t("Continue with Google")}
     </a>
   );
 }
 
 /** Thin "or" divider between Google and the email form. */
-export function OrDivider({ text = "or" }: { text?: string }) {
+export function OrDivider({ text }: { text?: string }) {
   return (
     <div className="relative my-6">
       <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
-      <div className="relative flex justify-center text-xs uppercase tracking-wider"><span className="px-2 bg-white text-slate-400">{text}</span></div>
+      <div className="relative flex justify-center text-xs uppercase tracking-wider"><span className="px-2 bg-white text-slate-400">{text ?? t("or")}</span></div>
     </div>
   );
 }
 
 /** Messages for /?oauth_error=... set by GoogleAuthController. */
+/** English text: translate with t() where it is shown. */
 export const GOOGLE_ERRORS: Record<string, string> = {
   cancelled: "Google sign-in was cancelled.",
   state: "Your Google sign-in session expired. Please try again.",

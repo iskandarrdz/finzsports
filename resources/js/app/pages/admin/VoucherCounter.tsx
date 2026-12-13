@@ -2,6 +2,7 @@ import { apiFetch } from "../../api";
 import { useEffect, useRef, useState } from "react";
 import { ScanLine, Search, CheckCircle, AlertCircle, Gift, User, Clock } from "lucide-react";
 import { useConfirm } from "../../components/ConfirmDialog";
+import { t, tr } from "../../i18n";
 
 type CounterVoucher = {
   code: string;
@@ -44,9 +45,9 @@ export default function VoucherCounter() {
       const res = await apiFetch(`/counter/vouchers/${encodeURIComponent(code.trim())}`);
       const data = await res.json();
       if (data.success) setVoucher(data.voucher);
-      else setMessage({ type: "error", text: data.message || "Voucher not found." });
+      else setMessage({ type: "error", text: data.message || t("Voucher not found.") });
     } catch {
-      setMessage({ type: "error", text: "Failed to connect to the server." });
+      setMessage({ type: "error", text: t("Failed to connect to the server.") });
     } finally {
       setBusy(false);
     }
@@ -58,14 +59,14 @@ export default function VoucherCounter() {
     // Double confirmation: check the member, then hand over (a voucher can only be used once)
     const ok = await confirm([
       {
-        title: "Check the member",
-        message: <p>Is this voucher being presented by <strong>{voucher.memberName}</strong> ({voucher.memberUsername})?</p>,
-        confirmText: "Yes, it's them",
+        title: t("Check the member"),
+        message: <p>{tr("Is this voucher being presented by {member} ({username})?", { member: <strong>{voucher.memberName}</strong>, username: voucher.memberUsername })}</p>,
+        confirmText: t("Yes, it's them"),
       },
       {
-        title: `Hand over "${voucher.rewardName}"?`,
-        message: <p>The voucher <span className="font-mono">{voucher.code}</span> will be marked as collected and cannot be used again.</p>,
-        confirmText: "Mark Collected",
+        title: t("Hand over \"{reward}\"?", { reward: voucher.rewardName }),
+        message: <p>{tr("The voucher {code} will be marked as collected and cannot be used again.", { code: <span className="font-mono">{voucher.code}</span> })}</p>,
+        confirmText: t("Mark Collected"),
         tone: "payment",
       },
     ]);
@@ -84,7 +85,7 @@ export default function VoucherCounter() {
         inputRef.current?.focus();
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to connect to the server." });
+      setMessage({ type: "error", text: t("Failed to connect to the server.") });
     } finally {
       setBusy(false);
     }
@@ -96,8 +97,8 @@ export default function VoucherCounter() {
   return (
     <div className="max-w-4xl space-y-8">
       <div>
-        <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-brand-dark flex items-center gap-2"><ScanLine className="text-brand-primary" /> Voucher Counter</h2>
-        <p className="text-slate-500 mt-1">Scan the member's QR code or type their voucher code, then hand over the reward.</p>
+        <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-brand-dark flex items-center gap-2"><ScanLine className="text-brand-primary" /> {t("Voucher Counter")}</h2>
+        <p className="text-slate-500 mt-1">{t("Scan the member's QR code or type their voucher code, then hand over the reward.")}</p>
       </div>
 
       <form onSubmit={lookUp} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
@@ -108,7 +109,7 @@ export default function VoucherCounter() {
           <Search className="absolute left-3 top-3.5 text-slate-400" size={20} />
         </div>
         <button type="submit" disabled={busy || !code.trim()} className="px-6 py-3 bg-brand-primary hover:bg-brand-red-dark disabled:opacity-50 text-white rounded-xl font-bold">
-          Look Up
+          {t("Look Up")}
         </button>
       </form>
 
@@ -125,24 +126,24 @@ export default function VoucherCounter() {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-6 flex flex-wrap items-start justify-between gap-4 border-b border-slate-100">
             <div>
-              <p className="text-xs uppercase tracking-wider text-slate-400">{voucher.category}</p>
+              <p className="text-xs uppercase tracking-wider text-slate-400">{t(voucher.category)}</p>
               <h3 className="text-2xl font-bold text-slate-800 flex items-center gap-2"><Gift className="text-brand-primary" size={22} /> {voucher.rewardName}</h3>
               {voucher.description && <p className="text-slate-500 text-sm mt-1">{voucher.description}</p>}
             </div>
             <span className={`px-3 py-1 rounded-full text-sm font-bold ${statusStyle(voucher.status)}`}>
-              {voucher.status === "Active" ? "Valid" : voucher.status === "Claimed" ? "Already collected" : "Expired"}
+              {t(voucher.status === "Active" ? "Valid" : voucher.status === "Claimed" ? "Already collected" : "Expired")}
             </span>
           </div>
           <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <div className="flex items-center gap-2"><User size={16} className="text-slate-400" /> <span className="text-slate-500">Member:</span> <span className="font-semibold">{voucher.memberName} ({voucher.memberUsername})</span></div>
-            <div className="flex items-center gap-2"><span className="text-slate-500">Code:</span> <span className="font-mono font-semibold">{voucher.code}</span></div>
-            <div className="flex items-center gap-2"><Clock size={16} className="text-slate-400" /> <span className="text-slate-500">Valid until:</span> <span className="font-semibold">{voucher.expiresOn}</span></div>
-            {voucher.collectedOn && <div className="flex items-center gap-2"><CheckCircle size={16} className="text-slate-400" /> <span className="text-slate-500">Collected:</span> <span className="font-semibold">{voucher.collectedOn}</span></div>}
+            <div className="flex items-center gap-2"><User size={16} className="text-slate-400" /> <span className="text-slate-500">{t("Member:")}</span> <span className="font-semibold">{voucher.memberName} ({voucher.memberUsername})</span></div>
+            <div className="flex items-center gap-2"><span className="text-slate-500">{t("Code:")}</span> <span className="font-mono font-semibold">{voucher.code}</span></div>
+            <div className="flex items-center gap-2"><Clock size={16} className="text-slate-400" /> <span className="text-slate-500">{t("Valid until:")}</span> <span className="font-semibold">{voucher.expiresOn}</span></div>
+            {voucher.collectedOn && <div className="flex items-center gap-2"><CheckCircle size={16} className="text-slate-400" /> <span className="text-slate-500">{t("Collected:")}</span> <span className="font-semibold">{voucher.collectedOn}</span></div>}
           </div>
           {voucher.status === "Active" && (
             <div className="p-6 pt-0">
               <button onClick={handOver} disabled={busy} className="w-full py-3 bg-brand-primary hover:bg-brand-red-dark text-white rounded-xl font-bold text-lg shadow-md shadow-brand-primary/25">
-                {busy ? "Saving..." : "Hand Over & Mark Collected"}
+                {busy ? t("Saving...") : t("Hand Over & Mark Collected")}
               </button>
             </div>
           )}
@@ -150,10 +151,10 @@ export default function VoucherCounter() {
       )}
 
       <div>
-        <h3 className="font-bold text-slate-800 mb-3">Collected Today</h3>
+        <h3 className="font-bold text-slate-800 mb-3">{t("Collected Today")}</h3>
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100">
           {recent.length === 0 ? (
-            <p className="p-5 text-sm text-slate-500 text-center">No vouchers collected yet today.</p>
+            <p className="p-5 text-sm text-slate-500 text-center">{t("No vouchers collected yet today.")}</p>
           ) : recent.map((v) => (
             <div key={v.code} className="p-4 flex flex-wrap justify-between gap-2 text-sm">
               <div>

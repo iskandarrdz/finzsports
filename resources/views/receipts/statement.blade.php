@@ -1,8 +1,8 @@
 <!doctype html>
-<html>
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
-    <title>Booking Statement</title>
+    <title>{{ __('Booking Statement') }}</title>
     @include('receipts._styles')
     <style>
         .sum td { width: 25%; padding: 0 5px; }
@@ -18,7 +18,7 @@
         <div class="inner">
             <table><tr>
                 <td><b>FINZ SPORTS</b> · Pura Kencana Clubhouse</td>
-                <td style="text-align:right">Computer-generated statement · {{ $issuedAt->format('d M Y, H:i') }}</td>
+                <td style="text-align:right">{{ __('Computer-generated statement') }} · {{ $issuedAt->translatedFormat('d M Y, H:i') }}</td>
             </tr></table>
         </div>
     </div>
@@ -29,9 +29,9 @@
                 @if ($logo)<div class="logo-box"><img src="{{ $logo }}" alt="FINZ Sports"></div>@endif
             </td>
             <td>
-                <div class="doc-title">Booking <span>Statement</span></div>
+                <div class="doc-title">{!! __('Booking <span>Statement</span>') !!}</div>
                 <div class="doc-meta">
-                    Member <b>{{ \Illuminate\Support\Str::title(strtolower($user->userFullName)) }}</b><br>
+                    {{ __('Member') }} <b>{{ \Illuminate\Support\Str::title(strtolower($user->userFullName)) }}</b><br>
                     {{ $user->userEmail }} · &#64;{{ $user->username }}
                 </div>
             </td>
@@ -42,23 +42,23 @@
     <div class="page">
         <table class="sum" style="margin-top:22px">
             <tr>
-                <td><div class="box"><div class="label">Court bookings</div><div class="big">{{ $totals['count'] }}</div></div></td>
-                <td><div class="box"><div class="label">Hours booked</div><div class="big">{{ $totals['hours'] }}</div></div></td>
-                <td><div class="box"><div class="label">Total paid</div><div class="big" style="color:#DC1F26">RM {{ number_format($totals['paid'], 2) }}</div></div></td>
-                <td><div class="box"><div class="label">Refunded</div><div class="big">RM {{ number_format($totals['refunded'], 2) }}</div></div></td>
+                <td><div class="box"><div class="label">{{ __('Court bookings') }}</div><div class="big">{{ $totals['count'] }}</div></div></td>
+                <td><div class="box"><div class="label">{{ __('Hours booked') }}</div><div class="big">{{ $totals['hours'] }}</div></div></td>
+                <td><div class="box"><div class="label">{{ __('Total paid') }}</div><div class="big" style="color:#DC1F26">RM {{ number_format($totals['paid'], 2) }}</div></div></td>
+                <td><div class="box"><div class="label">{{ __('Refunded') }}</div><div class="big">RM {{ number_format($totals['refunded'], 2) }}</div></div></td>
             </tr>
         </table>
 
-        <div class="label" style="margin-top:22px">All paid court bookings</div>
+        <div class="label" style="margin-top:22px">{{ __('All paid court bookings') }}</div>
         <table class="items" style="table-layout:fixed">
             <thead>
                 <tr>
-                    <th style="width:30%">Court</th>
-                    <th style="width:22%">Date</th>
-                    <th style="width:18%">Time</th>
-                    <th class="r" style="width:8%">Hours</th>
-                    <th class="r" style="width:10%">Rate / h</th>
-                    <th class="r" style="width:12%">Amount</th>
+                    <th style="width:30%">{{ __('Court') }}</th>
+                    <th style="width:22%">{{ __('Date') }}</th>
+                    <th style="width:18%">{{ __('Time') }}</th>
+                    <th class="r" style="width:8%">{{ __('Hours') }}</th>
+                    <th class="r" style="width:10%">{{ __('Rate / h') }}</th>
+                    <th class="r" style="width:12%">{{ __('Amount') }}</th>
                 </tr>
             </thead>
         </table>
@@ -69,11 +69,11 @@
                     <tr class="sizer"><td style="width:30%"></td><td style="width:22%"></td><td style="width:18%"></td><td style="width:8%"></td><td style="width:10%"></td><td style="width:12%"></td></tr>
                     <tr class="txn-head">
                         <td colspan="4">
-                            <b>{{ $r['number'] }}</b> &nbsp;·&nbsp; {{ $r['txnID'] }} &nbsp;·&nbsp; paid {{ $r['paidAt']->format('d M Y') }}
-                            &nbsp;<span class="tag {{ $r['matchTitle'] ? 'tag-match' : 'tag-court' }}">{{ $r['matchTitle'] ? 'Match: '.$r['matchTitle'] : 'Court Booking' }}</span>
+                            <b>{{ $r['number'] }}</b> &nbsp;·&nbsp; {{ $r['txnID'] }} &nbsp;·&nbsp; {{ __('paid') }} {{ $r['paidAt']->translatedFormat('d M Y') }}
+                            &nbsp;<span class="tag {{ $r['matchTitle'] ? 'tag-match' : 'tag-court' }}">{{ $r['matchTitle'] ? __('Match: :title', ['title' => $r['matchTitle']]) : __('Court Booking') }}</span>
                         </td>
                         <td colspan="2" style="text-align:right; font-weight:bold">
-                            @if ($r['refunded'])<span style="color:#6B6E78">REFUNDED</span>@else RM {{ number_format($r['total'], 2) }}@endif
+                            @if ($r['refunded'])<span style="color:#6B6E78">{{ mb_strtoupper(__('Refunded')) }}</span>@else RM {{ number_format($r['total'], 2) }}@endif
                         </td>
                     </tr>
                     @foreach ($r['items'] as $item)
@@ -91,12 +91,12 @@
                 @endforeach
 
         <table class="totals" style="width:45%; margin-left:55%; margin-top:16px">
-            <tr class="grand"><td>Total paid</td><td style="text-align:right">RM {{ number_format($totals['paid'], 2) }}</td></tr>
+            <tr class="grand"><td>{{ __('Total paid') }}</td><td style="text-align:right">RM {{ number_format($totals['paid'], 2) }}</td></tr>
         </table>
 
         <div class="note" style="margin-top:24px">
-            Each transaction above has its own official receipt, which you can download from <b>My Bookings</b>.
-            Court bookings are non-refundable once paid.
+            {!! __('Each transaction above has its own official receipt, which you can download from :page.', ['page' => '<b>'.e(__('My Bookings')).'</b>']) !!}
+            {{ __('Court bookings are non-refundable once paid.') }}
         </div>
     </div>
 </body>

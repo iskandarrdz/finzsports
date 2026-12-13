@@ -24,7 +24,7 @@ class VerifyEmailMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Verify your email – FINZ Sports');
+        return new Envelope(subject: __('Verify your email – FINZ Sports'));
     }
 
     public function content(): Content

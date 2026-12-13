@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { Bell, CalendarCheck, CreditCard, Users, Gift, Clock, CheckCheck, ChevronRight } from "lucide-react";
 import { PageHeader, Panel, EmptyState, Spinner, timeAgo, btn } from "../../components/brand";
+import { t, tn } from "../../i18n";
 import { useNotifications, isRead, markRead, markAllRead, type FeedItem } from "../../notifications";
 
 const TYPES: { key: "all" | FeedItem["type"]; label: string; icon: typeof Bell }[] = [
@@ -12,7 +13,7 @@ const TYPES: { key: "all" | FeedItem["type"]; label: string; icon: typeof Bell }
   { key: "match", label: "Matches", icon: Users },
   { key: "rewards", label: "Rewards", icon: Gift },
 ];
-const ICON = Object.fromEntries(TYPES.map((t) => [t.key, t.icon])) as Record<string, typeof Bell>;
+const ICON = Object.fromEntries(TYPES.map((type) => [type.key, type.icon])) as Record<string, typeof Bell>;
 const TONE: Record<string, string> = {
   booking: "bg-brand-primary text-white",
   reminder: "bg-amber-500 text-white",
@@ -30,21 +31,21 @@ export default function Notifications() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Inbox"
-        title="Notifications"
-        subtitle={unread > 0 ? `You have ${unread} unread notification${unread > 1 ? "s" : ""}.` : "You're all caught up."}
-        actions={unread > 0 && <button onClick={markAllRead} className={btn.ghost}><CheckCheck size={16} /> Mark all as read</button>}
+        eyebrow={t("Inbox")}
+        title={t("Notifications")}
+        subtitle={unread > 0 ? tn(unread, "You have {n} unread notification.", "You have {n} unread notifications.") : t("You're all caught up.")}
+        actions={unread > 0 && <button onClick={markAllRead} className={btn.ghost}><CheckCheck size={16} /> {t("Mark all as read")}</button>}
       />
 
       <div className="flex gap-2 overflow-x-auto pb-1">
-        {TYPES.map((t) => {
-          const count = t.key === "all" ? items.length : items.filter((i) => i.type === t.key).length;
+        {TYPES.map((type) => {
+          const count = type.key === "all" ? items.length : items.filter((i) => i.type === type.key).length;
           return (
-            <button key={t.key} onClick={() => setFilter(t.key)}
+            <button key={type.key} onClick={() => setFilter(type.key)}
               className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
-                filter === t.key ? "bg-brand-dark text-white" : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300"}`}>
-              <t.icon size={15} /> {t.label}
-              <span className={`text-xs px-1.5 rounded-full ${filter === t.key ? "bg-white/20" : "bg-slate-100"}`}>{count}</span>
+                filter === type.key ? "bg-brand-dark text-white" : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300"}`}>
+              <type.icon size={15} /> {t(type.label)}
+              <span className={`text-xs px-1.5 rounded-full ${filter === type.key ? "bg-white/20" : "bg-slate-100"}`}>{count}</span>
             </button>
           );
         })}
@@ -52,7 +53,7 @@ export default function Notifications() {
 
       <Panel bodyClassName="">
         {loading ? <Spinner /> : shown.length === 0 ? (
-          <EmptyState icon={Bell} title="No notifications here">Bookings, payments, matches and rewards will show up here.</EmptyState>
+          <EmptyState icon={Bell} title={t("No notifications here")}>{t("Bookings, payments, matches and rewards will show up here.")}</EmptyState>
         ) : (
           <ul className="divide-y divide-slate-100">
             {shown.map((n) => {

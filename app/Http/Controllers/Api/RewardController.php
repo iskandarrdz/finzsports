@@ -45,7 +45,7 @@ class RewardController extends Controller
             ->get()
             ->groupBy(fn ($b) => $b->transactionID ?: 'B'.$b->bookingID)
             ->map(fn ($group) => [
-                'title' => 'Booking: '.$group->pluck('facility.facilityName')->filter()->unique()->implode(', '),
+                'title' => __('Booking: ').$group->pluck('facility.facilityName')->filter()->unique()->implode(', '),
                 'at' => $group->min('dateAdded'),
                 'points' => (int) floor($group->sum('totalAmount')),
             ]);
@@ -54,7 +54,7 @@ class RewardController extends Controller
             ->where('userID', $user->userID)
             ->get()
             ->map(fn (RewardRedemption $r) => [
-                'title' => 'Claimed: '.$r->reward->rewardName,
+                'title' => __('Claimed: ').$r->reward->rewardName,
                 'at' => $r->dateAdded,
                 'points' => -$r->pointsSpent,
             ]);
@@ -65,7 +65,7 @@ class RewardController extends Controller
             ->values()
             ->map(fn ($h) => [
                 'title' => $h['title'],
-                'date' => Carbon::parse($h['at'])->format('M d, Y'),
+                'date' => Carbon::parse($h['at'])->translatedFormat('M d, Y'),
                 'points' => $h['points'],
             ]);
 
@@ -106,17 +106,17 @@ class RewardController extends Controller
             Reward::lockForWrite($id); // limited stock can't be over-claimed
             $reward = Reward::where('isActive', true)->find($id);
             if (! $reward) {
-                return 'This reward is no longer available.';
+                return __('This reward is no longer available.');
             }
             if ($reward->stock !== null && $reward->stock <= 0) {
-                return 'Sorry, this reward is out of stock.';
+                return __('Sorry, this reward is out of stock.');
             }
 
             // Lock the member's document so two quick claims can't spend the same points twice
             User::lockForWrite($userID);
             $user = User::whereKey($userID)->first();
             if ((int) $user->rewardPoints < $reward->pointsCost) {
-                return 'You do not have enough points for this reward.';
+                return __('You do not have enough points for this reward.');
             }
 
             $user->rewardPoints = (int) $user->rewardPoints - $reward->pointsCost;
@@ -142,7 +142,7 @@ class RewardController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Reward claimed! Show your voucher at the counter to collect it.',
+            'message' => __('Reward claimed! Show your voucher at the counter to collect it.'),
             'voucher' => $result->toVoucher(),
             'currentPoints' => (int) User::whereKey($userID)->value('rewardPoints'),
         ], 201);

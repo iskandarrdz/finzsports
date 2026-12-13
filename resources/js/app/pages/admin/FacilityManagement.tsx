@@ -5,6 +5,7 @@ import { apiFetch } from "../../api";
 import { useConfirm } from "../../components/ConfirmDialog";
 import { PageHeader, StatusBadge, Spinner, Notice, Panel, money, sportIcon, btn, inputCls } from "../../components/brand";
 import { Modal, Field, send } from "../../components/admin";
+import { t, tn, tr } from "../../i18n";
 
 type Facility = {
   id: number; ref: string; name: string; type: string; sport: string; location: string; capacity: number; description: string | null;
@@ -37,9 +38,9 @@ export default function FacilityManagement() {
   const toggle = async (f: Facility) => {
     const toMaintenance = f.status !== "Maintenance";
     const ok = await confirm(toMaintenance ? [
-      { title: `Close ${f.name} for maintenance?`, message: <p>Members won't be able to book this court until you reopen it.{f.upcomingBookings > 0 && <> It still has <strong>{f.upcomingBookings} upcoming booking{f.upcomingBookings > 1 ? "s" : ""}</strong>, which will be kept.</>}</p>, confirmText: "Continue" },
-      { title: "Confirm maintenance", message: <p><strong>{f.name}</strong> will show as Maintenance to all members.</p>, confirmText: "Close Court", tone: "danger" },
-    ] : { title: `Reopen ${f.name}?`, message: <p>Members will be able to book it again straight away.</p>, confirmText: "Reopen Court" });
+      { title: t("Close {name} for maintenance?", { name: f.name }), message: <p>{t("Members won't be able to book this court until you reopen it.")}{f.upcomingBookings > 0 && <> {tr("It still has {bookings}, which will be kept.", { bookings: <strong>{tn(f.upcomingBookings, "{n} upcoming booking", "{n} upcoming bookings")}</strong> })}</>}</p>, confirmText: t("Continue") },
+      { title: t("Confirm maintenance"), message: <p>{tr("{name} will show as Maintenance to all members.", { name: <strong>{f.name}</strong> })}</p>, confirmText: t("Close Court"), tone: "danger" },
+    ] : { title: t("Reopen {name}?", { name: f.name }), message: <p>{t("Members will be able to book it again straight away.")}</p>, confirmText: t("Reopen Court") });
     if (!ok) return;
     const r = await send(`/admin/facilities/${f.id}/status`, "PUT", { status: toMaintenance ? "Maintenance" : "Available" });
     flash(r.ok, r.message);
@@ -48,12 +49,12 @@ export default function FacilityManagement() {
 
   const remove = async (f: Facility) => {
     if (f.upcomingBookings > 0) {
-      flash(false, `${f.name} still has ${f.upcomingBookings} upcoming booking${f.upcomingBookings > 1 ? "s" : ""}. Cancel ${f.upcomingBookings > 1 ? "them" : "it"} in Bookings first, or close the court for maintenance instead.`);
+      flash(false, tn(f.upcomingBookings, "{name} still has {n} upcoming booking. Cancel it in Bookings first, or close the court for maintenance instead.", "{name} still has {n} upcoming bookings. Cancel them in Bookings first, or close the court for maintenance instead.", { name: f.name }));
       return;
     }
     const ok = await confirm([
-      { title: `Delete ${f.name}?`, message: <p>It will disappear from the booking page straight away.{f.totalBookings > 0 && <> Its <strong>{f.totalBookings} past booking{f.totalBookings > 1 ? "s" : ""}</strong> stay in the history, and you can restore the court later from Archived courts.</>}</p>, confirmText: "Continue" },
-      { title: "Are you sure?", message: <p>{f.totalBookings > 0 ? <><strong>{f.name}</strong> is archived: hidden from members, history kept.</> : <><strong>{f.name}</strong> has never been booked, so it is deleted permanently.</>}</p>, confirmText: "Delete Court", tone: "danger" },
+      { title: t("Delete {name}?", { name: f.name }), message: <p>{t("It will disappear from the booking page straight away.")}{f.totalBookings > 0 && <> {tr("Its {bookings} stay in the history, and you can restore the court later from Archived courts.", { bookings: <strong>{tn(f.totalBookings, "{n} past booking", "{n} past bookings")}</strong> })}</>}</p>, confirmText: t("Continue") },
+      { title: t("Are you sure?"), message: <p>{f.totalBookings > 0 ? tr("{name} is archived: hidden from members, history kept.", { name: <strong>{f.name}</strong> }) : tr("{name} has never been booked, so it is deleted permanently.", { name: <strong>{f.name}</strong> })}</p>, confirmText: t("Delete Court"), tone: "danger" },
     ]);
     if (!ok) return;
     const r = await send(`/admin/facilities/${f.id}`, "DELETE");
@@ -62,7 +63,7 @@ export default function FacilityManagement() {
   };
 
   const restore = async (f: Facility) => {
-    if (!(await confirm({ title: `Restore ${f.name}?`, message: <p>It comes back in <strong>Maintenance</strong> mode so you can check it before reopening it for members.</p>, confirmText: "Restore" }))) return;
+    if (!(await confirm({ title: t("Restore {name}?", { name: f.name }), message: <p>{tr("It comes back in {maintenance} mode so you can check it before reopening it for members.", { maintenance: <strong>{t("Maintenance")}</strong> })}</p>, confirmText: t("Restore") }))) return;
     const r = await send(`/admin/facilities/${f.id}/restore`, "POST");
     flash(r.ok, r.message);
     load();
@@ -76,10 +77,10 @@ export default function FacilityManagement() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Courts" title="Facilities" subtitle={`${open} of ${facilities.length} courts open for booking`}
+      <PageHeader eyebrow={t("Courts")} title={t("Facilities")} subtitle={t("{open} of {total} courts open for booking", { open, total: facilities.length })}
         actions={<>
-          <Link to="/admin/dashboard/pricing" className={btn.ghost}><Tags size={16} /> Pricing</Link>
-          <button onClick={() => setEditing("new")} className={btn.primary}><Plus size={18} /> Add court</button>
+          <Link to="/admin/dashboard/pricing" className={btn.ghost}><Tags size={16} /> {t("Pricing")}</Link>
+          <button onClick={() => setEditing("new")} className={btn.primary}><Plus size={18} /> {t("Add court")}</button>
         </>} />
 
       {message && <Notice tone={message.ok ? "success" : "error"}>{message.text}</Notice>}
@@ -89,13 +90,13 @@ export default function FacilityManagement() {
           {sports.map((x) => (
             <button key={x} onClick={() => setSport(x)}
               className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold ${sport === x ? "bg-brand-dark text-white" : "bg-white border border-slate-200 text-slate-600"}`}>
-              {x} <span className="opacity-60">{x === "All" ? facilities.length : facilities.filter((f) => f.sport === x).length}</span>
+              {t(x)} <span className="opacity-60">{x === "All" ? facilities.length : facilities.filter((f) => f.sport === x).length}</span>
             </button>
           ))}
         </div>
         <div className="relative md:ml-auto md:w-72">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courts..." className={`${inputCls} pl-10`} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search courts...")} className={`${inputCls} pl-10`} />
         </div>
       </div>
 
@@ -120,48 +121,48 @@ export default function FacilityManagement() {
 
                 <div className="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-sm text-slate-600">
                   <span className="flex items-center gap-1"><MapPin size={14} className="text-slate-400" /> {f.location}</span>
-                  <span className="flex items-center gap-1"><Users size={14} className="text-slate-400" /> {f.capacity} players</span>
+                  <span className="flex items-center gap-1"><Users size={14} className="text-slate-400" /> {t("{n} players", { n: f.capacity })}</span>
                 </div>
                 {f.description && <p className="text-xs text-slate-500 mt-2 line-clamp-2">{f.description}</p>}
 
                 <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-                  <div className="rounded-xl bg-brand-cream py-2"><p className="font-display text-lg font-bold">{f.bookingsToday}</p><p className="text-[10px] uppercase text-slate-500">Today</p></div>
-                  <div className="rounded-xl bg-brand-cream py-2"><p className="font-display text-lg font-bold">{f.upcomingBookings}</p><p className="text-[10px] uppercase text-slate-500">Upcoming</p></div>
-                  <div className="rounded-xl bg-brand-cream py-2"><p className="font-display text-lg font-bold">{Math.round(f.revenue)}</p><p className="text-[10px] uppercase text-slate-500">RM earned</p></div>
+                  <div className="rounded-xl bg-brand-cream py-2"><p className="font-display text-lg font-bold">{f.bookingsToday}</p><p className="text-[10px] uppercase text-slate-500">{t("Today")}</p></div>
+                  <div className="rounded-xl bg-brand-cream py-2"><p className="font-display text-lg font-bold">{f.upcomingBookings}</p><p className="text-[10px] uppercase text-slate-500">{t("Upcoming")}</p></div>
+                  <div className="rounded-xl bg-brand-cream py-2"><p className="font-display text-lg font-bold">{Math.round(f.revenue)}</p><p className="text-[10px] uppercase text-slate-500">{t("RM earned")}</p></div>
                 </div>
 
                 <p className="text-xs text-slate-500 mt-4">
-                  {f.offPeakRate !== null ? <>From <strong className="text-slate-700">{money(f.offPeakRate)}</strong>/h{f.peakRate !== f.offPeakRate && f.peakRate !== null && <> · peak {money(f.peakRate)}</>}</> : "No pricing set"}
+                  {f.offPeakRate !== null ? <>{tr("From {price}", { price: <strong className="text-slate-700">{money(f.offPeakRate)}</strong> })}/{t("h")}{f.peakRate !== f.offPeakRate && f.peakRate !== null && <> · {t("peak {price}", { price: money(f.peakRate) })}</>}</> : t("No pricing set")}
                 </p>
 
                 <div className="flex-1" />
                 <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-100">
                   <button onClick={() => toggle(f)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold ${down ? "bg-brand-dark hover:bg-black text-white" : "bg-amber-50 hover:bg-amber-100 text-amber-800"}`}>
-                    {down ? <><CheckCircle2 size={14} /> Reopen</> : <><Wrench size={14} /> Maintenance</>}
+                    {down ? <><CheckCircle2 size={14} /> {t("Reopen")}</> : <><Wrench size={14} /> {t("Maintenance")}</>}
                   </button>
-                  <button onClick={() => setEditing(f)} className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"><Pencil size={14} /> Edit</button>
-                  <button onClick={() => remove(f)} title="Delete court" aria-label={`Delete ${f.name}`} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
+                  <button onClick={() => setEditing(f)} className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"><Pencil size={14} /> {t("Edit")}</button>
+                  <button onClick={() => remove(f)} title={t("Delete court")} aria-label={t("Delete {name}?", { name: f.name })} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
                 </div>
               </div>
             </div>
           );
         })}
       </div>
-      {shown.length === 0 && <p className="text-center text-slate-500 flex items-center justify-center gap-2 py-8"><Building2 size={18} /> No courts match.</p>}
+      {shown.length === 0 && <p className="text-center text-slate-500 flex items-center justify-center gap-2 py-8"><Building2 size={18} /> {t("No courts match.")}</p>}
 
       {archived.length > 0 && (
-        <Panel title={`Archived courts (${archived.length})`} icon={Archive} bodyClassName=""
-          action={<button onClick={() => setShowArchived((v) => !v)} className="text-sm font-semibold text-brand-primary hover:underline">{showArchived ? "Hide" : "Show"}</button>}>
+        <Panel title={t("Archived courts ({n})", { n: archived.length })} icon={Archive} bodyClassName=""
+          action={<button onClick={() => setShowArchived((v) => !v)} className="text-sm font-semibold text-brand-primary hover:underline">{t(showArchived ? "Hide" : "Show")}</button>}>
           {showArchived && (
             <ul className="divide-y divide-slate-100">
               {archived.map((f) => (
                 <li key={f.id} className="px-5 py-3 flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-slate-700 truncate">{f.name}</p>
-                    <p className="text-xs text-slate-500">{f.ref} · {f.type.replace("_", " ")} · {f.location} · removed {f.archivedAt} · {f.totalBookings} past booking{f.totalBookings === 1 ? "" : "s"}</p>
+                    <p className="text-xs text-slate-500">{f.ref} · {f.type.replace("_", " ")} · {f.location} · {t("removed {date}", { date: f.archivedAt ?? "" })} · {tn(f.totalBookings, "{n} past booking", "{n} past bookings")}</p>
                   </div>
-                  <button onClick={() => restore(f)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"><RotateCcw size={14} /> Restore</button>
+                  <button onClick={() => restore(f)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"><RotateCcw size={14} /> {t("Restore")}</button>
                 </li>
               ))}
             </ul>
@@ -188,9 +189,9 @@ function FacilityForm({ facility, types, locations, onClose, onSaved }: { facili
   const [busy, setBusy] = useState(false);
   const set = (k: keyof Form, v: string) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: "" })); };
 
-  const changeType = (t: string) => {
-    const sport = types.find((x) => x.type === t)?.sport ?? "";
-    setForm((f) => ({ ...f, facilityType: t, capacity: facility ? f.capacity : String(DEFAULT_CAPACITY[sport] ?? f.capacity) }));
+  const changeType = (type: string) => {
+    const sport = types.find((x) => x.type === type)?.sport ?? "";
+    setForm((f) => ({ ...f, facilityType: type, capacity: facility ? f.capacity : String(DEFAULT_CAPACITY[sport] ?? f.capacity) }));
   };
 
   const save = async (e: React.FormEvent) => {
@@ -205,31 +206,31 @@ function FacilityForm({ facility, types, locations, onClose, onSaved }: { facili
   };
 
   return (
-    <Modal title={facility ? `Edit ${facility.name}` : "Add a court"} subtitle={facility ? `${facility.ref} · changes show on the booking page straight away` : "New courts open for booking immediately."} onClose={onClose}
+    <Modal title={facility ? t("Edit {name}", { name: facility.name }) : t("Add a court")} subtitle={facility ? `${facility.ref} · ${t("changes show on the booking page straight away")}` : t("New courts open for booking immediately.")} onClose={onClose}
       footer={<>
-        <button type="button" onClick={onClose} className={btn.ghost}>Cancel</button>
-        <button type="submit" form="facility-form" disabled={busy} className={btn.primary}>{busy ? "Saving..." : facility ? "Save changes" : "Add court"}</button>
+        <button type="button" onClick={onClose} className={btn.ghost}>{t("Cancel")}</button>
+        <button type="submit" form="facility-form" disabled={busy} className={btn.primary}>{busy ? t("Saving...") : facility ? t("Save changes") : t("Add court")}</button>
       </>}>
       <form id="facility-form" onSubmit={save} className="space-y-4">
         {error && <Notice tone="error">{error}</Notice>}
-        <Field label="Court name" error={errors.facilityName}>
-          <input autoFocus required minLength={3} maxLength={80} value={form.facilityName} onChange={(e) => set("facilityName", e.target.value)} className={inputCls} placeholder="e.g. Badminton Court 13" />
+        <Field label={t("Court name")} error={errors.facilityName}>
+          <input autoFocus required minLength={3} maxLength={80} value={form.facilityName} onChange={(e) => set("facilityName", e.target.value)} className={inputCls} placeholder={t("e.g. {example}", { example: "Badminton Court 13" })} />
         </Field>
         <div className="grid sm:grid-cols-2 gap-4">
-          <Field label="Court type" error={errors.facilityType} hint={facility && facility.upcomingBookings > 0 ? "Locked while it has upcoming bookings." : "Sets the sport and price list."}>
+          <Field label={t("Court type")} error={errors.facilityType} hint={t(facility && facility.upcomingBookings > 0 ? "Locked while it has upcoming bookings." : "Sets the sport and price list.")}>
             <select value={form.facilityType} onChange={(e) => changeType(e.target.value)} disabled={!!facility && facility.upcomingBookings > 0} className={inputCls}>
-              {types.map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}
+              {types.map((ct) => <option key={ct.type} value={ct.type}>{t(ct.label)}</option>)}
             </select>
           </Field>
-          <Field label="Max players" error={errors.capacity}>
+          <Field label={t("Max players")} error={errors.capacity}>
             <input type="number" required min={1} max={50} value={form.capacity} onChange={(e) => set("capacity", e.target.value)} className={inputCls} />
           </Field>
         </div>
-        <Field label="Location" error={errors.location}>
-          <input required maxLength={80} value={form.location} onChange={(e) => set("location", e.target.value)} className={inputCls} placeholder="e.g. Block B" list="facility-locations" />
+        <Field label={t("Location")} error={errors.location}>
+          <input required maxLength={80} value={form.location} onChange={(e) => set("location", e.target.value)} className={inputCls} placeholder={t("e.g. {example}", { example: "Block B" })} list="facility-locations" />
           <datalist id="facility-locations">{locations.map((l) => <option key={l} value={l} />)}</datalist>
         </Field>
-        <Field label="Notes (optional)" error={errors.description} hint="Surface, lighting, equipment... up to 300 characters.">
+        <Field label={t("Notes (optional)")} error={errors.description} hint={t("Surface, lighting, equipment... up to 300 characters.")}>
           <textarea rows={3} maxLength={300} value={form.description} onChange={(e) => set("description", e.target.value)} className={inputCls} />
         </Field>
       </form>

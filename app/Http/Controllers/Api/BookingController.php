@@ -42,7 +42,7 @@ class BookingController extends Controller
                     'id' => 'BKG-'.str_pad($b->bookingID, 4, '0', STR_PAD_LEFT),
                     'facility' => $b->facility?->facilityName,
                     'sport' => $sport,
-                    'date' => Carbon::parse($b->bookingDate)->format('D, M d, Y'),
+                    'date' => Carbon::parse($b->bookingDate)->translatedFormat('D, M d, Y'),
                     'dateISO' => (string) $b->bookingDate,
                     // 24-hour, e.g. "23:00 - 02:00 (+1)"
                     'time' => BookingService::displayTime($b->startTime).' – '.BookingService::displayTime($b->endTime),
@@ -50,7 +50,7 @@ class BookingController extends Controller
                     'status' => $status,
                     'type' => $b->match ? 'Match' : 'Court',
                     'matchID' => $b->match?->matchID,
-                    'matchTitle' => $b->match ? ($b->match->matchTitle ?: $sport.' Session') : null,
+                    'matchTitle' => $b->match ? ($b->match->matchTitle ?: __(':sport Session', ['sport' => $sport])) : null,
                     'matchStatus' => $b->match?->matchStatus,
                     'txnID' => $b->transactionID,
                     'startsAt' => $start->toIso8601String(),
@@ -114,7 +114,7 @@ class BookingController extends Controller
         } catch (ApiErrorException $e) {
             Log::error('Stripe checkout failed', ['error' => $e->getMessage()]);
 
-            return response()->json(['success' => false, 'message' => 'The payment gateway is unavailable right now. Please try again.'], 502);
+            return response()->json(['success' => false, 'message' => __('The payment gateway is unavailable right now. Please try again.')], 502);
         }
 
         if (is_string($result)) {
@@ -145,7 +145,7 @@ class BookingController extends Controller
         } catch (\Throwable $e) {
             Log::error('DuitNow QR creation failed', ['error' => $e->getMessage()]);
 
-            return response()->json(['success' => false, 'message' => 'DuitNow QR is unavailable right now. Please try again or pay by card.'], 502);
+            return response()->json(['success' => false, 'message' => __('DuitNow QR is unavailable right now. Please try again or pay by card.')], 502);
         }
 
         if (is_string($result)) {

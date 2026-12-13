@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -41,10 +42,20 @@ class ProfileController extends Controller
         return response()->json([
             'success' => true,
             'message' => $emailChanged
-                ? "Profile updated. We sent a verification link to {$user->userEmail}; verify it before your next booking."
-                : 'Profile updated successfully',
+                ? __('Profile updated. We sent a verification link to :email; verify it before your next booking.', ['email' => $user->userEmail])
+                : __('Profile updated successfully'),
             'emailChanged' => $emailChanged,
             'user' => $user->fresh(),
         ]);
+    }
+
+    /** PUT /api/profile/locale {locale: "en"|"ms"}: remembered for emails and PDF receipts. */
+    public function locale(Request $request): JsonResponse
+    {
+        $data = $request->validate(['locale' => ['required', Rule::in(SetLocale::SUPPORTED)]]);
+
+        $request->user()->forceFill(['locale' => $data['locale']])->save();
+
+        return response()->json(['success' => true, 'locale' => $data['locale']]);
     }
 }

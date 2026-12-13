@@ -45,7 +45,7 @@ class AdminBookingController extends Controller
         return response()->json([
             'success' => true,
             'date' => $date,
-            'label' => Carbon::parse($date)->format('l, j F Y'),
+            'label' => Carbon::parse($date)->translatedFormat('l, j F Y'),
             'today' => BookingService::earliestDate(),
             'open' => BookingService::OPEN_HOUR,
             'close' => BookingService::CLOSE_HOUR,
@@ -86,7 +86,7 @@ class AdminBookingController extends Controller
 
         $member = User::find($data['userID']);
         if (! $member) {
-            return response()->json(['success' => false, 'message' => 'That member no longer exists.'], 422);
+            return response()->json(['success' => false, 'message' => __('That member no longer exists.')], 422);
         }
         $staff = $request->user();
 
@@ -122,8 +122,8 @@ class AdminBookingController extends Controller
         return response()->json([
             'success' => true,
             'txnID' => $result['txnID'],
-            'message' => sprintf('Booked %d court%s for %s (%s), paid RM %.2f by %s. Receipt sent to the member.',
-                $result['bookings']->count(), $result['bookings']->count() > 1 ? 's' : '', $member->userFullName, $result['txnID'], $result['total'], $data['method']),
+            'message' => trans_choice('Booked :n court for :name (:txn), paid RM :total by :method. Receipt sent to the member.|Booked :n courts for :name (:txn), paid RM :total by :method. Receipt sent to the member.',
+                $result['bookings']->count(), ['n' => $result['bookings']->count(), 'name' => $member->userFullName, 'txn' => $result['txnID'], 'total' => number_format($result['total'], 2), 'method' => __($data['method'])]),
         ], 201);
     }
 
@@ -141,16 +141,16 @@ class AdminBookingController extends Controller
             Booking::lockForWrite($id);
             $b = Booking::whereKey($id)->first();
             if (! $b) {
-                return 'Booking not found.';
+                return __('Booking not found.');
             }
             if ($b->bookingStatus === 'Cancelled') {
-                return 'This booking is already cancelled.';
+                return __('This booking is already cancelled.');
             }
             if ($b->bookingStatus !== 'Confirmed') {
-                return 'This booking is still awaiting payment. Unpaid holds are released automatically when the checkout expires.';
+                return __('This booking is still awaiting payment. Unpaid holds are released automatically when the checkout expires.');
             }
             if (BookingService::endsAt($b)->lessThanOrEqualTo(now())) {
-                return 'This session has already ended, so it can no longer be cancelled.';
+                return __('This session has already ended, so it can no longer be cancelled.');
             }
 
             $wasPaid = $b->paymentStatus === 'Paid';
@@ -177,8 +177,8 @@ class AdminBookingController extends Controller
         }
 
         return response()->json(['success' => true, 'message' => $refund
-            ? 'Booking cancelled and marked as refunded. The court is free again and the reward points were taken back.'
-            : 'Booking cancelled. The court is free again.']);
+            ? __('Booking cancelled and marked as refunded. The court is free again and the reward points were taken back.')
+            : __('Booking cancelled. The court is free again.')]);
     }
 
     /** POST /api/admin/bookings/{id}/check-in : member arrived at the counter */
@@ -187,10 +187,10 @@ class AdminBookingController extends Controller
         $b = Booking::findOrFail($id);
 
         $error = match (true) {
-            $b->bookingStatus !== 'Confirmed' || $b->paymentStatus !== 'Paid' => 'Only confirmed, paid bookings can be checked in.',
-            $b->checkedInAt !== null => 'Already checked in at '.$b->checkedInAt->format('H:i').'.',
-            now()->lessThan(BookingService::startsAt($b)->subHour()) => 'Check-in opens 1 hour before the session ('.BookingService::startsAt($b)->subHour()->format('M d, H:i').').',
-            now()->greaterThan(BookingService::endsAt($b)) => 'This session has already ended.',
+            $b->bookingStatus !== 'Confirmed' || $b->paymentStatus !== 'Paid' => __('Only confirmed, paid bookings can be checked in.'),
+            $b->checkedInAt !== null => __('Already checked in at :time.', ['time' => $b->checkedInAt->format('H:i')]),
+            now()->lessThan(BookingService::startsAt($b)->subHour()) => __('Check-in opens 1 hour before the session (:time).', ['time' => BookingService::startsAt($b)->subHour()->translatedFormat('M d, H:i')]),
+            now()->greaterThan(BookingService::endsAt($b)) => __('This session has already ended.'),
             default => null,
         };
         if ($error) {
@@ -199,7 +199,7 @@ class AdminBookingController extends Controller
 
         $b->forceFill(['checkedInAt' => now(), 'checkedInBy' => $request->user()->userID])->save();
 
-        return response()->json(['success' => true, 'message' => ($b->user?->userFullName ?? 'Member').' checked in for '.($b->facility?->facilityName ?? 'the court').'.']);
+        return response()->json(['success' => true, 'message' => __(':name checked in for :court.', ['name' => $b->user?->userFullName ?? __('Member'), 'court' => $b->facility?->facilityName ?? __('the court')])]);
     }
 
     /** "18:00:00" -> 18 (a "23:59:59" end counts as 24) */

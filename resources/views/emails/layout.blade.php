@@ -5,7 +5,7 @@
     $red = '#DC1F26'; $dark = '#121216';
 @endphp
 <!doctype html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,8 +42,8 @@
                 {{-- Footer --}}
                 <tr><td style="padding:20px 28px 26px;">
                     <p style="margin:0; font-size:12px; color:#8A8C96; line-height:1.6;">
-                        Badminton · Futsal · Pickleball — open daily 08:00 to 02:00.<br>
-                        This email was sent to {{ $user->userEmail }} because you have a FINZ Sports account.
+                        Badminton · Futsal · Pickleball — {{ __('open daily 08:00 to 02:00.') }}<br>
+                        {{ __('This email was sent to :email because you have a FINZ Sports account.', ['email' => $user->userEmail]) }}
                     </p>
                 </td></tr>
                 <tr><td style="background:{{ $dark }}; padding:12px 28px; color:#9A9CA6; font-size:11px;">

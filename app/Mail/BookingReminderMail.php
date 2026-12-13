@@ -19,9 +19,9 @@ class BookingReminderMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $when = $this->hoursBefore >= 24 ? 'tomorrow' : 'in 2 hours';
-
-        return new Envelope(subject: "Reminder: your FINZ Sports session starts {$when}");
+        return new Envelope(subject: $this->hoursBefore >= 24
+            ? __('Reminder: your FINZ Sports session starts tomorrow')
+            : __('Reminder: your FINZ Sports session starts in 2 hours'));
     }
 
     public function content(): Content
@@ -30,15 +30,15 @@ class BookingReminderMail extends Mailable
         $match = $this->bookings->first(fn (Booking $b) => $b->match !== null)?->match;
 
         return new Content(view: 'emails.reminder', with: [
-            'when' => $this->hoursBefore >= 24 ? 'in about 24 hours' : 'in about 2 hours',
-            'date' => Carbon::parse($first->bookingDate)->format('l, d M Y'),
+            'when' => $this->hoursBefore >= 24 ? __('in about 24 hours') : __('in about 2 hours'),
+            'date' => Carbon::parse($first->bookingDate)->translatedFormat('l, d M Y'),
             'time' => BookingService::displayTime($first->startTime).' – '.BookingService::displayTime($first->endTime),
-            'startsAt' => BookingService::startsAt($first)->format('D, d M Y · H:i'),
+            'startsAt' => BookingService::startsAt($first)->translatedFormat('D, d M Y · H:i'),
             'matchTitle' => $match?->matchTitle,
             'txnID' => $first->transactionID,
             'courts' => $this->bookings->map(fn (Booking $b) => [
                 'ref' => 'BKG-'.str_pad($b->bookingID, 4, '0', STR_PAD_LEFT),
-                'court' => $b->facility?->facilityName ?? 'Court',
+                'court' => $b->facility?->facilityName ?? __('Court'),
                 'sport' => BookingService::sportOf($b->facility?->facilityType ?? ''),
                 'location' => $b->facility?->location,
             ])->values()->all(),

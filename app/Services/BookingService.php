@@ -86,16 +86,16 @@ class BookingService
     public function slotError(string $date, int $startHour, int $duration): ?string
     {
         if ($startHour < self::OPEN_HOUR || $startHour >= self::CLOSE_HOUR) {
-            return 'Courts are open from 08:00 to 02:00.';
+            return __('Courts are open from 08:00 to 02:00.');
         }
         if ($duration < 1 || $duration > self::MAX_DURATION) {
-            return 'Duration must be between 1 and '.self::MAX_DURATION.' hours.';
+            return __('Duration must be between 1 and :max hours.', ['max' => self::MAX_DURATION]);
         }
         if ($startHour + $duration > self::CLOSE_HOUR) {
-            return 'Bookings must end by 02:00. Please choose a shorter duration or an earlier start.';
+            return __('Bookings must end by 02:00. Please choose a shorter duration or an earlier start.');
         }
         if (Carbon::parse($date)->addHours($startHour)->lessThanOrEqualTo(now())) {
-            return 'That start time has already passed. Please choose a later time.';
+            return __('That start time has already passed. Please choose a later time.');
         }
 
         return null;
@@ -165,16 +165,16 @@ class BookingService
         $facilityIDs = array_map('intval', $facilityIDs);
         $facilities = Facility::whereIn('facilityID', $facilityIDs)->get();
         if ($facilities->count() !== count(array_unique($facilityIDs))) {
-            return 'One of the selected courts does not exist.';
+            return __('One of the selected courts does not exist.');
         }
 
         $sports = $facilities->map(fn ($f) => collect(self::SPORTS)->search(fn ($types) => in_array($f->facilityType, $types, true)))->unique();
         if ($sports->count() > 1) {
-            return 'All courts in one booking must be for the same sport.';
+            return __('All courts in one booking must be for the same sport.');
         }
 
         if ($down = $facilities->firstWhere('status', 'Maintenance')) {
-            return "{$down->facilityName} is under maintenance.";
+            return __(':name is under maintenance.', ['name' => $down->facilityName]);
         }
 
         return Mongo::transaction(function () use ($userID, $facilities, $date, $startHour, $duration) {
@@ -184,7 +184,7 @@ class BookingService
 
             $busy = $this->busyFacilityIds($date, $startHour, $duration);
             if ($taken = $facilities->first(fn ($f) => $busy->contains($f->facilityID))) {
-                return "{$taken->facilityName} is already booked for that time.";
+                return __(':name is already booked for that time.', ['name' => $taken->facilityName]);
             }
 
             // Price every court before writing anything, so an error can't leave a partial booking
@@ -192,7 +192,7 @@ class BookingService
             foreach ($facilities as $facility) {
                 $rate = $this->pricing->hourlyRate($facility->facilityType, $date, $startHour);
                 if ($rate === null) {
-                    return "No price is set for {$facility->facilityName} at that time.";
+                    return __('No price is set for :name at that time.', ['name' => $facility->facilityName]);
                 }
                 $amounts[$facility->facilityID] = round($rate * $duration, 2);
             }

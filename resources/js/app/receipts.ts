@@ -1,4 +1,5 @@
 import { apiFetch } from "./api";
+import { t } from "./i18n";
 
 /**
  * PDF receipts from /api/receipts. They need the login token, so we fetch them as a blob
@@ -13,7 +14,7 @@ export async function receipt(txnID: string | null, mode: "download" | "print"):
 
   if (!res.ok || !(res.headers.get("content-type") || "").includes("pdf")) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.message || "Could not create the receipt. Please try again.");
+    throw new Error(data.message || t("Could not create the receipt. Please try again."));
   }
 
   const blob = await res.blob();

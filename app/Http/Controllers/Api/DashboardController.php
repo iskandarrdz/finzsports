@@ -74,7 +74,7 @@ class DashboardController extends Controller
             $month = now()->startOfMonth()->subMonths($ago);
             $inMonth = $played->filter(fn (Booking $b) => Carbon::parse($b->bookingDate)->isSameMonth($month));
 
-            return ['month' => $month->format('M'), 'hours' => $hours($inMonth), 'sessions' => $inMonth->count()];
+            return ['month' => $month->translatedFormat('M'), 'hours' => $hours($inMonth), 'sessions' => $inMonth->count()];
         });
 
         $sportMix = $paid->groupBy(fn (Booking $b) => BookingService::sportOf($b->facility?->facilityType ?? ''))
@@ -89,7 +89,7 @@ class DashboardController extends Controller
                 'name' => $user->userFullName,
                 'username' => $user->username,
                 'points' => (int) $user->rewardPoints,
-                'memberSince' => Carbon::parse($user->dateAdded)->format('M Y'),
+                'memberSince' => Carbon::parse($user->dateAdded)->translatedFormat('M Y'),
                 ...$this->tier($lifetimePoints),
             ],
             'stats' => [
@@ -149,13 +149,13 @@ class DashboardController extends Controller
             'facility' => $b->facility?->facilityName,
             'location' => $b->facility?->location,
             'sport' => BookingService::sportOf($b->facility?->facilityType ?? ''),
-            'date' => Carbon::parse($b->bookingDate)->format('D, M d'),
+            'date' => Carbon::parse($b->bookingDate)->translatedFormat('D, M d'),
             'time' => BookingService::displayTime($b->startTime),
             'endTime' => BookingService::displayTime($b->endTime),
             'startsAt' => $start->toIso8601String(),
             'inProgress' => $start->lessThanOrEqualTo(now()),
             'matchID' => $b->match?->matchID,
-            'matchTitle' => $b->match ? ($b->match->matchTitle ?: BookingService::sportOf($b->facility?->facilityType ?? '').' Session') : null,
+            'matchTitle' => $b->match ? ($b->match->matchTitle ?: __(':sport Session', ['sport' => BookingService::sportOf($b->facility?->facilityType ?? '')])) : null,
         ];
     }
 
@@ -165,11 +165,11 @@ class DashboardController extends Controller
         $now = now();
         $h = (int) $now->format('G');
         if ($h < BookingService::CLOSE_HOUR - 24) {           // 00:00-01:59 belongs to yesterday's session
-            [$date, $hour, $label] = [$now->copy()->subDay()->toDateString(), $h + 24, 'Right now'];
+            [$date, $hour, $label] = [$now->copy()->subDay()->toDateString(), $h + 24, __('Right now')];
         } elseif ($h < BookingService::OPEN_HOUR) {             // 02:00-07:59 closed
-            [$date, $hour, $label] = [$now->toDateString(), BookingService::OPEN_HOUR, 'At opening'];
+            [$date, $hour, $label] = [$now->toDateString(), BookingService::OPEN_HOUR, __('At opening')];
         } else {
-            [$date, $hour, $label] = [$now->toDateString(), $h, 'Right now'];
+            [$date, $hour, $label] = [$now->toDateString(), $h, __('Right now')];
         }
 
         $busy = $this->bookings->busyFacilityIds($date, $hour, 1);
@@ -205,10 +205,10 @@ class DashboardController extends Controller
             ->each(function (Collection $group, string $txn) use ($items, $now) {
                 $first = $group->first();
                 $courts = $group->map(fn ($b) => $b->facility?->facilityName)->filter()->join(', ', ' & ');
-                $when = Carbon::parse($first->bookingDate)->format('M d').' at '.BookingService::displayTime($first->startTime);
+                $when = __(':date at :time', ['date' => Carbon::parse($first->bookingDate)->translatedFormat('M d'), 'time' => BookingService::displayTime($first->startTime)]);
                 $match = $group->first(fn ($b) => $b->match !== null)?->match;
                 $isMatch = $match !== null;
-                $label = $isMatch ? '“'.($match->matchTitle ?: BookingService::sportOf($first->facility?->facilityType ?? '').' Session').'”: ' : '';
+                $label = $isMatch ? '“'.($match->matchTitle ?: __(':sport Session', ['sport' => BookingService::sportOf($first->facility?->facilityType ?? '')])).'”: ' : '';
                 $link = $isMatch ? '/user/matches/'.$match->matchID : '/user/my-bookings';
                 $start = BookingService::startsAt($first);
 
@@ -216,8 +216,8 @@ class DashboardController extends Controller
                     $items->push([
                         'id' => "bk-ok-$txn",
                         'type' => $isMatch ? 'match' : 'booking',
-                        'title' => $isMatch ? 'Match court confirmed' : 'Booking confirmed',
-                        'message' => $label."$courts on $when is confirmed.",
+                        'title' => $isMatch ? __('Match court confirmed') : __('Booking confirmed'),
+                        'message' => $label.__(':courts on :when is confirmed.', ['courts' => $courts, 'when' => $when]),
                         'at' => Carbon::parse($first->dateUpdated)->toIso8601String(),
                         'link' => $link,
                     ]);
@@ -225,8 +225,8 @@ class DashboardController extends Controller
                         $items->push([
                             'id' => "bk-soon-$txn",
                             'type' => 'reminder',
-                            'title' => 'Game time soon',
-                            'message' => $label."$courts starts ".$start->format('H:i').' — '.$start->diffForHumans().'. See you on court!',
+                            'title' => __('Game time soon'),
+                            'message' => $label.__(':courts starts :time — :relative. See you on court!', ['courts' => $courts, 'time' => $start->format('H:i'), 'relative' => $start->diffForHumans()]),
                             'at' => $start->copy()->subDay()->toIso8601String(),
                             'link' => $link,
                         ]);
@@ -235,10 +235,10 @@ class DashboardController extends Controller
                     $items->push([
                         'id' => "bk-x-$txn",
                         'type' => 'booking',
-                        'title' => $first->paymentStatus === 'Refunded' ? 'Booking refunded' : 'Reservation released',
+                        'title' => $first->paymentStatus === 'Refunded' ? __('Booking refunded') : __('Reservation released'),
                         'message' => $first->paymentStatus === 'Refunded'
-                            ? "$courts on $when was cancelled and refunded."
-                            : "$courts on $when was not paid in time, so the hold was released.",
+                            ? __(':courts on :when was cancelled and refunded.', ['courts' => $courts, 'when' => $when])
+                            : __(':courts on :when was not paid in time, so the hold was released.', ['courts' => $courts, 'when' => $when]),
                         'at' => Carbon::parse($first->dateUpdated)->toIso8601String(),
                         'link' => '/user/my-bookings',
                     ]);
@@ -250,8 +250,8 @@ class DashboardController extends Controller
             ->each(fn (Payment $p) => $items->push([
                 'id' => "pay-{$p->paymentID}",
                 'type' => 'payment',
-                'title' => 'Payment received',
-                'message' => sprintf('RM %.2f paid for %s (%s). You earned %d points.', $p->amount, $p->purpose === 'Match' ? 'your match court' : 'your booking', $p->transactionID, floor($p->amount)),
+                'title' => __('Payment received'),
+                'message' => __('RM :amount paid for :what (:txn). You earned :points points.', ['amount' => number_format($p->amount, 2), 'what' => $p->purpose === 'Match' ? __('your match court') : __('your booking'), 'txn' => $p->transactionID, 'points' => (int) floor($p->amount)]),
                 'at' => ($p->paidAt ?? Carbon::parse($p->dateUpdated))->toIso8601String(),
                 'link' => '/user/rewards',
             ]));
@@ -262,9 +262,8 @@ class DashboardController extends Controller
             ->each(fn ($p) => $items->push([
                 'id' => "mj-{$p->participantID}",
                 'type' => 'match',
-                'title' => $p->match->matchStatus === 'Cancelled' ? 'Match cancelled' : 'You joined a match',
-                'message' => '“'.$p->match->displayTitle().'” · '.BookingService::sportOf($p->match->booking->facility->facilityType).' at '.$p->match->booking->facility->facilityName
-                    .' on '.Carbon::parse($p->match->booking->bookingDate)->format('M d').' at '.BookingService::displayTime($p->match->booking->startTime).'.',
+                'title' => $p->match->matchStatus === 'Cancelled' ? __('Match cancelled') : __('You joined a match'),
+                'message' => __('“:title” · :sport at :court on :date at :time.', ['title' => $p->match->displayTitle(), 'sport' => BookingService::sportOf($p->match->booking->facility->facilityType), 'court' => $p->match->booking->facility->facilityName, 'date' => Carbon::parse($p->match->booking->bookingDate)->translatedFormat('M d'), 'time' => BookingService::displayTime($p->match->booking->startTime)]),
                 'at' => Carbon::parse($p->joinDate)->toIso8601String(),
                 'link' => '/user/matches/'.$p->matchID,
             ]));
@@ -277,9 +276,8 @@ class DashboardController extends Controller
             ->each(fn ($p) => $items->push([
                 'id' => "mh-{$p->participantID}",
                 'type' => 'match',
-                'title' => 'New player in your match',
-                'message' => ($p->user?->userFullName ?? 'A player').' joined “'.$p->match->displayTitle()
-                    .'” ('.$p->match->currentPlayersCount.'/'.$p->match->requiredPlayers.' players).',
+                'title' => __('New player in your match'),
+                'message' => __(':name joined “:title” (:count/:total players).', ['name' => $p->user?->userFullName ?? __('A player'), 'title' => $p->match->displayTitle(), 'count' => $p->match->currentPlayersCount, 'total' => $p->match->requiredPlayers]),
                 'at' => Carbon::parse($p->joinDate)->toIso8601String(),
                 'link' => '/user/matches/'.$p->matchID,
             ]));
@@ -290,8 +288,8 @@ class DashboardController extends Controller
                 $items->push([
                     'id' => "rw-{$r->redemptionID}",
                     'type' => 'rewards',
-                    'title' => 'Reward claimed',
-                    'message' => "{$r->reward?->rewardName} for {$r->pointsSpent} points. Voucher {$r->voucherCode}.",
+                    'title' => __('Reward claimed'),
+                    'message' => __(':reward for :points points. Voucher :code.', ['reward' => $r->reward?->rewardName, 'points' => $r->pointsSpent, 'code' => $r->voucherCode]),
                     'at' => Carbon::parse($r->dateAdded)->toIso8601String(),
                     'link' => '/user/rewards',
                 ]);
@@ -299,8 +297,8 @@ class DashboardController extends Controller
                     $items->push([
                         'id' => "rwc-{$r->redemptionID}",
                         'type' => 'rewards',
-                        'title' => 'Reward collected',
-                        'message' => "You collected {$r->reward?->rewardName} at the counter.",
+                        'title' => __('Reward collected'),
+                        'message' => __('You collected :reward at the counter.', ['reward' => $r->reward?->rewardName]),
                         'at' => Carbon::parse($r->claimedAt)->toIso8601String(),
                         'link' => '/user/rewards',
                     ]);

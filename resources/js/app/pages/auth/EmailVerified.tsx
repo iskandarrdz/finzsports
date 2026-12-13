@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
 import { refreshUser, takeNext, VERIFY_PAGE } from "../../verification";
+import { t } from "../../i18n";
 
 const RESULTS = {
   success: { ok: true, title: "Email verified!", text: "Thanks for confirming your email. You can now book courts and pay online." },
@@ -28,8 +29,8 @@ export default function EmailVerified() {
   useEffect(() => {
     if (!next) return;
     if (seconds <= 0) { navigate(next, { replace: true }); return; }
-    const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setSeconds((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
   }, [next, seconds, navigate]);
 
   const Icon = result.ok ? CheckCircle2 : AlertCircle;
@@ -43,13 +44,13 @@ export default function EmailVerified() {
         <div className={`mx-auto w-16 h-16 rounded-2xl flex items-center justify-center ${result.ok ? "bg-brand-dark text-white" : "bg-red-50 text-brand-primary"}`}>
           <Icon size={32} />
         </div>
-        <h2 className="mt-5 font-display text-3xl font-bold uppercase italic text-brand-dark">{result.title}</h2>
-        <p className="mt-2 text-slate-500">{result.text}</p>
+        <h2 className="mt-5 font-display text-3xl font-bold uppercase italic text-brand-dark">{t(result.title)}</h2>
+        <p className="mt-2 text-slate-500">{t(result.text)}</p>
 
         <Link to={action.to} replace className="mt-7 w-full inline-flex justify-center items-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold uppercase tracking-wide text-white bg-brand-primary hover:bg-brand-red-dark">
-          {action.label} <ArrowRight size={16} />
+          {t(action.label)} <ArrowRight size={16} />
         </Link>
-        {next && <p className="mt-3 text-xs text-slate-400">Taking you there in {seconds}s…</p>}
+        {next && <p className="mt-3 text-xs text-slate-400">{t("Taking you there in {n}s…", { n: seconds })}</p>}
       </div>
     </div>
   );

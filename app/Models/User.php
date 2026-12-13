@@ -6,6 +6,7 @@ use App\Mail\VerifyEmailMail;
 use App\Models\Concerns\UsesIntegerKeys;
 use Illuminate\Auth\MustVerifyEmail as VerifiesEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Mail;
@@ -17,7 +18,7 @@ use MongoDB\Laravel\Auth\User as Authenticatable;
  * Members and staff, stored in the `users` collection.
  * Email verification: `email_verified_at` (Laravel's MustVerifyEmail) and `verificationSentAt` (resend cooldown).
  */
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     use HasApiTokens, Notifiable, UsesIntegerKeys, VerifiesEmail;
 
@@ -48,6 +49,12 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $attributes = ['userRole' => 'User', 'rewardPoints' => 0];
 
     protected $appends = ['emailVerified', 'googleLinked'];
+
+    /** Language for this member's emails and receipts: "en" or "ms" (Settings page, `locale` field). */
+    public function preferredLocale(): string
+    {
+        return in_array($this->locale, ['en', 'ms'], true) ? $this->locale : config('app.locale', 'en');
+    }
 
     protected function casts(): array
     {
@@ -129,7 +136,7 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         $this->setRawAttributes(array_merge($this->getAttributes(), ['verificationSentAt' => $now]), true);
-        Mail::to($this->userEmail, $this->userFullName)->queue(new VerifyEmailMail($this));
+        Mail::to($this->userEmail, $this->userFullName)->locale($this->preferredLocale())->queue(new VerifyEmailMail($this));
 
         return true;
     }

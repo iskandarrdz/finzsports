@@ -59,7 +59,7 @@ class AdminPricingController extends Controller
             ...$this->bandRules(),
         ]);
         if (! in_array($data['dayGroup'], self::dayGroups($data['facilityType']), true)) {
-            return response()->json(['success' => false, 'message' => 'That day group does not apply to this court type.'], 422);
+            return response()->json(['success' => false, 'message' => __('That day group does not apply to this court type.')], 422);
         }
         if ($error = $this->bandError($data['facilityType'], $data['dayGroup'], $data['start'], $data['end'])) {
             return $error;
@@ -99,12 +99,12 @@ class AdminPricingController extends Controller
     {
         $rule = PricingRule::findOrFail($id);
         if (PricingRule::where('facilityType', $rule->facilityType)->where('dayGroup', $rule->dayGroup)->count() <= 1) {
-            return response()->json(['success' => false, 'message' => "This is the only rate for {$rule->dayGroup}. Without it those days could not be booked, so edit it instead."], 422);
+            return response()->json(['success' => false, 'message' => __('This is the only rate for :group. Without it those days could not be booked, so edit it instead.', ['group' => $rule->dayGroup])], 422);
         }
 
         $rule->delete();
 
-        return response()->json(['success' => true, 'message' => 'Rate removed.']);
+        return response()->json(['success' => true, 'message' => __('Rate removed.')]);
     }
 
     private function bandRules(): array
@@ -123,7 +123,7 @@ class AdminPricingController extends Controller
             ->first(fn (PricingRule $r) => self::hourOf($r->startTime) < $end && $start < self::hourOf($r->endTime, true));
 
         return $overlap
-            ? response()->json(['success' => false, 'message' => sprintf('That time overlaps the %s band (%s - %s).', $group, self::label(self::hourOf($overlap->startTime)), self::label(self::hourOf($overlap->endTime, true)))], 422)
+            ? response()->json(['success' => false, 'message' => __('That time overlaps the :group band (:from - :to).', ['group' => $group, 'from' => self::label(self::hourOf($overlap->startTime)), 'to' => self::label(self::hourOf($overlap->endTime, true))])], 422)
             : null;
     }
 
