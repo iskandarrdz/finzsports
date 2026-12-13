@@ -206,5 +206,21 @@
     "the court": "gelanggang",
     "your booking": "tempahan anda",
     "your match court": "gelanggang perlawanan anda",
-    "“:title” · :sport at :court on :date at :time.": "“:title” · :sport di :court pada :date jam :time."
+    "“:title” · :sport at :court on :date at :time.": "“:title” · :sport di :court pada :date jam :time.",
+    "The assistant is not set up yet. Please use the booking page.": "Pembantu belum disediakan. Sila gunakan halaman tempahan.",
+    "The assistant is busy. Please try again.": "Pembantu sedang sibuk. Sila cuba lagi.",
+    "Sorry, please say that again.": "Maaf, sila ulang semula.",
+    "Sorry, I could not finish that. Please try again.": "Maaf, saya tidak dapat menyelesaikannya. Sila cuba lagi.",
+    "That request expired. Please ask again.": "Permintaan itu telah tamat tempoh. Sila minta semula.",
+    "Something went wrong. Check My Bookings before trying again.": "Berlaku ralat. Semak Tempahan Saya sebelum mencuba lagi.",
+    "Your court is held. Taking you to the payment page.": "Gelanggang anda telah ditahan. Membawa anda ke halaman bayaran.",
+    "Okay, cancelled.": "Baik, dibatalkan.",
+    "Shall I confirm?": "Sahkan?",
+    "The price has changed. Please ask again.": "Harga telah berubah. Sila minta semula.",
+    "Book :courts on :date, :start to :end. Total RM :total.": "Tempah :courts pada :date, :start hingga :end. Jumlah RM :total.",
+    "Host \":title\" (:level, :players players) at :courts on :date, :start to :end. Court fee RM :total, non-refundable.": "Anjurkan \":title\" (:level, :players pemain) di :courts pada :date, :start hingga :end. Bayaran gelanggang RM :total, tidak dikembalikan.",
+    "All Levels": "Semua Tahap",
+    "Beginner": "Permulaan",
+    "Intermediate": "Pertengahan",
+    "Advanced": "Mahir"
 }

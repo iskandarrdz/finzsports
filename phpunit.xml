@@ -18,16 +18,27 @@
         </include>
     </source>
     <php>
-        <env name="APP_ENV" value="testing"/>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_KEY" value="base64:dGVzdC1vbmx5LWtleS10ZXN0LW9ubHkta2V5LTMyYiE=" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
-        <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
-        <env name="DB_URL" value=""/>
-        <env name="MAIL_MAILER" value="array"/>
-        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="CACHE_STORE" value="mongodb" force="true"/>
+        <!--
+            Tests only ever use a throwaway MongoDB on this computer (a single-node replica set,
+            because bookings use transactions). These override .env; tests/TestCase.php also checks.
+              mongod -port 27099 -replSet rs0 -dbpath <empty folder>   then run rs.initiate() once
+        -->
+        <env name="DB_CONNECTION" value="mongodb" force="true"/>
+        <env name="MONGODB_URI" value="mongodb://127.0.0.1:27099/?replicaSet=rs0" force="true"/>
+        <env name="DB_URI" value="mongodb://127.0.0.1:27099/?replicaSet=rs0" force="true"/>
+        <env name="MONGODB_DATABASE" value="finz_test" force="true"/>
+        <env name="STRIPE_SECRET" value="sk_test_fake" force="true"/>
+        <env name="AI_API_KEY" value="test-key" force="true"/>
+        <env name="AI_URL" value="https://ai.test/v1/chat/completions" force="true"/>
+        <env name="AI_MODEL" value="test-model" force="true"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

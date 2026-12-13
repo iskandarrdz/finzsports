@@ -8,8 +8,8 @@ use App\Models\GameMatch;
 use App\Models\MatchParticipant;
 use Illuminate\Support\Collection;
 use App\Services\BookingService;
+use App\Services\CheckoutService;
 use App\Services\DuitNow\DuitNowService;
-use App\Services\PaymentService;
 use Illuminate\Support\Facades\Log;
 use Stripe\Exception\ApiErrorException;
 use Carbon\Carbon;
@@ -72,7 +72,7 @@ class MatchController extends Controller
      * POST /api/matches: reserves the court for the host, creates the match, and starts a
      * Stripe Checkout for the court. The match only appears in the lobby once the court is paid.
      */
-    public function store(Request $request, BookingService $service): JsonResponse
+    public function store(Request $request): JsonResponse
     {
         $data = $request->validate(BookingController::slotRules() + [
             'facilityID' => 'required|integer', // existence is checked by BookingService::reserve
@@ -86,41 +86,9 @@ class MatchController extends Controller
         $method = $data['paymentMethod'] ?? 'card';
 
         $user = $request->user();
-        $userID = $user->userID;
 
         try {
-            $result = Mongo::transaction(function () use ($user, $userID, $data, $service, $method) {
-                $booked = $service->reserve($userID, [$data['facilityID']], $data['date'], $data['startHour'], $data['duration']);
-                if (is_string($booked)) {
-                    return $booked;
-                }
-                $booking = $booked['bookings']->first();
-
-                $match = GameMatch::create([
-                    'bookingID' => $booking->bookingID,
-                    'hostUserID' => $userID,
-                    'matchTitle' => trim($data['title']),
-                    'skillLevel' => $data['skillLevel'],
-                    'requiredPlayers' => $data['requiredPlayers'],
-                    'currentPlayersCount' => 1,
-                    'costPerPlayer' => round($booking->totalAmount / $data['requiredPlayers'], 2),
-                    'description' => $data['description'] ?? null,
-                    'matchStatus' => 'Open',
-                ]);
-
-                // The host pays for the whole court (non-refundable)
-                MatchParticipant::create(['matchID' => $match->matchID, 'userID' => $userID, 'paymentStatus' => 'Paid']);
-
-                if ($method === 'duitnow') {
-                    // If the QR provider fails, the exception rolls back the reservation and the match
-                    return ['match' => $match, 'payment' => app(DuitNowService::class)->createQr($user, 'Match', $booked['bookings'], $booked['txnID'], $booked['total'])];
-                }
-
-                // If Stripe fails, the exception rolls back the reservation and the match
-                $payment = app(PaymentService::class)->createCheckout($user, 'Match', $booked['bookings'], $booked['txnID'], $booked['total'], $match->matchID);
-
-                return ['match' => $match, 'payment' => $payment];
-            });
+            $result = app(CheckoutService::class)->hostMatch($user, $data, $method);
         } catch (ApiErrorException $e) {
             Log::error('Stripe checkout failed', ['error' => $e->getMessage()]);
 

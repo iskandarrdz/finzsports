@@ -37,6 +37,7 @@ Route::get('/email/verified', $page('Email Verification'))->name('verification.r
 Route::prefix('user')->name('user.')->group(function () use ($page) {
     Route::redirect('/', '/user/dashboard');
     Route::get('/dashboard', $page('Dashboard'))->name('dashboard');
+    Route::get('/assistant', $page('Assistant'))->name('assistant');
     Route::get('/booking', $page('Book a Facility'))->name('booking');
     Route::get('/booking/confirm', $page('Confirm Booking'))->name('booking.confirm');
     Route::get('/payment', $page('Payment'))->name('payment');
