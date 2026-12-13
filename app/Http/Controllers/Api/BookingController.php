@@ -5,9 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Services\BookingService;
+use App\Services\CheckoutService;
 use App\Services\DuitNow\DuitNowService;
-use App\Services\PaymentService;
-use App\Support\Mongo;
 use Illuminate\Support\Facades\Log;
 use Stripe\Exception\ApiErrorException;
 use Carbon\Carbon;
@@ -87,7 +86,7 @@ class BookingController extends Controller
      * Reserves the courts (held while paying) and starts a Stripe Checkout.
      * Responds with checkoutUrl; the booking is confirmed only after Stripe confirms payment.
      */
-    public function store(Request $request, BookingService $service): JsonResponse
+    public function store(Request $request): JsonResponse
     {
         $data = $request->validate($this->slotRules() + [
             'facilityIDs' => 'required|array|min:1|max:20',
@@ -98,19 +97,11 @@ class BookingController extends Controller
         $method = $data['paymentMethod'] ?? 'card';
 
         if ($method === 'duitnow') {
-            return $this->storeWithDuitNow($user, $data, $service);
+            return $this->storeWithDuitNow($user, $data);
         }
 
         try {
-            $result = Mongo::transaction(function () use ($service, $user, $data) {
-                $reserved = $service->reserve($user->userID, $data['facilityIDs'], $data['date'], $data['startHour'], $data['duration']);
-                if (is_string($reserved)) {
-                    return $reserved;
-                }
-
-                // If Stripe fails, the exception rolls the reservation back
-                return app(PaymentService::class)->createCheckout($user, 'Booking', $reserved['bookings'], $reserved['txnID'], $reserved['total']);
-            });
+            $result = app(CheckoutService::class)->bookCourts($user, $data);
         } catch (ApiErrorException $e) {
             Log::error('Stripe checkout failed', ['error' => $e->getMessage()]);
 
@@ -130,18 +121,10 @@ class BookingController extends Controller
     }
 
     /** Same reservation, paid by DuitNow QR instead of Stripe. Responds with the QR instead of a checkoutUrl. */
-    private function storeWithDuitNow($user, array $data, BookingService $service): JsonResponse
+    private function storeWithDuitNow($user, array $data): JsonResponse
     {
         try {
-            $result = Mongo::transaction(function () use ($service, $user, $data) {
-                $reserved = $service->reserve($user->userID, $data['facilityIDs'], $data['date'], $data['startHour'], $data['duration']);
-                if (is_string($reserved)) {
-                    return $reserved;
-                }
-
-                // If the QR provider fails, the exception rolls the reservation back
-                return app(DuitNowService::class)->createQr($user, 'Booking', $reserved['bookings'], $reserved['txnID'], $reserved['total']);
-            });
+            $result = app(CheckoutService::class)->bookCourts($user, $data, 'duitnow');
         } catch (\Throwable $e) {
             Log::error('DuitNow QR creation failed', ['error' => $e->getMessage()]);
 

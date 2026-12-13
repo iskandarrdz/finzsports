@@ -42,6 +42,13 @@ return [
         ],
     ],
 
+    // AI assistant (Google Gemini, OpenAI-compatible endpoint). Only AI_API_KEY is required.
+    'ai' => [
+        'key' => env('AI_API_KEY'),
+        'url' => env('AI_URL') ?: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+        'model' => env('AI_MODEL') ?: 'gemini-3.8-flash',
+    ],
+
     // Payment gateway (Stripe Checkout). Keys live in .env only, never in code.
     'stripe' => [
         'key' => env('STRIPE_KEY'),

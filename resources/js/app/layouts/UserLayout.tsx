@@ -14,6 +14,7 @@ import {
   Star,
   MailWarning,
   Settings,
+  Sparkles,
 } from "lucide-react";
 import { t, tr } from "../i18n";
 import { isUnverified, needsVerifiedEmail, VERIFY_PAGE } from "../verification";
@@ -67,7 +68,7 @@ export default function UserLayout() {
     navigate("/");
   };
 
-  const current = NAV.find((n) => location.pathname.startsWith(n.path)) ?? (location.pathname === VERIFY_PAGE ? { name: "Verify Email" } : undefined);
+  const current = NAV.find((n) => location.pathname.startsWith(n.path)) ?? (location.pathname === VERIFY_PAGE ? { name: "Verify Email" } : location.pathname === "/user/assistant" ? { name: "Assistant" } : undefined);
 
   return (
     <div className="flex h-screen bg-brand-cream overflow-hidden font-sans text-slate-900">
@@ -147,6 +148,10 @@ export default function UserLayout() {
           </div>
 
           <div className="flex items-center gap-2 md:gap-3">
+            <Link to="/user/assistant" className="flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full bg-brand-primary hover:bg-brand-red-dark text-white text-sm font-semibold" aria-label={t("Assistant")}>
+              <Sparkles size={16} />
+              <span className="hidden sm:inline">{t("Assistant")}</span>
+            </Link>
             <ThemeToggle />
             <Link to="/user/rewards" className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-dark text-white text-sm font-semibold hover:bg-black">
               <Star size={14} className="text-amber-400 fill-amber-400" />

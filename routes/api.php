@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AdminBookingController;
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AdminFacilityController;
 use App\Http\Controllers\Api\AdminPricingController;
+use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CounterController;
@@ -65,6 +66,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/matches/{id}/join', [MatchController::class, 'join'])->whereNumber('id');
     Route::post('/matches/{id}/leave', [MatchController::class, 'leave'])->whereNumber('id');
     Route::post('/matches/{id}/cancel', [MatchController::class, 'cancel'])->whereNumber('id');
+
+    // AI assistant: chat only reads and proposes; confirm saves (same rules as POST /bookings)
+    Route::post('/assistant/chat', [AssistantController::class, 'chat'])->middleware('throttle:20,1,assistant');
+    Route::post('/assistant/confirm', [AssistantController::class, 'confirm'])->middleware(['verified.email', 'throttle:10,1,assistant-confirm']);
+    Route::post('/assistant/cancel', [AssistantController::class, 'cancel'])->middleware('throttle:20,1,assistant-cancel');
 
     Route::get('/rewards', [RewardController::class, 'index']);
     Route::get('/rewards/vouchers', [RewardController::class, 'vouchers']);
