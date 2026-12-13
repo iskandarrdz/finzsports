@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind Caddy: trust X-Forwarded-* so URLs and cookies use https
+        $middleware->trustProxies(at: '*');
+
         // English or Bahasa Melayu, as chosen on the Settings page (X-Locale header)
         $middleware->api(prepend: [\App\Http\Middleware\SetLocale::class]);
 

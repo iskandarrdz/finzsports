@@ -1,0 +1,77 @@
+# Finz Sports in Docker: web (Apache + PHP), queue worker, scheduler, MongoDB.
+#
+#   docker compose up -d --build     build and start everything
+#   docker compose logs -f app       follow the web log
+#   docker compose down              stop (data is kept in volumes)
+#
+# Port 8201 on 127.0.0.1 only; Caddy sends finzsports.my to it. Settings come from .env (copy .env.example).
+
+x-app: &app
+  build: .
+  image: finzsports-app
+  restart: unless-stopped
+  env_file: .env
+  environment: &app-env
+    APP_ENV: production
+    APP_DEBUG: "false"
+    DB_CONNECTION: mongodb
+    MONGODB_URI: mongodb://mongodb:27017/?replicaSet=rs0
+    MONGODB_DATABASE: finz_sports
+    SESSION_DRIVER: mongodb
+    SESSION_CONNECTION: mongodb
+    CACHE_STORE: mongodb
+    QUEUE_CONNECTION: mongodb
+    QUEUE_FAILED_DRIVER: file
+  volumes:
+    - finz-storage:/var/www/html/storage
+  depends_on:
+    mongodb:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *app
+    container_name: finz-app
+    environment:
+      <<: *app-env
+      RUN_MIGRATIONS: "1"
+    ports:
+      - "127.0.0.1:8201:80"
+
+  queue:
+    <<: *app
+    container_name: finz-queue
+    command: php artisan queue:work --tries=3 --timeout=90 --sleep=3
+    healthcheck:
+      disable: true
+
+  scheduler:
+    <<: *app
+    container_name: finz-scheduler
+    command: php artisan schedule:work
+    healthcheck:
+      disable: true
+
+  mongodb:
+    image: mongo:8
+    container_name: finz-mongodb
+    restart: unless-stopped
+    # Single-node replica set: the booking code uses transactions
+    command: ["mongod", "--replSet", "rs0", "--bind_ip", "localhost,mongodb"]
+    volumes:
+      - finz-mongo-data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          mongosh --quiet --eval
+          "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb:27017'}]}).ok }"
+          | grep -q 1
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  finz-mongo-data:
+  finz-storage:

@@ -1,0 +1,51 @@
+name: Deploy to production
+
+on:
+  push:
+    branches: [main] # a merged pull request is also a push to main
+  workflow_dispatch: # "Run workflow" button, for redeploying by hand
+
+# One deploy at a time; a newer push waits for the running one to finish
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+
+      # The server pulls main and rebuilds the FINZ containers. If the build fails,
+      # the containers that are already running are left as they are.
+      - name: Update the server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          ssh -o ServerAliveInterval=30 "root@$SSH_HOST" bash -s <<'REMOTE'
+          set -euo pipefail
+          cd /srv/apps/iskandar
+
+          # Run git as the folder's owner, so file ownership does not change
+          git_as_owner() { sudo -H -u "$(stat -c %U .)" git "$@"; }
+          git_as_owner fetch origin main
+          git_as_owner reset --hard origin/main
+
+          docker compose up -d --build --wait --wait-timeout 180
+          docker image prune -f --filter label=com.docker.compose.project=iskandar
+          REMOTE
+
+      - name: Check the site is up
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null https://finzsports.my/up
