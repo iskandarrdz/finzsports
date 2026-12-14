@@ -1,6 +1,6 @@
 import { Outlet } from "react-router";
-import { CalendarDays, Users, Gift } from "lucide-react";
-import { Logo } from "../components/brand";
+import { CalendarDays, Users, Gift, Clock } from "lucide-react";
+import { Logo, sportIcon } from "../components/brand";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { t } from "../i18n";
 
@@ -9,12 +9,34 @@ export default function AuthLayout() {
   return (
     <div className="min-h-screen grid lg:grid-cols-2 font-sans text-slate-900 app-canvas">
       <aside className="hidden lg:flex bg-speed hero-3d text-white flex-col justify-between p-12">
-        <Logo variant="light" className="h-36 self-start drop-shadow-[0_8px_16px_rgba(0,0,0,.5)]" />
+        <Logo variant="light" className="h-28 self-start drop-shadow-[0_8px_16px_rgba(0,0,0,.5)]" />
         <div className="max-w-md">
           <h1 className="font-display text-7xl font-bold uppercase italic leading-[0.88] num-3d-light">
             {t("Book.")}<br />{t("Play.")}<br /><span className="text-brand-primary">{t("Win.")}</span>
           </h1>
-          <ul className="mt-10 space-y-3 text-white/90">
+
+          {/* Opening hours + sports, laid out as a card */}
+          <div className="mt-8 rounded-2xl bg-white/[0.07] backdrop-blur-md border border-white/10 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,.12),0_18px_36px_-18px_rgba(0,0,0,.7)]">
+            <div className="flex items-center gap-4">
+              <span className="w-12 h-12 rounded-xl bg-brand-primary chip-3d flex items-center justify-center shrink-0"><Clock size={22} /></span>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/60">{t("Open daily")}</p>
+                <p className="font-display text-3xl font-bold leading-none tabular-nums num-3d-light">08:00 – 02:00</p>
+              </div>
+            </div>
+            <div className="mt-4 pt-4 border-t border-white/10 grid grid-cols-3 gap-2">
+              {["Badminton", "Futsal", "Pickleball"].map((s) => {
+                const Icon = sportIcon(s);
+                return (
+                  <span key={s} className="flex items-center justify-center gap-1.5 rounded-lg bg-black/25 inset-3d py-2 text-sm font-semibold">
+                    <Icon size={15} className="text-brand-primary" /> {t(s)}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+
+          <ul className="mt-8 space-y-3 text-white/90">
             {[
               { icon: CalendarDays, text: "Book multiple courts in seconds", tone: "bg-brand-primary" },
               { icon: Users, text: "Host or join social matches", tone: "bg-match" },

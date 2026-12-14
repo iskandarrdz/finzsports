@@ -868,6 +868,7 @@ export const ms: Record<string, string> = {
   "Send": "Hantar",
   "Stop": "Henti",
   "Speak": "Cakap",
+  "Open daily": "Dibuka setiap hari",
   "Voice language": "Bahasa suara",
   "Read replies aloud": "Baca balasan dengan kuat",
   "Voice input is not supported in this browser. You can still type.": "Input suara tidak disokong dalam pelayar ini. Anda masih boleh menaip.",

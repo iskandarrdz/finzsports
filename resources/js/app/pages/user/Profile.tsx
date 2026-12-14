@@ -126,7 +126,7 @@ export default function Profile() {
         <div className="h-32 md:h-40 bg-speed hero-3d !rounded-none" />
         {/* Only the avatar overlaps the banner; name and actions sit on white below it */}
         <div className="px-6 md:px-8 pb-6 flex flex-col md:flex-row md:items-start gap-4 md:gap-5">
-          <Avatar name={user.userFullName} size="xl" className="-mt-14 relative z-10 ring-4 ring-white" />
+          <Avatar name={user.userFullName} size="xl" className="-mt-14 relative z-10 ring-4 ring-[var(--d3-top)]" />
           <div className="flex-1 min-w-0 md:pt-4">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-display text-3xl font-bold uppercase italic text-brand-dark leading-tight">{titleCase(user.userFullName)}</h3>
