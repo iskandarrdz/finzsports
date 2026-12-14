@@ -4,7 +4,7 @@ import { Users, CalendarCheck, Wallet, Activity, ArrowUpRight, ArrowDownRight, T
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { apiFetch } from "../../api";
 import { t } from "../../i18n";
-import { PageHeader, Panel, StatCard, StatusBadge, EmptyState, Spinner, money, sportIcon, titleCase, KindTag } from "../../components/brand";
+import { PageHeader, Panel, StatCard, StatusBadge, EmptyState, Spinner, Meter, BarGradient, money, sportIcon, titleCase, KindTag, btn } from "../../components/brand";
 
 type Row = { id: number; ref: string; member: string; facility: string; sport: string; date: string; time: string; amount: number; paymentStatus: string; bookingStatus: string; isMatch: boolean; createdAt: string };
 type Overview = {
@@ -47,15 +47,15 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t("Live from the database")} title={t("Overview")} subtitle={t("Bookings, revenue and activity at Pura Kencana Clubhouse.")}
-        actions={<Link to="/admin/dashboard/vouchers" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-red-dark text-white font-semibold shadow-md shadow-brand-primary/25"><ScanLine size={16} /> {t("Voucher Counter")}</Link>} />
+      <PageHeader title={t("Overview")}
+        actions={<Link to="/admin/dashboard/vouchers" className={btn.primary}><ScanLine size={16} /> {t("Voucher Counter")}</Link>} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard tone="dark" label={t("Revenue this month")} icon={Wallet} value={<span className="text-3xl">{money(stats.revenueThisMonth)}</span>}
           hint={<Trend now={stats.revenueThisMonth} before={stats.revenueLastMonth} />} />
         <StatCard label={t("Bookings this month")} icon={CalendarCheck} value={stats.bookingsThisMonth} hint={<Trend now={stats.bookingsThisMonth} before={stats.bookingsLastMonth} />} />
         <StatCard label={t("Members")} icon={Users} value={stats.members} hint={t("{n} joined this month", { n: stats.newMembers })} />
-        <StatCard label={t("Active matches")} icon={Activity} value={stats.activeMatches} hint={t("Upcoming or in progress")} />
+        <StatCard label={t("Active matches")} icon={Activity} value={stats.activeMatches} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -64,10 +64,10 @@ export default function AdminDashboard() {
           { label: t("Awaiting payment"), value: stats.pendingPayments, icon: Clock, to: "/admin/dashboard/bookings" },
           { label: t("Courts in maintenance"), value: `${stats.courtsMaintenance} / ${stats.courts}`, icon: Wrench, to: "/admin/dashboard/facilities" },
         ].map((s) => (
-          <Link key={s.label} to={s.to} className="flex items-center gap-4 bg-white rounded-2xl border border-slate-200/80 p-4 hover:border-brand-primary/40 hover:shadow-md transition">
-            <div className="w-11 h-11 rounded-xl bg-brand-cream text-brand-primary flex items-center justify-center"><s.icon size={20} /></div>
+          <Link key={s.label} to={s.to} className="surface-3d lift-3d flex items-center gap-4 bg-white rounded-2xl p-4 hover:!border-brand-primary/40">
+            <div className="w-12 h-12 rounded-xl bg-brand-dark text-white chip-3d flex items-center justify-center"><s.icon size={20} /></div>
             <div className="flex-1">
-              <p className="font-display text-2xl font-bold text-brand-dark leading-none">{s.value}</p>
+              <p className="font-display text-3xl font-bold text-brand-dark leading-none num-3d">{s.value}</p>
               <p className="text-sm text-slate-500">{s.label}</p>
             </div>
             <ArrowRight size={16} className="text-slate-300" />
@@ -77,21 +77,20 @@ export default function AdminDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Panel title={t("Revenue")} icon={Wallet} action={<span className="text-sm text-slate-500">{t("All-time {amount}", { amount: money(stats.revenueTotal) })}</span>}>
-          <p className="text-sm text-slate-500 -mt-1 mb-3">{t("Paid bookings by session month (RM)")}</p>
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthly} margin={{ top: 8, right: 4, left: -12, bottom: 0 }}>
+                <defs><BarGradient id="adminRevenue" color="#DC1F26" /></defs>
                 <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--chart-tick)", fontSize: 12 }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--chart-tick-muted)", fontSize: 12 }} />
                 <Tooltip cursor={{ fill: "rgba(220,31,38,.06)" }} contentStyle={tooltipStyle} formatter={(v: number) => [money(v), t("Revenue")]} />
-                <Bar dataKey="revenue" fill="#DC1F26" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                <Bar dataKey="revenue" fill="url(#adminRevenue)" radius={[6, 6, 0, 0]} maxBarSize={40} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </Panel>
         <Panel title={t("Bookings")} icon={CalendarCheck}>
-          <p className="text-sm text-slate-500 -mt-1 mb-3">{t("Paid court bookings per month")}</p>
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthly} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
@@ -99,7 +98,7 @@ export default function AdminDashboard() {
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--chart-tick)", fontSize: 12 }} />
                 <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "var(--chart-tick-muted)", fontSize: 12 }} />
                 <Tooltip cursor={{ fill: "rgba(128,128,140,.08)" }} contentStyle={tooltipStyle} formatter={(v: number) => [v, t("Bookings")]} />
-                <Bar dataKey="bookings" fill="var(--chart-ink)" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                <Bar dataKey="bookings" fill="var(--chart-ink)" fillOpacity={0.85} radius={[6, 6, 0, 0]} maxBarSize={40} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -116,7 +115,7 @@ export default function AdminDashboard() {
                 return (
                   <li key={b.id} className="flex items-center gap-4 px-5 py-3">
                     <span className="font-display text-lg font-bold text-brand-dark w-28 shrink-0">{b.time}</span>
-                    <div className="w-9 h-9 rounded-lg bg-brand-dark text-white flex items-center justify-center shrink-0"><Icon size={16} /></div>
+                    <div className={`w-9 h-9 rounded-lg text-white chip-3d flex items-center justify-center shrink-0 ${b.isMatch ? "bg-match" : "bg-brand-primary"}`}><Icon size={16} /></div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-slate-800 truncate">{b.facility}{b.isMatch && <KindTag kind="match" label={t("Match")} className="ml-2" />}</p>
                       <p className="text-sm text-slate-500 truncate">{titleCase(b.member)}</p>
@@ -140,7 +139,7 @@ export default function AdminDashboard() {
                       <span className="flex items-center gap-2 font-semibold text-slate-700"><Icon size={15} className="text-brand-primary" /> {t(s.sport)}</span>
                       <span className="text-slate-600 font-medium">{money(s.revenue)} <span className="text-slate-400">· {s.bookings}</span></span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-brand-primary" style={{ width: `${(s.revenue / maxRevenue) * 100}%` }} /></div>
+                    <Meter pct={(s.revenue / maxRevenue) * 100} />
                   </li>
                 );
               })}

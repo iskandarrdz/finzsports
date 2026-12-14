@@ -2,7 +2,8 @@ import { apiFetch } from "../../api";
 import { useCallback, useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useConfirm } from "../../components/ConfirmDialog";
-import { t, tn, tr } from "../../i18n";
+import { t, tr } from "../../i18n";
+import { PageHeader, Spinner, btn, seg, pill } from "../../components/brand";
 import {
   Trophy, Gift, Star, Clock, AlertCircle, Coffee, Dumbbell, Shirt, Ticket, X, CheckCircle, History, QrCode,
 } from "lucide-react";
@@ -126,57 +127,52 @@ export default function Rewards() {
     }
   };
 
-  if (loading) return <div className="p-8 text-center text-slate-500">{t("Loading rewards...")}</div>;
+  if (loading) return <Spinner label={t("Loading rewards...")} />;
   if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
 
   const visibleCatalog = catalog.filter((r) => category === "All" || r.category === category);
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 relative">
-      <div className="flex items-center gap-2">
-        <Gift className="text-brand-primary" size={24} />
-        <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-brand-dark">{t("Loyalty Rewards")}</h2>
-      </div>
+      <PageHeader title={t("Loyalty Rewards")} />
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-gradient-to-br from-brand-primary to-brand-dark p-6 rounded-2xl shadow-md text-white">
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <p className="text-brand-cream/80 font-medium text-sm">{t("Available Points")}</p>
-              <h3 className="text-4xl font-black mt-1">{points.toLocaleString()}</h3>
-            </div>
-            <Trophy size={32} className="opacity-80" />
+        <div className="bg-gradient-to-br from-brand-primary to-brand-red-dark hero-3d lift-3d p-6 rounded-2xl text-white">
+          <div className="flex justify-between items-start">
+            <p className="text-xs font-bold uppercase tracking-wider text-white/75">{t("Available Points")}</p>
+            <div className="w-11 h-11 rounded-xl bg-white/15 chip-3d flex items-center justify-center"><Trophy size={22} /></div>
           </div>
-          <p className="text-sm text-brand-secondary">{getTier(lifetime)}</p>
+          <p className="font-display text-6xl font-bold leading-none mt-1 num-3d-light">{points.toLocaleString()}</p>
+          <p className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 text-xs font-bold uppercase tracking-wide"><Star size={12} className="fill-amber-400 text-amber-400" /> {getTier(lifetime)}</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <p className="text-slate-500 font-medium text-sm mb-1">{t("Lifetime Points Earned")}</p>
-          <h3 className="text-3xl font-bold text-slate-800 flex items-center gap-2">
-            {lifetime.toLocaleString()} <Star size={20} className="text-brand-primary fill-brand-primary" />
-          </h3>
+        <div className="surface-3d lift-3d bg-white p-6 rounded-2xl">
+          <div className="flex justify-between items-start">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("Lifetime Points Earned")}</p>
+            <div className="w-11 h-11 rounded-xl bg-brand-dark text-white chip-3d flex items-center justify-center"><Star size={20} /></div>
+          </div>
+          <p className="font-display text-5xl font-bold text-brand-dark leading-none mt-1 num-3d">{lifetime.toLocaleString()}</p>
         </div>
 
-        <button onClick={() => setTab("vouchers")} className="text-left bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-brand-primary transition-colors">
-          <p className="text-slate-500 font-medium text-sm mb-1">{t("Vouchers Ready to Collect")}</p>
-          <h3 className="text-3xl font-bold text-slate-800 flex items-center gap-2">
-            {activeCount} <Ticket size={22} className="text-brand-primary" />
-          </h3>
+        <button onClick={() => setTab("vouchers")} className="surface-3d lift-3d text-left bg-white p-6 rounded-2xl hover:!border-brand-primary">
+          <div className="flex justify-between items-start">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("Vouchers Ready to Collect")}</p>
+            <div className="w-11 h-11 rounded-xl bg-brand-primary text-white chip-3d flex items-center justify-center"><Ticket size={20} /></div>
+          </div>
+          <p className="font-display text-5xl font-bold text-brand-dark leading-none mt-1 num-3d">{activeCount}</p>
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-slate-200 overflow-x-auto">
+      <div className={`${seg.track} max-w-full overflow-x-auto`}>
         {([
           ["catalog", t("Rewards"), Gift],
           ["vouchers", `${t("My Vouchers")}${activeCount ? ` (${activeCount})` : ""}`, Ticket],
           ["history", t("Points History"), History],
         ] as [Tab, string, typeof Gift][]).map(([key, label, Icon]) => (
           <button key={key} onClick={() => setTab(key)}
-            className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px whitespace-nowrap transition-colors ${
-              tab === key ? "border-brand-primary text-brand-primary" : "border-transparent text-slate-500 hover:text-slate-700"
-            }`}>
+            className={`${seg.item(tab === key)} flex items-center gap-2 whitespace-nowrap`}>
             <Icon size={16} /> {label}
           </button>
         ))}
@@ -187,10 +183,7 @@ export default function Rewards() {
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((c) => (
-              <button key={c} onClick={() => setCategory(c)}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
-                  category === c ? "bg-brand-primary text-white border-brand-primary" : "bg-white border-slate-200 text-slate-600 hover:border-brand-primary"
-                }`}>
+              <button key={c} onClick={() => setCategory(c)} className={pill(category === c)}>
                 {t(c)}
               </button>
             ))}
@@ -202,29 +195,29 @@ export default function Rewards() {
               const affordable = points >= reward.points;
               const disabled = !affordable || reward.outOfStock;
               return (
-                <div key={reward.id} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full">
+                <div key={reward.id} className="surface-3d lift-3d bg-white p-5 rounded-2xl flex flex-col h-full">
                   <div className="flex-1 mb-4">
                     <div className="flex items-start justify-between mb-4">
-                      <div className="w-12 h-12 bg-brand-primary/10 rounded-xl flex items-center justify-center text-brand-primary">
+                      <div className="w-12 h-12 bg-brand-primary chip-3d rounded-xl flex items-center justify-center text-white">
                         <Icon size={24} />
                       </div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{t(reward.category)}</span>
                     </div>
-                    <h4 className="font-bold text-slate-800 mb-1">{reward.name}</h4>
+                    <h4 className="font-display text-xl font-bold uppercase leading-tight text-brand-dark mb-1">{reward.name}</h4>
                     {reward.description && <p className="text-sm text-slate-500 mb-2">{reward.description}</p>}
                     <p className="text-xs text-slate-500 flex items-center gap-1">
                       <Clock size={14} /> {t("Collect within {n} days of claiming", { n: reward.validDays })}
                     </p>
                   </div>
                   <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
-                    <span className={`font-bold ${affordable ? "text-brand-primary" : "text-slate-400"}`}>
+                    <span className={`font-display text-2xl font-bold ${affordable ? "text-brand-primary num-3d" : "text-slate-400"}`}>
                       {t("{n} pts", { n: reward.points.toLocaleString() })}
                     </span>
                     <button
                       onClick={() => { setClaimError(""); setConfirming(reward); }}
                       disabled={disabled}
-                      className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${
-                        disabled ? "bg-slate-100 text-slate-400 cursor-not-allowed" : "bg-brand-primary hover:bg-brand-red-dark text-white"
+                      className={`px-4 py-2 rounded-xl text-sm font-bold ${
+                        disabled ? "bg-slate-100 inset-3d text-slate-400 cursor-not-allowed" : "btn-3d bg-brand-primary hover:bg-brand-red-dark text-white"
                       }`}
                     >
                       {reward.outOfStock ? t("Out of Stock") : affordable ? t("Claim") : t("Need {n} more", { n: (reward.points - points).toLocaleString() })}
@@ -240,10 +233,9 @@ export default function Rewards() {
       {/* My Vouchers */}
       {tab === "vouchers" && (
         vouchers.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 shadow-sm">
-            <Ticket size={48} className="mx-auto text-slate-300 mb-4" />
-            <p className="text-lg font-medium text-slate-600">{t("No vouchers yet.")}</p>
-            <p className="text-sm text-slate-400 mt-1">{t("Claim a reward and it will appear here, ready to show at the counter.")}</p>
+          <div className="surface-3d text-center py-12 bg-white rounded-2xl">
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-slate-100 inset-3d flex items-center justify-center text-slate-400 mb-3"><Ticket size={28} /></div>
+            <p className="font-semibold text-slate-700">{t("No vouchers yet.")}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -252,11 +244,12 @@ export default function Rewards() {
               const active = v.status === "Active";
               return (
                 <button key={v.id} onClick={() => { setJustClaimed(false); setShowVoucher(v); }}
-                  className={`text-left p-5 rounded-2xl border shadow-sm flex flex-col gap-3 transition-all ${
-                    active ? "bg-white border-brand-primary/40 hover:shadow-md" : "bg-slate-50 border-slate-200 opacity-70"
+                  className={`relative overflow-hidden text-left p-5 pl-7 rounded-2xl flex flex-col gap-3 ${
+                    active ? "surface-3d lift-3d bg-white" : "bg-slate-100 inset-3d opacity-70"
                   }`}>
+                  <span className={`absolute left-0 top-0 bottom-0 w-2 bar-3d ${active ? "bg-brand-primary" : "bg-slate-300"}`} />
                   <div className="flex items-start justify-between">
-                    <div className="w-10 h-10 bg-brand-primary/10 rounded-xl flex items-center justify-center text-brand-primary"><Icon size={20} /></div>
+                    <div className="w-10 h-10 bg-brand-primary chip-3d rounded-xl flex items-center justify-center text-white"><Icon size={20} /></div>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
                       active ? "bg-brand-dark text-white" : v.status === "Claimed" ? "bg-slate-200 text-slate-600" : "bg-red-100 text-red-600"
                     }`}>
@@ -282,7 +275,7 @@ export default function Rewards() {
 
       {/* Points History */}
       {tab === "history" && (
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4 max-w-2xl">
+        <div className="surface-3d bg-white rounded-2xl p-5 space-y-4 max-w-2xl">
           {history.length === 0 ? (
             <p className="text-slate-500 text-sm text-center py-4">{t("No points activity yet. Book a court to start earning.")}</p>
           ) : history.map((h, i) => (
@@ -302,12 +295,12 @@ export default function Rewards() {
       {/* Claim confirmation */}
       {confirming && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl shadow-xl max-w-sm w-full overflow-hidden animate-in fade-in zoom-in duration-200 p-6">
-            <h3 className="text-xl font-bold text-slate-800 mb-4 text-center">{t("Claim Reward")}</h3>
+          <div className="bg-white modal-3d rounded-3xl max-w-sm w-full overflow-hidden p-6">
+            <h3 className="font-display text-3xl font-bold uppercase italic text-brand-dark mb-4 text-center">{t("Claim Reward")}</h3>
 
-            <div className="bg-brand-cream p-4 rounded-xl border border-brand-primary/20 mb-6 text-center">
+            <div className="bg-slate-100 inset-3d p-4 rounded-2xl mb-6 text-center">
               <p className="text-slate-700 font-semibold mb-1">{confirming.name}</p>
-              <p className="text-2xl font-bold text-brand-primary">{t("{n} pts", { n: confirming.points.toLocaleString() })}</p>
+              <p className="font-display text-4xl font-bold text-brand-primary num-3d">{t("{n} pts", { n: confirming.points.toLocaleString() })}</p>
             </div>
 
             <div className="space-y-3 mb-6">
@@ -325,18 +318,15 @@ export default function Rewards() {
               </div>
             </div>
 
-            <p className="text-xs text-slate-500 mb-4">
-              {t("You'll get a voucher to show at the sport centre counter. Collect it within {n} days. Points can't be returned once claimed.", { n: confirming.validDays })}
-            </p>
             {claimError && <p className="text-sm text-red-600 mb-4 flex items-center gap-1.5"><AlertCircle size={16} /> {claimError}</p>}
 
             <div className="flex gap-3">
               <button onClick={() => setConfirming(null)} disabled={claiming}
-                className="flex-1 py-2.5 px-4 border border-slate-300 rounded-xl font-bold text-slate-700 hover:bg-slate-50 transition-colors">
+                className={`${btn.ghost} flex-1`}>
                 {t("Cancel")}
               </button>
               <button onClick={claim} disabled={claiming}
-                className="flex-1 py-2.5 px-4 bg-brand-primary hover:bg-brand-red-dark text-white rounded-xl font-bold shadow-md transition-all">
+                className={`${btn.primary} flex-1 font-bold`}>
                 {claiming ? t("Claiming...") : t("Claim")}
               </button>
             </div>
@@ -347,16 +337,16 @@ export default function Rewards() {
       {/* Voucher (show at counter) */}
       {showVoucher && (
         <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="bg-gradient-to-br from-brand-primary to-brand-dark p-5 text-white text-center relative">
+          <div className="bg-white modal-3d rounded-3xl max-w-sm w-full overflow-hidden">
+            <div className="bg-gradient-to-br from-brand-primary to-brand-dark hero-3d p-5 text-white text-center">
               <button onClick={() => setShowVoucher(null)} className="absolute right-4 top-4 text-white/70 hover:text-white" aria-label={t("Close")}><X size={20} /></button>
               {justClaimed && <p className="text-sm text-brand-secondary flex items-center justify-center gap-1.5 mb-1"><CheckCircle size={16} /> {t("Reward claimed")}</p>}
               <p className="text-xs uppercase tracking-widest text-white/70">{t("FINZ Sports Voucher")}</p>
-              <h3 className="text-xl font-bold mt-1">{showVoucher.rewardName}</h3>
+              <h3 className="font-display text-2xl font-bold uppercase italic mt-1">{showVoucher.rewardName}</h3>
             </div>
 
             <div className="p-6 flex flex-col items-center gap-4">
-              <div className={`p-3 bg-white rounded-2xl border-2 ${showVoucher.status === "Active" ? "border-brand-primary" : "border-slate-200 opacity-30"}`}>
+              <div className={`p-3 bg-white rounded-2xl border-2 shadow-[0_18px_36px_-16px_rgba(16,16,20,.35)] ${showVoucher.status === "Active" ? "border-brand-primary" : "border-slate-200 opacity-30"}`}>
                 <QRCodeSVG value={showVoucher.code} size={180} level="M" />
               </div>
               <p className="font-mono text-2xl font-bold tracking-[0.2em] text-slate-800">{showVoucher.code}</p>
@@ -367,7 +357,7 @@ export default function Rewards() {
                 {showVoucher.status === "Active" ? t("Ready to collect") : showVoucher.status === "Claimed" ? t("Collected {date}", { date: showVoucher.collectedOn ?? "" }) : t("Expired")}
               </span>
 
-              <div className="w-full text-sm space-y-1.5 bg-slate-50 rounded-xl p-4">
+              <div className="w-full text-sm space-y-1.5 bg-slate-100 inset-3d rounded-xl p-4">
                 {memberName && <div className="flex justify-between"><span className="text-slate-500">{t("Member")}</span><span className="font-medium text-slate-800">{memberName}</span></div>}
                 <div className="flex justify-between"><span className="text-slate-500">{t("Claimed")}</span><span className="font-medium text-slate-800">{showVoucher.claimedOn}</span></div>
                 <div className="flex justify-between"><span className="text-slate-500">{t("Collect by")}</span><span className="font-medium text-slate-800">{showVoucher.expiresOn}</span></div>
@@ -378,7 +368,7 @@ export default function Rewards() {
                   {t("Show this QR code or voucher code at the sport centre counter. Staff will scan it and hand over your reward. Each voucher can be used once.")}
                 </p>
               )}
-              <button onClick={() => setShowVoucher(null)} className="w-full py-2.5 bg-brand-primary hover:bg-brand-red-dark text-white rounded-xl font-bold">{t("Done")}</button>
+              <button onClick={() => setShowVoucher(null)} className={`${btn.primary} w-full font-bold`}>{t("Done")}</button>
             </div>
           </div>
         </div>

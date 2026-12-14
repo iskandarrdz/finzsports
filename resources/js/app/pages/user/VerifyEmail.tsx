@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
-import { MailCheck, RefreshCw, Send, ShieldCheck, CalendarDays, CreditCard, BellRing } from "lucide-react";
+import { MailCheck, RefreshCw, Send, ShieldCheck } from "lucide-react";
 import { apiFetch } from "../../api";
 import { Panel, Notice, btn, saveUser, useCurrentUser } from "../../components/brand";
 import { cooldownLeft, refreshUser, rememberNext, takeNext } from "../../verification";
@@ -77,28 +77,15 @@ export default function VerifyEmail() {
     <div className="max-w-2xl mx-auto">
       <Panel bodyClassName="p-6 md:p-10">
         <div className="text-center">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center">
+          <div className="mx-auto w-20 h-20 rounded-3xl bg-brand-primary chip-3d text-white flex items-center justify-center">
             <MailCheck size={32} />
           </div>
-          <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-brand-primary">{t("Verification pending")}</p>
-          <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic text-brand-dark mt-1">{t("Check your inbox")}</h2>
+          <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic text-brand-dark mt-5 num-3d">{t("Check your inbox")}</h2>
           <p className="mt-3 text-slate-600">
             {tr("We sent a verification link to {email}.", { email: <b className="text-brand-dark break-all">{user.userEmail}</b> })}{" "}
             {t("Open it to unlock court booking and payments.")}
           </p>
         </div>
-
-        <ul className="mt-7 grid sm:grid-cols-3 gap-3 text-sm">
-          {[
-            { icon: CalendarDays, text: "Book courts" },
-            { icon: CreditCard, text: "Pay by card or DuitNow" },
-            { icon: BellRing, text: "Get receipts & reminders" },
-          ].map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-2 rounded-xl bg-brand-cream px-3 py-2.5 text-slate-700">
-              <Icon size={16} className="text-brand-primary shrink-0" /> {t(text)}
-            </li>
-          ))}
-        </ul>
 
         {status && <Notice tone={status.type} className="mt-6">{status.message}</Notice>}
 

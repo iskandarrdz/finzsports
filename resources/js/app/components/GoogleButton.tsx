@@ -5,7 +5,7 @@ export function GoogleButton({ label }: { label?: string }) {
   return (
     <a
       href="/auth/google/redirect"
-      className="w-full flex items-center justify-center gap-3 py-2.5 px-4 border border-slate-300 rounded-lg shadow-sm text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-primary transition-colors"
+      className="btn-3d btn-3d-light w-full flex items-center justify-center gap-3 py-3 px-4 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
     >
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
         <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -21,9 +21,10 @@ export function GoogleButton({ label }: { label?: string }) {
 /** Thin "or" divider between Google and the email form. */
 export function OrDivider({ text }: { text?: string }) {
   return (
-    <div className="relative my-6">
-      <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
-      <div className="relative flex justify-center text-xs uppercase tracking-wider"><span className="px-2 bg-white text-slate-400">{text ?? t("or")}</span></div>
+    <div className="flex items-center gap-3 my-6 text-xs uppercase tracking-wider text-slate-400">
+      <span className="flex-1 border-t border-slate-200" />
+      {text ?? t("or")}
+      <span className="flex-1 border-t border-slate-200" />
     </div>
   );
 }

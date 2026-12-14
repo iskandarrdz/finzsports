@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { QrCode, Smartphone, Clock, Loader2, AlertTriangle, XCircle, CheckCircle2 } from "lucide-react";
 import { apiFetch } from "../api";
 import { useConfirm } from "./ConfirmDialog";
-import { Notice } from "./brand";
+import { Notice, btn } from "./brand";
 import { t, tn, tr } from "../i18n";
 
 export type DuitNowPayment = {
@@ -113,11 +113,11 @@ export default function DuitNowCheckout({ txnID, initial }: { txnID: string; ini
   const pending = payment.status === "Pending";
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+    <div className="surface-3d bg-white rounded-3xl overflow-hidden">
       {/* Header */}
-      <div className="bg-carbon text-white px-6 py-5 flex items-center justify-between gap-4">
+      <div className="bg-carbon hero-3d text-white px-6 py-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-brand-primary flex items-center justify-center"><QrCode size={22} /></div>
+          <div className="w-11 h-11 rounded-xl bg-brand-primary chip-3d flex items-center justify-center"><QrCode size={22} /></div>
           <div>
             <p className="font-display text-2xl font-bold uppercase italic leading-none">DuitNow QR</p>
             <p className="text-xs text-white/60 mt-1">{t("Scan with any Malaysian banking app or supported e-wallet")}</p>
@@ -134,7 +134,7 @@ export default function DuitNowCheckout({ txnID, initial }: { txnID: string; ini
       <div className="p-6 grid md:grid-cols-[auto_1fr] gap-6 items-start">
         {/* QR */}
         <div className="mx-auto">
-          <div className={`relative w-64 h-64 rounded-2xl border-4 ${pending ? "border-brand-primary" : "border-slate-200"} bg-white p-2 flex items-center justify-center`}>
+          <div className={`relative w-64 h-64 rounded-2xl border-4 ${pending ? "border-brand-primary" : "border-slate-200"} bg-white p-2 flex items-center justify-center shadow-[0_24px_48px_-20px_rgba(16,16,20,.45)]`}>
             {pending && qrImage ? (
               <img src={qrImage} alt={t("DuitNow QR code")} className="w-full h-full" />
             ) : payment.status === "Paid" ? (
@@ -156,7 +156,7 @@ export default function DuitNowCheckout({ txnID, initial }: { txnID: string; ini
         <div className="space-y-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{t("Amount to pay")}</p>
-            <p className="font-display text-5xl font-bold text-brand-primary leading-none mt-1">RM {payment.amount}</p>
+            <p className="font-display text-5xl font-bold text-brand-primary leading-none mt-1 num-3d">RM {payment.amount}</p>
           </div>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <div><dt className="text-xs text-slate-500">{t("Booking reference")}</dt><dd className="font-mono font-semibold text-slate-800">{payment.txnID}</dd></div>
@@ -166,7 +166,7 @@ export default function DuitNowCheckout({ txnID, initial }: { txnID: string; ini
           </dl>
 
           {pending && (
-            <ol className="text-sm text-slate-600 space-y-1.5 bg-brand-cream rounded-xl p-4">
+            <ol className="text-sm text-slate-600 space-y-1.5 bg-slate-100 inset-3d rounded-xl p-4">
               <li className="flex gap-2"><Smartphone size={16} className="shrink-0 mt-0.5 text-brand-primary" /> {tr("Open your banking app or e-wallet and choose {option}.", { option: <strong>Scan / DuitNow QR</strong> })}</li>
               <li className="pl-6">{tr("Check the amount is {amount} and the reference is {ref}, then confirm.", { amount: <strong>RM {payment.amount}</strong>, ref: <strong>{payment.txnID}</strong> })}</li>
               <li className="pl-6">{t("This page updates by itself. Don't close it until you see the confirmation.")}</li>
@@ -180,15 +180,15 @@ export default function DuitNowCheckout({ txnID, initial }: { txnID: string; ini
 
           <div className="flex flex-wrap gap-2 pt-1">
             {pending && (
-              <button onClick={cancel} disabled={busy} className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-50">{t("Cancel payment")}</button>
+              <button onClick={cancel} disabled={busy} className={btn.ghost}>{t("Cancel payment")}</button>
             )}
             {pending && payment.simulated && (
-              <button onClick={simulate} disabled={busy} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-red-dark text-white font-semibold disabled:opacity-50">
+              <button onClick={simulate} disabled={busy} className={btn.primary}>
                 <CheckCircle2 size={16} /> {t("Confirm Payment")}
               </button>
             )}
             {!pending && payment.status !== "Paid" && (
-              <Link to={payment.purpose === "Match" ? "/user/matches/create" : "/user/booking"} className="px-5 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-red-dark text-white font-semibold">{t("Book again")}</Link>
+              <Link to={payment.purpose === "Match" ? "/user/matches/create" : "/user/booking"} className={btn.primary}>{t("Book again")}</Link>
             )}
           </div>
           {pending && (

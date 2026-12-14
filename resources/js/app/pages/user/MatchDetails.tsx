@@ -96,7 +96,7 @@ export default function MatchDetails() {
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col max-h-[90vh]">
+      <div className="bg-white modal-3d rounded-3xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
 
         {loading ? (
           <div className="p-12 text-center text-slate-500">{t("Loading match...")}</div>
@@ -104,21 +104,21 @@ export default function MatchDetails() {
           <div className="p-12 text-center space-y-4">
             <AlertCircle size={40} className="mx-auto text-red-400" />
             <p className="text-slate-700 font-medium">{error || t("Match not found.")}</p>
-            <button onClick={close} className="px-6 py-2.5 bg-match hover:bg-match-dark text-white rounded-xl font-bold">{t("Back to Lobby")}</button>
+            <button onClick={close} className="btn-3d btn-3d-match px-6 py-2.5 bg-match hover:bg-match-dark text-white rounded-xl font-bold">{t("Back to Lobby")}</button>
           </div>
         ) : (
           <>
             {/* Header */}
-            <div className="bg-speed-match p-6 md:p-8 text-white relative overflow-hidden">
+            <div className="bg-speed-match hero-3d p-6 md:p-8 text-white">
               <button onClick={close} className="absolute right-4 top-4 text-white/70 hover:text-white z-20" aria-label={t("Close")}><X size={22} /></button>
               <SportIcon size={150} className="absolute -bottom-8 right-24 text-white/[0.07] pointer-events-none" />
-              <div className="relative z-10">
+              <div>
                 <div className="flex flex-wrap gap-2 items-center mb-4 pr-8">
                   <KindTag kind="match" solid label={`${t("Social Match")} · ${t(match.sport)}`} />
                   <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${levelBadge(match.level)}`}>{t(match.level)}</span>
                   <span className="rounded-full bg-white"><StatusBadge status={match.status} /></span>
                 </div>
-                <h2 className="font-display text-4xl font-bold uppercase italic leading-none mb-2 break-words">{match.title}</h2>
+                <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic leading-none mb-2 break-words num-3d-light">{match.title}</h2>
                 <p className="text-white/75">
                   {t("Hosted by")} <span className="text-white font-medium">{match.isHost ? t("You") : titleCase(match.host)}</span>
                 </p>
@@ -126,21 +126,21 @@ export default function MatchDetails() {
             </div>
 
             {/* Content */}
-            <div className="p-6 md:p-8 overflow-y-auto flex-1 bg-brand-cream space-y-6">
+            <div className="p-6 md:p-8 overflow-y-auto flex-1 app-canvas space-y-6">
               {notice && <Notice tone="success">{notice}</Notice>}
               {error && <Notice tone="error">{error}</Notice>}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Left: Info */}
                 <div className="space-y-6">
-                  <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                  <div className="surface-3d bg-white p-5 rounded-2xl space-y-4">
                     {[
                       { icon: MapPin, label: t("Court"), value: match.facility + (match.location ? ` · ${match.location}` : "") },
                       { icon: Calendar, label: t("Date"), value: match.date },
                       { icon: Clock, label: t("Time"), value: `${match.time} – ${match.endTime} (${tn(match.duration, "{n} Hour", "{n} Hours")})` },
                     ].map(({ icon: Icon, label, value }) => (
                       <div key={label} className="flex items-center gap-3 text-slate-700">
-                        <div className="w-10 h-10 rounded-xl bg-match-soft flex items-center justify-center text-match shrink-0"><Icon size={18} /></div>
+                        <div className="w-10 h-10 rounded-xl bg-match chip-3d flex items-center justify-center text-white shrink-0"><Icon size={18} /></div>
                         <div>
                           <p className="text-xs text-slate-500">{label}</p>
                           <p className="font-semibold">{value}</p>
@@ -151,7 +151,7 @@ export default function MatchDetails() {
 
                   <div>
                     <h4 className="font-display text-lg font-bold uppercase tracking-wide text-brand-dark mb-2">{t("About this match")}</h4>
-                    <p className="text-sm text-slate-600 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm whitespace-pre-line">
+                    <p className="surface-3d text-sm text-slate-600 leading-relaxed bg-white p-4 rounded-xl whitespace-pre-line">
                       {match.description || t("No description provided.")}
                     </p>
                   </div>
@@ -159,12 +159,12 @@ export default function MatchDetails() {
 
                 {/* Right: Players */}
                 <div className="space-y-6">
-                  <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                  <div className="surface-3d bg-white p-5 rounded-2xl">
                     <div className="flex justify-between items-center mb-4">
                       <h4 className="font-display text-lg font-bold uppercase tracking-wide text-brand-dark flex items-center gap-2">
                         <Users size={18} className="text-match" /> {t("Players")}
                       </h4>
-                      <span className="text-sm font-bold text-match bg-match-soft px-2 py-1 rounded-lg">
+                      <span className="text-sm font-bold text-white bg-match chip-3d px-2.5 py-1 rounded-lg">
                         {match.joined} / {match.total}
                       </span>
                     </div>
@@ -173,7 +173,7 @@ export default function MatchDetails() {
                       {match.players.map((p, i) => (
                         <div key={i} className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 chip-3d ${
                               p.isHost ? "bg-brand-dark text-white" : p.isYou ? "bg-match text-white" : "bg-match-soft text-match"
                             }`}>
                               {initials(p.name)}
@@ -187,7 +187,7 @@ export default function MatchDetails() {
                       ))}
                       {Array.from({ length: Math.max(0, match.total - match.players.length) }).map((_, i) => (
                         <div key={`empty-${i}`} className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full border-2 border-dashed border-match/30" />
+                          <div className="w-8 h-8 rounded-full border-2 border-dashed border-match/30 inset-3d" />
                           <span className="text-sm font-medium text-slate-400">{t("Open slot")}</span>
                         </div>
                       ))}
@@ -208,21 +208,21 @@ export default function MatchDetails() {
 
             {/* Footer */}
             <div className="p-5 border-t border-slate-100 bg-white flex flex-wrap justify-end gap-3">
-              <button onClick={close} className="px-6 py-2.5 border border-slate-200 text-slate-600 rounded-xl font-medium hover:bg-slate-50 transition-colors">
+              <button onClick={close} className="btn-3d btn-3d-light px-6 py-2.5 border border-slate-200 bg-white text-slate-600 rounded-xl font-medium">
                 {t("Back")}
               </button>
               {canCancel && (
-                <button onClick={() => act("cancel")} disabled={busy} className="px-6 py-2.5 border border-red-200 text-red-600 rounded-xl font-bold hover:bg-red-50">
+                <button onClick={() => act("cancel")} disabled={busy} className="btn-3d btn-3d-light px-6 py-2.5 border border-red-200 bg-white text-red-600 rounded-xl font-bold">
                   {busy ? t("Cancelling...") : t("Cancel Match")}
                 </button>
               )}
               {canLeave && (
-                <button onClick={() => act("leave")} disabled={busy} className="px-6 py-2.5 border border-red-200 text-red-600 rounded-xl font-bold hover:bg-red-50">
+                <button onClick={() => act("leave")} disabled={busy} className="btn-3d btn-3d-light px-6 py-2.5 border border-red-200 bg-white text-red-600 rounded-xl font-bold">
                   {busy ? t("Leaving...") : t("Leave Match")}
                 </button>
               )}
               {canJoin && (
-                <button onClick={() => act("join")} disabled={busy} className="px-8 py-2.5 bg-match hover:bg-match-dark text-white rounded-xl font-bold shadow-md shadow-match/25 transition-all">
+                <button onClick={() => act("join")} disabled={busy} className="btn-3d btn-3d-match px-8 py-2.5 bg-match hover:bg-match-dark text-white rounded-xl font-bold">
                   {busy ? t("Joining...") : t("Confirm Join")}
                 </button>
               )}

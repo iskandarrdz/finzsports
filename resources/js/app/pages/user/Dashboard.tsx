@@ -7,7 +7,7 @@ import {
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { apiFetch } from "../../api";
 import { t, tn, tr } from "../../i18n";
-import { Panel, StatCard, StatusBadge, EmptyState, Spinner, money, timeAgo, firstName, sportIcon, KindTag } from "../../components/brand";
+import { Panel, StatCard, StatusBadge, EmptyState, Spinner, Meter, BarGradient, money, timeAgo, firstName, sportIcon, KindTag } from "../../components/brand";
 
 type Booking = { id: number; ref: string; facility: string; location: string; sport: string; date: string; time: string; endTime: string; startsAt: string; inProgress: boolean; matchID: number | null; matchTitle: string | null };
 type Match = { id: number; title: string; sport: string; facility: string; date: string; time: string; endTime: string; joined: number; total: number; level: string; status: string; isHost: boolean };
@@ -59,23 +59,18 @@ export default function UserDashboard() {
   return (
     <div className="space-y-6">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-speed text-white shadow-xl">
-        <div className="relative z-10 grid lg:grid-cols-5 gap-6 p-6 md:p-8">
+      <section className="rounded-3xl bg-speed hero-3d text-white">
+        <div className="grid lg:grid-cols-5 gap-6 p-6 md:p-8">
           <div className="lg:col-span-3">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/60">{greeting()}</p>
-            <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic leading-none mt-2">
-              {firstName(user.name)}, <span className="text-brand-primary">{t("let's play.")}</span>
+            <h2 className="font-display text-5xl md:text-6xl font-bold uppercase italic leading-[0.9] mt-2 num-3d-light">
+              {firstName(user.name)},<br /><span className="text-brand-primary">{t("let's play.")}</span>
             </h2>
-            <p className="text-white/70 mt-3 max-w-lg">
-              {stats.upcomingBookings > 0
-                ? `${tn(stats.upcomingBookings, "You have {n} upcoming session.", "You have {n} upcoming sessions.")} ${stats.openMatches > 0 ? tn(stats.openMatches, "{n} open match is looking for players.", "{n} open matches are looking for players.") : ""}`
-                : t("No sessions lined up yet. Grab a court or jump into an open match.")}
-            </p>
-            <div className="flex flex-wrap gap-3 mt-6">
-              <Link to="/user/booking" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-primary hover:bg-brand-red-dark font-display text-lg font-bold uppercase italic tracking-wide shadow-lg shadow-brand-primary/40 transition-colors">
+            <div className="flex flex-wrap gap-3 mt-7">
+              <Link to="/user/booking" className="btn-3d inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-primary hover:bg-brand-red-dark font-display text-lg font-bold uppercase italic tracking-wide">
                 <CalendarDays size={18} /> {t("Book a Court")}
               </Link>
-              <Link to="/user/matches" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-match hover:bg-match-dark shadow-lg shadow-match/40 font-display text-lg font-bold uppercase italic tracking-wide transition-colors">
+              <Link to="/user/matches" className="btn-3d btn-3d-match inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-match hover:bg-match-dark font-display text-lg font-bold uppercase italic tracking-wide">
                 <Users size={18} /> {t("Find a Match")}
               </Link>
             </div>
@@ -84,21 +79,21 @@ export default function UserDashboard() {
           {/* Next session */}
           <div className="lg:col-span-2">
             {next ? (
-              <Link to={next.matchID ? `/user/matches/${next.matchID}` : "/user/my-bookings"} className={`block h-full rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 border-l-4 ${next.matchID ? "border-l-match" : "border-l-brand-primary"} p-5 hover:bg-white/15 transition-colors`}>
+              <Link to={next.matchID ? `/user/matches/${next.matchID}` : "/user/my-bookings"} className={`block h-full rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 border-l-4 ${next.matchID ? "border-l-match" : "border-l-brand-primary"} p-5 hover:bg-white/15 lift-3d shadow-[inset_0_1px_0_rgba(255,255,255,.15),0_20px_40px_-20px_rgba(0,0,0,.6)]`}>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-widest text-white/60">{t(next.matchID ? "Next match" : "Next session")}</span>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full bg-brand-primary"><Timer size={12} /> {countdown(next.startsAt)}</span>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-brand-primary chip-3d"><Timer size={12} /> {countdown(next.startsAt)}</span>
                 </div>
                 <div className="flex items-center gap-4 mt-4">
-                  <div className={`w-14 h-14 rounded-2xl bg-white flex items-center justify-center shrink-0 ${next.matchID ? "text-match" : "text-brand-primary"}`}><NextIcon size={28} /></div>
+                  <div className={`w-14 h-14 rounded-2xl text-white flex items-center justify-center shrink-0 chip-3d ${next.matchID ? "bg-match" : "bg-brand-primary"}`}><NextIcon size={28} /></div>
                   <div className="min-w-0">
                     <p className="font-display text-2xl font-bold uppercase leading-tight truncate">{next.matchTitle ?? next.facility}</p>
                     <p className="text-white/70 text-sm flex items-center gap-1"><MapPin size={13} /> {next.matchID ? `${next.facility} · ` : ""}{next.location}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 mt-5">
-                  <div className="rounded-xl bg-black/25 px-3 py-2"><p className="text-[11px] uppercase text-white/50">{t("Date")}</p><p className="font-semibold">{next.date}</p></div>
-                  <div className="rounded-xl bg-black/25 px-3 py-2"><p className="text-[11px] uppercase text-white/50">{t("Time")}</p><p className="font-semibold">{next.time} – {next.endTime}</p></div>
+                  <div className="rounded-xl bg-black/30 inset-3d px-3 py-2"><p className="text-[11px] uppercase text-white/50">{t("Date")}</p><p className="font-semibold">{next.date}</p></div>
+                  <div className="rounded-xl bg-black/30 inset-3d px-3 py-2"><p className="text-[11px] uppercase text-white/50">{t("Time")}</p><p className="font-semibold">{next.time} – {next.endTime}</p></div>
                 </div>
                 <div className="mt-3"><KindTag kind={next.matchID ? "match" : "court"} solid label={t(next.matchID ? "Social Match · you host" : "Court Booking")} /></div>
               </Link>
@@ -106,7 +101,6 @@ export default function UserDashboard() {
               <div className="h-full rounded-2xl border-2 border-dashed border-white/20 p-6 flex flex-col items-center justify-center text-center">
                 <CalendarDays size={32} className="text-white/40" />
                 <p className="font-display text-xl font-bold uppercase mt-2">{t("No upcoming session")}</p>
-                <p className="text-white/60 text-sm">{t("Courts open 08:00 – 02:00 daily.")}</p>
               </div>
             )}
           </div>
@@ -117,9 +111,9 @@ export default function UserDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard tone="dark" label={t("Reward points")} icon={Star} value={user.points.toLocaleString()}
           hint={<Link to="/user/rewards" className="inline-flex items-center gap-1 hover:text-white">{stats.activeVouchers > 0 ? tn(stats.activeVouchers, "{n} voucher ready", "{n} vouchers ready") : t("Redeem rewards")} <ChevronRight size={14} /></Link>} />
-        <StatCard label={t("Upcoming")} icon={CalendarCheck} value={stats.upcomingBookings} hint={t("Confirmed sessions")} />
+        <StatCard label={t("Upcoming")} icon={CalendarCheck} value={stats.upcomingBookings} />
         <StatCard label={t("Hours played")} icon={Flame} value={stats.hoursPlayed} hint={`${tn(stats.sessionsPlayed, "{n} session", "{n} sessions")} · ${tn(stats.matchesPlayed, "{n} match", "{n} matches")}`} />
-        <StatCard label={t("Total spent")} icon={Wallet} value={<span className="text-3xl">{money(stats.totalSpent)}</span>} hint={t("Member since {date}", { date: user.memberSince })} />
+        <StatCard label={t("Total spent")} icon={Wallet} value={<span className="text-3xl">{money(stats.totalSpent)}</span>} />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -138,12 +132,12 @@ export default function UserDashboard() {
                   const [dow, rest] = b.date.split(", ");
                   return (
                     <li key={b.id} className={`flex items-center gap-4 px-5 py-3.5 border-l-4 ${b.matchID ? "border-l-match hover:bg-match-soft/40" : "border-l-brand-primary hover:bg-slate-50/70"}`}>
-                      <div className="w-14 text-center shrink-0 rounded-xl bg-brand-cream py-1.5">
+                      <div className="w-14 text-center shrink-0 rounded-xl raised-3d bg-white py-1.5">
                         <p className={`text-[10px] font-bold uppercase ${b.matchID ? "text-match" : "text-brand-primary"}`}>{dow}</p>
                         <p className="font-display text-lg font-bold leading-none text-brand-dark">{rest?.split(" ")[1]}</p>
                         <p className="text-[10px] uppercase text-slate-500">{rest?.split(" ")[0]}</p>
                       </div>
-                      <div className={`w-9 h-9 rounded-lg text-white flex items-center justify-center shrink-0 ${b.matchID ? "bg-match" : "bg-brand-primary"}`}><Icon size={17} /></div>
+                      <div className={`w-9 h-9 rounded-lg text-white flex items-center justify-center shrink-0 chip-3d ${b.matchID ? "bg-match" : "bg-brand-primary"}`}><Icon size={17} /></div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-slate-800 truncate">{b.matchID ? <><span className="text-match">{b.matchTitle}</span> <span className="font-normal text-slate-400">· {b.facility}</span></> : b.facility}</p>
                         <p className="text-sm text-slate-500 flex items-center gap-3">
@@ -164,17 +158,17 @@ export default function UserDashboard() {
           {/* Court time chart + sport mix */}
           <div className="grid md:grid-cols-5 gap-6">
             <Panel title={t("Court Time")} icon={Activity} className="md:col-span-3">
-              <p className="text-sm text-slate-500 -mt-1 mb-3">{t("Hours played per month, last 6 months")}</p>
               <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={monthly} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
+                    <defs><BarGradient id="userHours" color="#DC1F26" /></defs>
                     <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
                     <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--chart-tick)", fontSize: 12 }} />
                     <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "var(--chart-tick-muted)", fontSize: 12 }} />
                     <Tooltip cursor={{ fill: "rgba(220,31,38,.06)" }}
                       contentStyle={{ borderRadius: 12, border: "1px solid var(--chart-tooltip-border)", background: "var(--chart-tooltip-bg)", color: "var(--chart-tooltip-text)", boxShadow: "0 8px 24px -12px rgba(0,0,0,.2)" }}
                       formatter={(v: number, _n, p: any) => [`${v} ${t("h")} · ${tn(p.payload.sessions, "{n} session", "{n} sessions")}`, t("Played")]} />
-                    <Bar dataKey="hours" fill="#DC1F26" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                    <Bar dataKey="hours" fill="url(#userHours)" radius={[6, 6, 0, 0]} maxBarSize={36} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -193,9 +187,7 @@ export default function UserDashboard() {
                           <span className="flex items-center gap-2 font-semibold text-slate-700"><Icon size={15} className="text-brand-primary" /> {t(s.sport)}</span>
                           <span className="text-slate-500">{s.hours} {t("h")} · {tn(s.sessions, "{n} booking", "{n} bookings")}</span>
                         </div>
-                        <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                          <div className="h-full rounded-full bg-brand-dark" style={{ width: `${(s.hours / maxSport) * 100}%` }} />
-                        </div>
+                        <Meter pct={(s.hours / maxSport) * 100} className="bg-brand-dark" />
                       </li>
                     );
                   })}
@@ -208,17 +200,16 @@ export default function UserDashboard() {
         {/* Right column */}
         <div className="space-y-6">
           {/* Tier */}
-          <section className="rounded-2xl bg-gradient-to-br from-brand-primary to-brand-red-dark text-white p-5 shadow-lg shadow-brand-primary/20 relative overflow-hidden">
+          <section className="rounded-2xl bg-gradient-to-br from-brand-primary to-brand-red-dark hero-3d lift-3d text-white p-5">
             <Star className="absolute -right-6 -top-6 opacity-10" size={140} />
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">{t("Member tier")}</p>
-            <p className="font-display text-4xl font-bold uppercase italic">{t(user.tier)}</p>
+            <p className="font-display text-4xl font-bold uppercase italic num-3d-light">{t(user.tier)}</p>
             {user.nextTier ? (
               <>
-                <div className="mt-4 h-2.5 rounded-full bg-black/25 overflow-hidden"><div className="h-full bg-white rounded-full" style={{ width: `${user.tierProgress}%` }} /></div>
+                <div className="mt-4"><Meter pct={user.tierProgress} className="bg-white" track="h-2.5 !bg-black/25" /></div>
                 <p className="text-sm text-white/85 mt-2">{tr("{n} more points to {tier}", { n: user.pointsToNextTier.toLocaleString(), tier: <strong>{t(user.nextTier)}</strong> })}</p>
               </>
             ) : <p className="text-sm text-white/85 mt-2">{t("Top tier reached. Legend status!")}</p>}
-            <p className="text-xs text-white/60 mt-1">{t("Earn 1 point for every RM 1 you spend.")}</p>
           </section>
 
           {/* Courts now */}
@@ -228,15 +219,15 @@ export default function UserDashboard() {
                 const Icon = sportIcon(s.sport);
                 return (
                   <li key={s.sport} className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-brand-cream text-brand-dark flex items-center justify-center"><Icon size={18} /></div>
+                    <div className="w-10 h-10 rounded-xl bg-brand-dark text-white chip-3d flex items-center justify-center"><Icon size={18} /></div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
                         <p className="font-semibold text-slate-800">{t(s.sport)}</p>
                         <p className="text-sm"><span className="font-display text-lg font-bold text-brand-dark">{s.available}</span><span className="text-slate-400"> / {t("{n} free", { n: s.total })}</span></p>
                       </div>
-                      <div className="flex gap-0.5 mt-1">
+                      <div className="flex gap-1 mt-1.5 p-0.5 rounded-full bg-slate-100 inset-3d">
                         {Array.from({ length: s.total }).map((_, i) => (
-                          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < s.available ? "bg-brand-dark" : i < s.available + s.inUse ? "bg-brand-primary" : "bg-amber-400"}`} />
+                          <span key={i} className={`h-2 flex-1 rounded-full bar-3d ${i < s.available ? "bg-brand-dark" : i < s.available + s.inUse ? "bg-brand-primary" : "bg-amber-400"}`} />
                         ))}
                       </div>
                     </div>
@@ -262,8 +253,8 @@ export default function UserDashboard() {
             ) : myMatches.map((m) => {
               const Icon = sportIcon(m.sport);
               return (
-                <Link key={m.id} to={`/user/matches/${m.id}`} className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-match-soft/50">
-                  <div className="w-9 h-9 rounded-lg bg-match-soft text-match flex items-center justify-center shrink-0"><Icon size={17} /></div>
+                <Link key={m.id} to={`/user/matches/${m.id}`} className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-match-soft/50 transition-colors">
+                  <div className="w-9 h-9 rounded-lg bg-match text-white chip-3d flex items-center justify-center shrink-0"><Icon size={17} /></div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-slate-800 truncate">{m.title}{m.isHost && <span className="ml-1.5 text-[10px] font-bold uppercase text-match">{t("Host")}</span>}</p>
                     <p className="text-xs text-slate-500">{t(m.sport)} · {m.date} · {m.time} · {t("{joined}/{total} players", { joined: m.joined, total: m.total })}</p>
@@ -284,7 +275,7 @@ export default function UserDashboard() {
                   return (
                     <li key={a.id} className="relative flex gap-3 p-2">
                       {i < activity.length - 1 && <span className="absolute left-[1.45rem] top-10 bottom-0 w-px bg-slate-200" />}
-                      <div className={`w-7 h-7 rounded-full text-white flex items-center justify-center shrink-0 z-10 ${a.type === "match" ? "bg-match" : a.type === "booking" ? "bg-brand-primary" : "bg-brand-dark"}`}><Icon size={13} /></div>
+                      <div className={`w-7 h-7 rounded-full text-white flex items-center justify-center shrink-0 z-10 chip-3d ${a.type === "match" ? "bg-match" : a.type === "booking" ? "bg-brand-primary" : "bg-brand-dark"}`}><Icon size={13} /></div>
                       <Link to={a.link} className="min-w-0 hover:opacity-80">
                         <p className="text-sm font-semibold text-slate-800">{a.title}</p>
                         <p className="text-xs text-slate-500 line-clamp-2">{a.message}</p>

@@ -1,8 +1,9 @@
 import { apiFetch } from "../../api";
 import { useEffect, useRef, useState } from "react";
-import { ScanLine, Search, CheckCircle, AlertCircle, Gift, User, Clock } from "lucide-react";
+import { ScanLine, Search, CheckCircle, Gift, User, Clock } from "lucide-react";
 import { useConfirm } from "../../components/ConfirmDialog";
 import { t, tr } from "../../i18n";
+import { PageHeader, Notice, btn, inputCls } from "../../components/brand";
 
 type CounterVoucher = {
   code: string;
@@ -96,41 +97,34 @@ export default function VoucherCounter() {
 
   return (
     <div className="max-w-4xl space-y-8">
-      <div>
-        <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-brand-dark flex items-center gap-2"><ScanLine className="text-brand-primary" /> {t("Voucher Counter")}</h2>
-        <p className="text-slate-500 mt-1">{t("Scan the member's QR code or type their voucher code, then hand over the reward.")}</p>
-      </div>
+      <PageHeader title={t("Voucher Counter")} />
 
-      <form onSubmit={lookUp} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+      <form onSubmit={lookUp} className="surface-3d bg-white p-6 rounded-2xl flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <input ref={inputRef} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder="FZ-XXXX-XXXX"
-            className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl font-mono text-lg tracking-widest focus:ring-2 focus:ring-brand-primary focus:border-brand-primary" />
-          <Search className="absolute left-3 top-3.5 text-slate-400" size={20} />
+            className={`${inputCls} pl-12 py-3.5 font-mono !text-xl tracking-widest`} />
+          <ScanLine className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-primary" size={22} />
         </div>
-        <button type="submit" disabled={busy || !code.trim()} className="px-6 py-3 bg-brand-primary hover:bg-brand-red-dark disabled:opacity-50 text-white rounded-xl font-bold">
+        <button type="submit" disabled={busy || !code.trim()} className={`${btn.primary} px-6 py-3 font-bold`}>
+          <Search size={18} />
           {t("Look Up")}
         </button>
       </form>
 
       {message && (
-        <div className={`p-4 rounded-xl border flex items-start gap-2 text-sm font-medium ${
-          message.type === "success" ? "bg-white border-brand-dark/15 border-l-4 border-l-brand-dark text-brand-dark" : "bg-red-50 border-red-200 text-red-700"
-        }`}>
-          {message.type === "success" ? <CheckCircle size={18} className="shrink-0" /> : <AlertCircle size={18} className="shrink-0" />}
-          {message.text}
-        </div>
+        <Notice tone={message.type}>{message.text}</Notice>
       )}
 
       {voucher && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="surface-3d bg-white rounded-2xl overflow-hidden">
           <div className="p-6 flex flex-wrap items-start justify-between gap-4 border-b border-slate-100">
             <div>
               <p className="text-xs uppercase tracking-wider text-slate-400">{t(voucher.category)}</p>
-              <h3 className="text-2xl font-bold text-slate-800 flex items-center gap-2"><Gift className="text-brand-primary" size={22} /> {voucher.rewardName}</h3>
+              <h3 className="font-display text-3xl font-bold uppercase italic text-brand-dark flex items-center gap-3"><span className="w-11 h-11 rounded-xl bg-brand-primary text-white chip-3d flex items-center justify-center"><Gift size={22} /></span> {voucher.rewardName}</h3>
               {voucher.description && <p className="text-slate-500 text-sm mt-1">{voucher.description}</p>}
             </div>
-            <span className={`px-3 py-1 rounded-full text-sm font-bold ${statusStyle(voucher.status)}`}>
+            <span className={`px-3 py-1 rounded-full text-sm font-bold chip-3d ${statusStyle(voucher.status)}`}>
               {t(voucher.status === "Active" ? "Valid" : voucher.status === "Claimed" ? "Already collected" : "Expired")}
             </span>
           </div>
@@ -142,7 +136,7 @@ export default function VoucherCounter() {
           </div>
           {voucher.status === "Active" && (
             <div className="p-6 pt-0">
-              <button onClick={handOver} disabled={busy} className="w-full py-3 bg-brand-primary hover:bg-brand-red-dark text-white rounded-xl font-bold text-lg shadow-md shadow-brand-primary/25">
+              <button onClick={handOver} disabled={busy} className={`${btn.primary} w-full py-3.5 font-display text-xl font-bold uppercase italic tracking-wide`}>
                 {busy ? t("Saving...") : t("Hand Over & Mark Collected")}
               </button>
             </div>
@@ -151,8 +145,8 @@ export default function VoucherCounter() {
       )}
 
       <div>
-        <h3 className="font-bold text-slate-800 mb-3">{t("Collected Today")}</h3>
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100">
+        <h3 className="font-display text-xl font-bold uppercase tracking-wide text-brand-dark mb-3">{t("Collected Today")}</h3>
+        <div className="surface-3d bg-white rounded-2xl divide-y divide-slate-100">
           {recent.length === 0 ? (
             <p className="p-5 text-sm text-slate-500 text-center">{t("No vouchers collected yet today.")}</p>
           ) : recent.map((v) => (

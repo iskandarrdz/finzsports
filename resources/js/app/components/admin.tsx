@@ -19,7 +19,7 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
 
   return (
     <div className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`bg-white w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"} max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden`}>
+      <div className={`bg-white modal-3d w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"} max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden`}>
         <div className="h-1.5 bg-gradient-to-r from-brand-primary via-brand-primary to-brand-dark shrink-0" />
         <header className="flex items-start justify-between gap-4 px-6 pt-5 pb-3 shrink-0">
           <div>
@@ -29,7 +29,7 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
           <button onClick={onClose} className="p-2 -mr-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={t("Close")}><X size={20} /></button>
         </header>
         <div className="px-6 pb-5 overflow-y-auto space-y-4">{children}</div>
-        {footer && <footer className="px-6 py-4 border-t border-slate-100 bg-slate-50 flex flex-wrap justify-end gap-2 shrink-0">{footer}</footer>}
+        {footer && <footer className="px-6 py-4 border-t border-slate-100 bg-slate-50 inset-3d flex flex-wrap justify-end gap-2 shrink-0">{footer}</footer>}
       </div>
     </div>
   );
@@ -149,7 +149,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
   };
 
   return (
-    <Modal title={t("Walk-in booking")} subtitle={t("Book courts at the counter for a registered member, paid on the spot.")} onClose={onClose} wide
+    <Modal title={t("Walk-in booking")} onClose={onClose} wide
       footer={<>
         <button onClick={onClose} className={btn.ghost}>{t("Cancel")}</button>
         <button onClick={submit} disabled={busy || !member || chosen.length === 0} className={btn.primary}><Banknote size={18} /> {busy ? t("Booking...") : t("Book & collect {amount}", { amount: money(total) })}</button>
@@ -158,7 +158,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
 
       <Field label={t("Member")}>
         {member ? (
-          <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-brand-dark/20 bg-brand-cream">
+          <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-100 inset-3d">
             <div className="min-w-0">
               <p className="font-semibold text-slate-800 truncate">{titleCase(member.name)} <span className="text-xs font-normal text-slate-500">@{member.username}</span></p>
               <p className="text-xs text-slate-500 truncate">{member.email}{member.phone ? ` · ${member.phone}` : ""}</p>
@@ -207,7 +207,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
         </Field>
       </div>
 
-      <Field label={t("Courts")} hint={t("Pick one or more free courts.")}>
+      <Field label={t("Courts")}>
         {courts === null ? <Spinner label={t("Checking availability...")} /> : (
           <div className="grid sm:grid-cols-2 gap-2">
             {courts.map((c) => {
@@ -217,8 +217,8 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
               return (
                 <button type="button" key={c.facilityID} disabled={!free}
                   onClick={() => setPicked((p) => on ? p.filter((x) => x !== c.facilityID) : [...p, c.facilityID])}
-                  className={`flex items-center gap-3 p-3 rounded-xl border text-left transition ${on ? "border-brand-primary bg-brand-primary/5 ring-1 ring-brand-primary" : free ? "border-slate-200 hover:border-slate-400" : "border-slate-100 opacity-50 cursor-not-allowed"}`}>
-                  <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${on ? "bg-brand-primary text-white" : "bg-slate-100 text-slate-500"}`}>{on ? <Check size={16} /> : <Icon size={16} />}</span>
+                  className={`flex items-center gap-3 p-3 rounded-xl border text-left transition ${on ? "border-brand-primary bg-brand-primary/5 ring-1 ring-brand-primary" : free ? "raised-3d bg-white border-slate-200 hover:border-slate-400" : "border-slate-100 opacity-50 cursor-not-allowed"}`}>
+                  <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${on ? "chip-3d bg-brand-primary text-white" : "bg-slate-100 text-slate-500"}`}>{on ? <Check size={16} /> : <Icon size={16} />}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-slate-800 truncate">{c.facilityName}</span>
                     <span className="block text-xs text-slate-500">{free ? `${money(c.subtotal ?? 0)}` : t(c.status)}</span>
@@ -243,7 +243,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
       </div>
 
       {chosen.length > 0 && (
-        <div className="flex items-center justify-between p-4 rounded-2xl bg-carbon text-white">
+        <div className="flex items-center justify-between p-4 rounded-2xl bg-carbon hero-3d text-white">
           <div><p className="text-xs uppercase tracking-wider text-white/60">{tn(chosen.length, "{n} court", "{n} courts")} · {slot}</p><p className="text-sm text-white/80">{t("+{n} reward points for the member", { n: Math.floor(total) })}</p></div>
           <p className="font-display text-3xl font-bold">{money(total)}</p>
         </div>
@@ -284,7 +284,7 @@ export function CancelBookingModal({ booking, onClose, onDone }: { booking: Acti
     <Modal title={t("Cancel booking")} subtitle={`${booking.ref} · ${booking.facility} · ${booking.date}, ${booking.time}`} onClose={onClose}
       footer={<>
         <button onClick={onClose} className={btn.ghost}>{t("Keep booking")}</button>
-        <button onClick={submit} disabled={busy} className={`${btn.primary} !bg-red-600 hover:!bg-red-700`}>{busy ? t("Cancelling...") : t("Cancel booking")}</button>
+        <button onClick={submit} disabled={busy} className={btn.danger}>{busy ? t("Cancelling...") : t("Cancel booking")}</button>
       </>}>
       {error && <Notice tone="error">{error}</Notice>}
       <Field label={t("Reason")} hint={t("Shown to the member in My Bookings.")}>

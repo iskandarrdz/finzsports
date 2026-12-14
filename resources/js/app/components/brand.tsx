@@ -73,7 +73,7 @@ export const firstName = (s?: string | null) => titleCase(s).split(" ")[0] || t(
 export function Avatar({ name, size = "md", className = "" }: { name?: string | null; size?: "sm" | "md" | "lg" | "xl"; className?: string }) {
   const sizes = { sm: "w-8 h-8 text-xs", md: "w-10 h-10 text-sm", lg: "w-16 h-16 text-xl", xl: "w-28 h-28 text-4xl" };
   return (
-    <div className={`${sizes[size]} shrink-0 rounded-full bg-gradient-to-br from-brand-primary to-brand-red-dark text-white font-display font-bold flex items-center justify-center ring-2 ring-white/80 ${className}`}>
+    <div className={`${sizes[size]} shrink-0 rounded-full bg-gradient-to-br from-brand-primary to-brand-red-dark text-white font-display font-bold flex items-center justify-center chip-3d ${className}`}>
       {initials(name)}
     </div>
   );
@@ -143,15 +143,13 @@ export function PageHeader({ eyebrow, title, subtitle, actions, tone = "court" }
   const k = KIND[tone];
   return (
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div>
-        {eyebrow && (
-          <p className={`flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] ${k.text}`}>
-            <span className={`w-6 h-[3px] ${k.bg} -skew-x-12`} />
-            {eyebrow}
-          </p>
-        )}
-        <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-brand-dark mt-1">{title}</h2>
-        {subtitle && <p className="text-slate-500 mt-1 text-sm md:text-base">{subtitle}</p>}
+      <div className="flex items-stretch gap-3">
+        <span aria-hidden className={`w-1.5 shrink-0 rounded-sm -skew-x-12 chip-3d ${k.bg}`} />
+        <div>
+          {eyebrow && <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${k.text}`}>{eyebrow}</p>}
+          <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-brand-dark leading-none num-3d">{title}</h2>
+          {subtitle && <p className="text-slate-500 mt-1.5 text-sm">{subtitle}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -162,11 +160,11 @@ export function Panel({ title, icon: Icon, action, children, className = "", bod
   title?: ReactNode; icon?: LucideIcon; action?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string;
 }) {
   return (
-    <section className={`bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(16,16,20,.04),0_8px_24px_-12px_rgba(16,16,20,.12)] overflow-hidden ${className}`}>
+    <section className={`surface-3d rounded-2xl overflow-hidden ${className}`}>
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
-          <h3 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-brand-dark">
-            {Icon && <Icon size={18} className="text-brand-primary" />}
+        <header className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-100">
+          <h3 className="flex items-center gap-2.5 font-display text-lg font-bold uppercase tracking-wide text-brand-dark">
+            {Icon && <span className="w-8 h-8 rounded-lg bg-brand-primary text-white flex items-center justify-center chip-3d"><Icon size={16} /></span>}
             {title}
           </h3>
           {action}
@@ -181,19 +179,19 @@ export function StatCard({ label, value, icon: Icon, hint, tone = "light" }: {
   label: string; value: ReactNode; icon: LucideIcon; hint?: ReactNode; tone?: "light" | "dark" | "red";
 }) {
   const tones = {
-    light: "bg-white border-slate-200/80 text-brand-dark",
-    dark: "bg-carbon border-transparent text-white",
-    red: "bg-gradient-to-br from-brand-primary to-brand-red-dark border-transparent text-white",
+    light: "surface-3d text-brand-dark",
+    dark: "bg-carbon hero-3d text-white",
+    red: "bg-gradient-to-br from-brand-primary to-brand-red-dark hero-3d text-white",
   };
-  const iconTone = tone === "light" ? "bg-brand-primary/10 text-brand-primary" : "bg-white/15 text-white";
+  const iconTone = tone === "light" ? "bg-brand-primary text-white" : "bg-white/15 text-white";
   return (
-    <div className={`relative overflow-hidden rounded-2xl border p-5 shadow-sm ${tones[tone]}`}>
+    <div className={`relative overflow-hidden rounded-2xl p-5 lift-3d ${tones[tone]}`}>
       <div className="absolute -right-6 -bottom-8 opacity-[0.06] pointer-events-none"><Icon size={120} /></div>
       <div className="flex items-start justify-between gap-3">
         <p className={`text-xs font-bold uppercase tracking-wider ${tone === "light" ? "text-slate-500" : "text-white/70"}`}>{label}</p>
-        <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${iconTone}`}><Icon size={18} /></div>
+        <div className={`w-10 h-10 rounded-xl flex items-center justify-center chip-3d ${iconTone}`}><Icon size={18} /></div>
       </div>
-      <p className="font-display text-4xl font-bold mt-2 leading-none">{value}</p>
+      <p className={`font-display text-4xl font-bold mt-2 leading-none ${tone === "light" ? "num-3d" : "num-3d-light"}`}>{value}</p>
       {hint && <div className={`mt-3 text-sm ${tone === "light" ? "text-slate-500" : "text-white/75"}`}>{hint}</div>}
     </div>
   );
@@ -231,7 +229,7 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
 export function EmptyState({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: ReactNode }) {
   return (
     <div className="text-center py-10 px-4">
-      <div className="mx-auto w-14 h-14 rounded-2xl bg-brand-cream flex items-center justify-center text-slate-400 mb-3"><Icon size={26} /></div>
+      <div className="mx-auto w-16 h-16 rounded-2xl bg-slate-100 inset-3d flex items-center justify-center text-slate-400 mb-3"><Icon size={28} /></div>
       <p className="font-semibold text-slate-700">{title}</p>
       {children && <div className="text-sm text-slate-500 mt-1">{children}</div>}
     </div>
@@ -262,12 +260,45 @@ export function timeAgo(iso: string) {
 }
 
 /** Shared button / input styles */
+const BTN = "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold btn-3d disabled:opacity-60 disabled:cursor-not-allowed";
 export const btn = {
-  primary: "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-red-dark text-white font-semibold shadow-md shadow-brand-primary/25 transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
-  match: "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-match hover:bg-match-dark text-white font-semibold shadow-md shadow-match/25 transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
-  dark: "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-black text-white font-semibold transition-colors disabled:opacity-60",
-  ghost: "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold transition-colors disabled:opacity-60",
+  primary: `${BTN} bg-brand-primary hover:bg-brand-red-dark text-white`,
+  match: `${BTN} btn-3d-match bg-match hover:bg-match-dark text-white`,
+  dark: `${BTN} btn-3d-dark bg-brand-dark hover:bg-black text-white`,
+  danger: `${BTN} btn-3d-danger bg-red-600 hover:bg-red-700 text-white`,
+  ghost: `${BTN} btn-3d-light px-4 bg-white text-slate-700`,
+  glass: `${BTN} btn-3d-glass text-white border border-white/20`,
 };
-export const inputCls = "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary transition";
+export const inputCls = "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder:text-slate-400 inset-shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary transition";
+
+/** Segmented control: recessed track with a raised active segment. */
+export const seg = {
+  track: "inline-flex p-1 rounded-xl bg-slate-100 inset-3d",
+  item: (on: boolean) => `px-4 py-1.5 rounded-lg text-sm font-semibold transition ${on ? "raised-3d bg-white text-brand-dark" : "text-slate-500 hover:text-slate-800"}`,
+  itemMatch: (on: boolean) => `px-4 py-1.5 rounded-lg text-sm font-semibold transition ${on ? "chip-3d bg-match text-white" : "text-slate-500 hover:text-slate-800"}`,
+};
+
+/** Filter pill: raised when idle, solid dark when chosen. */
+export const pill = (on: boolean) =>
+  `shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition ${on ? "bg-brand-dark text-white chip-3d" : "raised-3d bg-white text-slate-600 hover:text-brand-dark"}`;
+
+/** Recessed progress track and glossy fill. */
+export function Meter({ pct, className = "bg-brand-primary", track = "h-2" }: { pct: number; className?: string; track?: string }) {
+  return (
+    <div className={`${track} rounded-full bg-slate-100 inset-3d overflow-hidden`}>
+      <div className={`h-full rounded-full bar-3d ${className}`} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
+    </div>
+  );
+}
+
+/** Vertical gradient for recharts bars: <defs><BarGradient id="x" color="#DC1F26" /></defs>, then fill="url(#x)". */
+export function BarGradient({ id, color }: { id: string; color: string }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor={color} stopOpacity={1} />
+      <stop offset="100%" stopColor={color} stopOpacity={0.55} />
+    </linearGradient>
+  );
+}
 /** Same input, with the blue focus ring used on social match screens. */
 export const inputMatchCls = inputCls.replace("focus:ring-brand-primary/40 focus:border-brand-primary", "focus:ring-match/40 focus:border-match");

@@ -42,7 +42,7 @@ export default function UserManagement() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t("People")} title={t("Members")} subtitle={users ? tn(users.length, "{n} account", "{n} accounts") : undefined} />
+      <PageHeader title={t("Members")} subtitle={users ? tn(users.length, "{n} account", "{n} accounts") : undefined} />
 
       {message && <Notice tone={message.ok ? "success" : "error"}>{message.text}</Notice>}
 

@@ -2,7 +2,7 @@ import { apiFetch } from "../../api";
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router";
 import { Search, CalendarX, CalendarCheck, Users, ArrowRight, Clock, Download, Printer, FileText, Loader2 } from "lucide-react";
-import { PageHeader, Panel, StatusBadge, EmptyState, Spinner, KindTag, KIND, Notice, sportIcon, money, btn, inputCls } from "../../components/brand";
+import { PageHeader, Panel, StatusBadge, EmptyState, Spinner, KindTag, KIND, Notice, sportIcon, money, btn, inputCls, seg } from "../../components/brand";
 import { receipt } from "../../receipts";
 import { t, tn } from "../../i18n";
 
@@ -75,28 +75,26 @@ export default function MyBookings() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <PageHeader eyebrow={t("Schedule")} title={t("My Bookings")} subtitle={t("Every court you've booked, and the courts you host matches on.")}
+      <PageHeader title={t("My Bookings")}
         actions={<>
           <Link to="/user/booking" className={btn.primary}><CalendarCheck size={17} /> {t("Book a Court")}</Link>
           <Link to="/user/matches/create" className={btn.match}><Users size={17} /> {t("Host a Match")}</Link>
         </>} />
 
       {/* Receipts for all paid courts */}
-      <div className="bg-carbon rounded-2xl p-5 text-white flex flex-col sm:flex-row sm:items-center gap-4">
-        <div className="w-12 h-12 rounded-xl bg-brand-primary flex items-center justify-center shrink-0"><FileText size={22} /></div>
-        <div className="flex-1">
-          <p className="font-display text-xl font-bold uppercase italic">{t("Receipts")}</p>
-          <p className="text-sm text-white/65">
-            {paidCount > 0 ? tn(paidCount, "Download or print one PDF statement of all {n} paid court booking, or get a receipt for each booking below.", "Download or print one PDF statement of all {n} paid court bookings, or get a receipt for each booking below.") : t("Receipts appear here once a booking is paid.")}
-          </p>
+      <div className="bg-carbon hero-3d rounded-2xl p-5 text-white flex flex-col sm:flex-row sm:items-center gap-4">
+        <div className="w-12 h-12 rounded-xl bg-brand-primary chip-3d flex items-center justify-center shrink-0"><FileText size={22} /></div>
+        <div className="flex-1 flex items-baseline gap-3">
+          <p className="font-display text-2xl font-bold uppercase italic">{t("Receipts")}</p>
+          <span className="font-display text-2xl font-bold text-white/50">{paidCount}</span>
         </div>
         <div className="flex gap-2">
           <button disabled={!paidCount || !!busy} onClick={() => getReceipt(null, "print")}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/25 hover:bg-white/10 text-sm font-semibold disabled:opacity-50">
+            className={`${btn.glass} px-4 text-sm disabled:opacity-50`}>
             {busy === "all:print" ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />} {t("Print all")}
           </button>
           <button disabled={!paidCount || !!busy} onClick={() => getReceipt(null, "download")}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-red-dark text-sm font-semibold shadow-md shadow-brand-primary/30 disabled:opacity-50">
+            className={`${btn.primary} px-4 text-sm disabled:opacity-50`}>
             {busy === "all:download" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} {t("Download all (PDF)")}
           </button>
         </div>
@@ -110,13 +108,10 @@ export default function MyBookings() {
           const active = type === kind;
           return (
             <button key={kind} onClick={() => setType(active ? "all" : kind)}
-              className={`flex items-center gap-4 p-4 rounded-2xl border-2 text-left transition-all bg-white ${active ? `${k.border} shadow-md` : "border-slate-200/80 hover:border-slate-300"}`}>
-              <div className={`w-11 h-11 rounded-xl ${k.bg} text-white flex items-center justify-center shrink-0`}><k.icon size={20} /></div>
-              <div className="flex-1">
-                <p className={`font-display text-lg font-bold uppercase ${k.text}`}>{t(kind === "Court" ? "Court Bookings" : "Social Matches")}</p>
-                <p className="text-xs text-slate-500">{t(kind === "Court" ? "Courts you booked to play" : "Courts booked for matches you host")}</p>
-              </div>
-              <span className="font-display text-3xl font-bold text-brand-dark">{bookings ? count(kind) : "–"}</span>
+              className={`surface-3d lift-3d flex items-center gap-4 p-4 rounded-2xl border-2 text-left bg-white ${active ? (kind === "Court" ? "!border-brand-primary" : "!border-match") : ""}`}>
+              <div className={`w-12 h-12 rounded-xl ${k.bg} chip-3d text-white flex items-center justify-center shrink-0`}><k.icon size={22} /></div>
+              <p className={`flex-1 font-display text-xl font-bold uppercase ${k.text}`}>{t(kind === "Court" ? "Court Bookings" : "Social Matches")}</p>
+              <span className="font-display text-4xl font-bold text-brand-dark num-3d">{bookings ? count(kind) : "–"}</span>
             </button>
           );
         })}
@@ -124,10 +119,10 @@ export default function MyBookings() {
 
       <Panel bodyClassName="">
         <div className="p-4 border-b border-slate-100 flex flex-col md:flex-row gap-3 md:items-center">
-          <div className="inline-flex p-1 rounded-xl bg-slate-100 shrink-0">
+          <div className={`${seg.track} shrink-0`}>
             {WHEN.map((w) => (
               <button key={w.key} onClick={() => setWhen(w.key)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition ${when === w.key ? "bg-white text-brand-dark shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>{t(w.label)}</button>
+                className={seg.item(when === w.key)}>{t(w.label)}</button>
             ))}
           </div>
           <div className="relative flex-1 max-w-md">
@@ -153,7 +148,7 @@ export default function MyBookings() {
                 const Icon = sportIcon(b.sport);
                 const body = (
                   <>
-                    <div className={`w-12 h-12 rounded-xl ${k.soft} ${k.text} flex items-center justify-center shrink-0`}><Icon size={22} /></div>
+                    <div className={`w-12 h-12 rounded-xl ${k.bg} chip-3d text-white flex items-center justify-center shrink-0`}><Icon size={22} /></div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <KindTag kind={isMatch ? "match" : "court"} />
@@ -168,7 +163,7 @@ export default function MyBookings() {
                       {b.cancelReason && <p className="text-xs text-red-700 mt-1">{t("Cancelled by the sport centre: {reason}", { reason: b.cancelReason })}</p>}
                     </div>
                     <div className="text-right shrink-0 space-y-1">
-                      <p className="font-display text-xl font-bold text-brand-dark">{money(b.amount)}</p>
+                      <p className="font-display text-xl font-bold text-brand-dark num-3d">{money(b.amount)}</p>
                       <StatusBadge status={b.status} label={b.status === "Pending" ? t("Awaiting payment") : undefined} />
                     </div>
                     <div className="flex sm:flex-col gap-1 shrink-0 w-[76px] justify-end">
@@ -196,7 +191,7 @@ export default function MyBookings() {
           )}
 
         {bookings && bookings.length > 0 && (
-          <div className="px-5 py-3 border-t border-slate-100 text-sm text-slate-500 bg-slate-50/60">
+          <div className="px-5 py-3 border-t border-slate-100 text-sm text-slate-500 bg-slate-50 inset-3d">
             {tn(bookings.length, "Showing {shown} of {n} booking.", "Showing {shown} of {n} bookings.", { shown: shown.length })} {t("Bookings are non-refundable once paid.")}
           </div>
         )}

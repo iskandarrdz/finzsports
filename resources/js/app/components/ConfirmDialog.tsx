@@ -42,14 +42,14 @@ export function useConfirm(): [(steps: ConfirmStep | ConfirmStep[]) => Promise<b
 
   const dialog = step ? (
     <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden animate-in fade-in zoom-in duration-150">
+      <div className="bg-white modal-3d rounded-3xl max-w-md w-full overflow-hidden">
         <div className={`h-1.5 ${step.tone === "danger" ? "bg-red-600" : "bg-gradient-to-r from-brand-primary via-brand-primary to-brand-dark"}`} />
         <div className="p-6">
           <div className="flex items-start gap-4">
-            <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
-              step.tone === "danger" ? "bg-red-100 text-red-600"
-              : step.tone === "payment" ? "bg-brand-primary/15 text-brand-primary"
-              : "bg-slate-100 text-slate-600"
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 chip-3d text-white ${
+              step.tone === "danger" ? "bg-red-600"
+              : step.tone === "payment" ? "bg-brand-primary"
+              : "bg-brand-dark"
             }`}>
               {step.tone === "danger" ? <AlertTriangle size={22} /> : step.tone === "payment" ? <ShieldCheck size={22} /> : <HelpCircle size={22} />}
             </div>
@@ -65,14 +65,14 @@ export function useConfirm(): [(steps: ConfirmStep | ConfirmStep[]) => Promise<b
         <div className="px-6 pb-6 flex gap-3">
           <button
             onClick={() => (index > 0 ? setIndex(index - 1) : finish(false))}
-            className="flex-1 py-2.5 border border-slate-300 rounded-xl font-semibold text-slate-700 hover:bg-slate-50">
+            className="btn-3d btn-3d-light flex-1 py-2.5 border border-slate-200 bg-white rounded-xl font-semibold text-slate-700">
             {index > 0 ? t("Back") : step.cancelText ?? t("Cancel")}
           </button>
           <button
             autoFocus
             onClick={() => (isLast ? finish(true) : setIndex(index + 1))}
-            className={`flex-1 py-2.5 rounded-xl font-bold text-white shadow-md ${
-              step.tone === "danger" ? "bg-red-600 hover:bg-red-700" : "bg-brand-primary hover:bg-brand-red-dark"
+            className={`btn-3d flex-1 py-2.5 rounded-xl font-bold text-white ${
+              step.tone === "danger" ? "btn-3d-danger bg-red-600 hover:bg-red-700" : "bg-brand-primary hover:bg-brand-red-dark"
             }`}>
             {step.confirmText ?? t(isLast ? "Confirm" : "Continue")}
           </button>

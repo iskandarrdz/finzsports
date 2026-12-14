@@ -6,6 +6,7 @@ import DuitNowCheckout, { type DuitNowPayment } from "../../components/DuitNowCh
 import { rm } from "../../time";
 import { useConfirm } from "../../components/ConfirmDialog";
 import { t, tn } from "../../i18n";
+import { PageHeader, Notice, btn } from "../../components/brand";
 
 type PaymentCourt = { facilityID: number; facilityName: string; rate: number; subtotal: number };
 
@@ -25,10 +26,9 @@ export default function Payment() {
 
   if (!booking?.courts?.length) {
     return (
-      <div className="max-w-3xl mx-auto p-8 pt-20 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-slate-800">{t("No booking selected")}</h1>
-        <p className="text-slate-500">{t("Choose your courts first, then continue to payment.")}</p>
-        <Link to="/user/booking" className="inline-block bg-brand-primary text-white px-6 py-3 rounded-xl font-bold">{t("Book a Facility")}</Link>
+      <div className="max-w-3xl mx-auto py-16 text-center space-y-5">
+        <h1 className="font-display text-4xl font-bold uppercase italic text-brand-dark">{t("No booking selected")}</h1>
+        <Link to="/user/booking" className={btn.primary}>{t("Book a Facility")}</Link>
       </div>
     );
   }
@@ -98,22 +98,20 @@ export default function Payment() {
 
   if (qr) {
     return (
-      <div className="max-w-3xl mx-auto p-8 pt-20 space-y-6">
-        <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-brand-dark">{t("Payment")}</h1>
+      <div className="max-w-3xl mx-auto space-y-6">
+        <PageHeader title={t("Payment")} />
         <DuitNowCheckout txnID={qr.txnID} initial={qr} />
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto p-8 pt-20">
-      <h1 className="font-display text-4xl font-bold uppercase italic tracking-tight text-brand-dark mb-2">{t("Payment")}</h1>
-      <p className="text-slate-500 mb-8">
+    <div className="max-w-3xl mx-auto space-y-6">
+      <PageHeader title={t("Payment")} subtitle={<>
         {t("{sport} on", { sport: t(booking.sport) })} <span className="font-semibold">{booking.date}</span>,{" "}
-        <span className="font-semibold">{booking.time} – {booking.endTime}</span> ({tn(booking.duration, "{n} Hour", "{n} Hours")})
-      </p>
+        <span className="font-semibold">{booking.time} – {booking.endTime}</span> ({tn(booking.duration, "{n} Hour", "{n} Hours")})</>} />
 
-      <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-xl space-y-6">
+      <div className="surface-3d bg-white p-6 md:p-8 rounded-3xl space-y-6">
         <div className="space-y-2">
           {booking.courts.map((c) => (
             <div key={c.facilityID} className="flex justify-between text-sm">
@@ -123,22 +121,22 @@ export default function Payment() {
           ))}
         </div>
 
-        <div className="border-t border-slate-100 pt-4">
-          <div className="text-sm text-slate-500 uppercase tracking-widest">{t("Amount Due")}</div>
-          <div className="text-5xl font-bold text-brand-primary">RM {booking.total}</div>
+        <div className="rounded-2xl bg-carbon hero-3d text-white p-5 flex items-end justify-between gap-4">
+          <div className="text-xs font-bold text-white/60 uppercase tracking-widest">{t("Amount Due")}</div>
+          <div className="font-display text-5xl md:text-6xl font-bold leading-none num-3d-light">RM {booking.total}</div>
         </div>
 
         {/* Payment method: two independent gateways */}
         <div>
-          <div className="text-sm text-slate-500 uppercase tracking-widest mb-2">{t("Payment method")}</div>
+          <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">{t("Payment method")}</div>
           <div className="grid sm:grid-cols-2 gap-3">
             {([
               { key: "card", icon: CreditCard, title: "Card", hint: "Visa / Mastercard via Stripe" },
               { key: "duitnow", icon: QrCode, title: "DuitNow QR", hint: "Scan with your bank app or e-wallet" },
             ] as const).map((m) => (
               <button key={m.key} type="button" onClick={() => setMethod(m.key)}
-                className={`flex items-center gap-3 p-4 rounded-2xl border-2 text-left transition-all ${method === m.key ? "border-brand-primary bg-brand-primary/5" : "border-slate-200 hover:border-slate-300"}`}>
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${method === m.key ? "bg-brand-primary text-white" : "bg-slate-100 text-slate-500"}`}><m.icon size={20} /></div>
+                className={`flex items-center gap-3 p-4 rounded-2xl border-2 text-left transition-all ${method === m.key ? "border-brand-primary bg-brand-primary/5 shadow-[0_0_0_4px_rgba(220,31,38,.12)]" : "raised-3d bg-white border-transparent hover:border-slate-300"}`}>
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${method === m.key ? "chip-3d bg-brand-primary text-white" : "bg-slate-100 inset-3d text-slate-500"}`}><m.icon size={20} /></div>
                 <div>
                   <p className="font-bold text-slate-800">{t(m.title)}</p>
                   <p className="text-xs text-slate-500">{t(m.hint)}</p>
@@ -148,9 +146,9 @@ export default function Payment() {
           </div>
         </div>
 
-        {error && <div className="text-red-500 text-sm font-medium">{error}</div>}
+        {error && <Notice tone="error">{error}</Notice>}
 
-        <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 text-slate-600 text-sm flex items-start gap-2">
+        <div className="bg-slate-100 inset-3d p-4 rounded-xl text-slate-600 text-sm flex items-start gap-2">
           <Lock size={16} className="shrink-0 mt-0.5" />
           <span>{method === "card"
             ? t("Payments are processed securely by Stripe. Your card details never reach FINZ Sports.")
@@ -160,7 +158,7 @@ export default function Payment() {
         <button
           onClick={handlePayment}
           disabled={loading}
-          className="w-full bg-brand-primary hover:bg-brand-red-dark disabled:opacity-60 text-white py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2"
+          className={`${btn.primary} w-full py-4 font-display text-xl font-bold uppercase italic tracking-wide`}
         >
           {method === "card" ? <CreditCard size={20} /> : <QrCode size={20} />}{" "}
           {loading ? t(method === "card" ? "Redirecting to secure payment..." : "Generating your QR...") : t(method === "card" ? "Pay RM {amount} by Card" : "Get DuitNow QR for RM {amount}", { amount: booking.total })}

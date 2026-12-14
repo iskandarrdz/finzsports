@@ -6,8 +6,8 @@ import {
 } from "lucide-react";
 import { apiFetch } from "../../api";
 import { useConfirm } from "../../components/ConfirmDialog";
-import { t, tr, locale } from "../../i18n";
-import { Avatar, Panel, PageHeader, Notice, saveUser, titleCase, useCurrentUser, money, btn, inputCls } from "../../components/brand";
+import { t, locale } from "../../i18n";
+import { Avatar, Panel, PageHeader, Notice, Meter, saveUser, titleCase, useCurrentUser, money, btn, inputCls } from "../../components/brand";
 
 type Summary = {
   user: { points: number; memberSince: string; tier: string; nextTier: string | null; pointsToNextTier: number; tierProgress: number };
@@ -119,25 +119,25 @@ export default function Profile() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t("Account")} title={t("My Profile")} subtitle={t("Your member details and stats.")} />
+      <PageHeader title={t("My Profile")} />
 
       {/* Profile card */}
-      <section className="rounded-3xl overflow-hidden bg-white border border-slate-200/80 shadow-sm">
-        <div className="h-32 md:h-40 bg-speed" />
+      <section className="surface-3d rounded-3xl overflow-hidden bg-white">
+        <div className="h-32 md:h-40 bg-speed hero-3d !rounded-none" />
         {/* Only the avatar overlaps the banner; name and actions sit on white below it */}
         <div className="px-6 md:px-8 pb-6 flex flex-col md:flex-row md:items-start gap-4 md:gap-5">
-          <Avatar name={user.userFullName} size="xl" className="-mt-14 relative z-10 ring-4 ring-white shadow-xl" />
+          <Avatar name={user.userFullName} size="xl" className="-mt-14 relative z-10 ring-4 ring-white" />
           <div className="flex-1 min-w-0 md:pt-4">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-display text-3xl font-bold uppercase italic text-brand-dark leading-tight">{titleCase(user.userFullName)}</h3>
               {summary && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-dark text-white text-xs font-bold uppercase tracking-wide">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-dark chip-3d text-white text-xs font-bold uppercase tracking-wide">
                   <Trophy size={12} className="text-amber-400" /> {t(summary.user.tier)}
                 </span>
               )}
               {user.userRole === "Admin" && <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-primary text-white text-xs font-bold uppercase"><ShieldCheck size={12} /> {t("Staff")}</span>}
             </div>
-            <p className="text-slate-500">@{user.username} · {t("Pura Kencana Clubhouse member")}</p>
+            <p className="text-slate-500">@{user.username}</p>
           </div>
           {!editing && (
             <button onClick={startEdit} className={`${btn.primary} md:mt-4 self-start shrink-0`}><Pencil size={16} /> {t("Edit Profile")}</button>
@@ -145,17 +145,17 @@ export default function Profile() {
         </div>
 
         {/* Quick stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-slate-100 border-t border-slate-100 [&>*]:bg-white">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 pt-0">
           {[
             { label: t("Points"), value: (summary?.user.points ?? user.rewardPoints ?? 0).toLocaleString(), icon: Star },
             { label: t("Hours played"), value: summary?.stats.hoursPlayed ?? "–", icon: Flame },
             { label: t("Matches"), value: summary?.stats.matchesPlayed ?? "–", icon: Users },
             { label: t("Total spent"), value: summary ? money(summary.stats.totalSpent) : "–", icon: Wallet },
           ].map((s) => (
-            <div key={s.label} className="px-6 py-4 flex items-center gap-3">
-              <s.icon size={20} className="text-brand-primary" />
+            <div key={s.label} className="px-4 py-3 rounded-2xl bg-slate-100 inset-3d flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-brand-primary text-white chip-3d flex items-center justify-center shrink-0"><s.icon size={18} /></span>
               <div>
-                <p className="font-display text-2xl font-bold text-brand-dark leading-none">{s.value}</p>
+                <p className="font-display text-2xl font-bold text-brand-dark leading-none num-3d">{s.value}</p>
                 <p className="text-xs uppercase tracking-wider text-slate-500 mt-1">{s.label}</p>
               </div>
             </div>
@@ -174,7 +174,7 @@ export default function Profile() {
               <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-5">
                 {info.map((f) => (
                   <div key={f.label} className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-brand-cream text-slate-500 flex items-center justify-center shrink-0"><f.icon size={16} /></div>
+                    <div className="w-9 h-9 rounded-xl bg-slate-100 inset-3d text-slate-500 flex items-center justify-center shrink-0"><f.icon size={16} /></div>
                     <div className="min-w-0">
                       <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">{f.label}</dt>
                       <dd className={`text-sm mt-0.5 break-words ${f.value ? "font-medium text-slate-800" : "text-slate-400 italic"}`}>{f.value || t("Not set")}</dd>
@@ -215,10 +215,10 @@ export default function Profile() {
           {/* Tier */}
           {summary && (
             <Panel title={t("Membership")} icon={Trophy}>
-              <p className="font-display text-3xl font-bold uppercase italic text-brand-dark">{t(summary.user.tier)}</p>
+              <p className="font-display text-3xl font-bold uppercase italic text-brand-dark num-3d">{t(summary.user.tier)}</p>
               {summary.user.nextTier ? (
                 <>
-                  <div className="mt-3 h-2.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-brand-primary to-brand-red-dark" style={{ width: `${summary.user.tierProgress}%` }} /></div>
+                  <div className="mt-3"><Meter pct={summary.user.tierProgress} track="h-2.5" /></div>
                   <p className="text-sm text-slate-500 mt-2">{t("{n} points to {tier}", { n: summary.user.pointsToNextTier.toLocaleString(), tier: t(summary.user.nextTier) })}</p>
                 </>
               ) : <p className="text-sm text-slate-500 mt-1">{t("Highest tier reached.")}</p>}

@@ -2,7 +2,7 @@ import { apiFetch } from "../../api";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { MapPin, Info, Check, X, Users, ArrowRight, CalendarCheck } from "lucide-react";
-import { KindTag } from "../../components/brand";
+import { KindTag, sportIcon, btn, inputCls, seg } from "../../components/brand";
 import { t, tn, tr } from "../../i18n";
 import {
   minBookingDate, hourLabel, isPastSlot, startHourOptions, firstAvailableHour,
@@ -122,59 +122,60 @@ export default function FacilityBooking() {
   return (
     <div className="relative w-full space-y-6 pb-32">
       {/* Header: court bookings are red, social matches are blue */}
-      <section className="relative overflow-hidden rounded-3xl bg-speed text-white p-6 md:p-8">
-        <div className="relative z-10 max-w-xl">
+      <section className="rounded-3xl bg-speed hero-3d text-white p-6 md:p-8">
+        <div className="max-w-xl">
           <KindTag kind="court" solid />
-          <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic tracking-tight mt-3 leading-none">{t("Book a Court")}</h2>
-          <p className="text-white/75 mt-2">{t("Reserve one or more courts for yourself and your friends. Pay once, play right away.")}</p>
-          <Link to="/user/matches" className="inline-flex items-center gap-2 mt-5 px-4 py-2.5 rounded-xl border border-white/25 text-white/85 hover:bg-white/10 text-sm font-semibold">
+          <h2 className="font-display text-5xl md:text-6xl font-bold uppercase italic tracking-tight mt-3 leading-none num-3d-light">{t("Book a Court")}</h2>
+          <Link to="/user/matches" className={`${btn.glass} mt-6 text-sm`}>
             <Users size={15} /> {t("Looking for players? Join a social match")} <ArrowRight size={15} />
           </Link>
         </div>
-        <CalendarCheck size={200} className="absolute right-40 -bottom-12 text-white/[0.05] pointer-events-none hidden md:block" />
+        <CalendarCheck size={200} className="absolute right-40 -bottom-12 text-white/[0.06] pointer-events-none hidden md:block" />
       </section>
 
       {/* Input Section */}
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 border-t-4 border-t-brand-primary space-y-6">
-        <div className="flex flex-wrap gap-3">
-          {SPORTS.map((s) => (
-            <button key={s} onClick={() => changeSport(s)}
-              className={`px-6 py-2 rounded-lg font-semibold border transition-colors ${sport === s ? "bg-brand-primary border-brand-primary text-white" : "bg-white border-slate-200 text-slate-600 hover:border-brand-primary/50"}`}>
-              {t(s)}
-            </button>
-          ))}
+      <div className="surface-3d bg-white p-6 rounded-2xl space-y-6">
+        <div className={`${seg.track} flex-wrap`}>
+          {SPORTS.map((s) => {
+            const Icon = sportIcon(s);
+            return (
+              <button key={s} onClick={() => changeSport(s)}
+                className={`inline-flex items-center gap-2 px-5 py-2 rounded-lg font-semibold transition ${sport === s ? "chip-3d bg-brand-primary text-white" : "text-slate-600 hover:text-brand-dark"}`}>
+                <Icon size={16} /> {t(s)}
+              </button>
+            );
+          })}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 items-end">
-          <label className="flex flex-col gap-1 text-sm text-slate-500">
+          <label className="flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
             {t("Date")}
-            <input type="date" min={minBookingDate()} value={date} onChange={(e) => changeDate(e.target.value)} className="p-3 border rounded-lg text-slate-800" />
+            <input type="date" min={minBookingDate()} value={date} onChange={(e) => changeDate(e.target.value)} className={`${inputCls} py-3 normal-case tracking-normal font-normal`} />
           </label>
-          <label className="flex flex-col gap-1 text-sm text-slate-500">
+          <label className="flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
             {t("Start Time")}
-            <select value={hour} onChange={(e) => changeHour(Number(e.target.value))} className="p-3 border rounded-lg w-full bg-white text-slate-800">
+            <select value={hour} onChange={(e) => changeHour(Number(e.target.value))} className={`${inputCls} py-3 normal-case tracking-normal font-normal`}>
               {startHourOptions(date).map((o) => (
                 <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm text-slate-500">
+          <label className="flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
             {t("Duration")}
-            <select value={duration} onChange={(e) => changeDuration(Number(e.target.value))} className="p-3 border rounded-lg bg-white text-slate-800">
+            <select value={duration} onChange={(e) => changeDuration(Number(e.target.value))} className={`${inputCls} py-3 normal-case tracking-normal font-normal`}>
               {durationOptions(hour).map((o) => (
                 <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm text-slate-500">
+          <label className="flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
             {t("End Time")}
-            <div className="p-3 border rounded-lg bg-slate-50 font-semibold text-slate-800">{endTime}</div>
+            <div className="px-3.5 py-3 rounded-xl bg-slate-100 inset-3d text-sm font-semibold normal-case tracking-normal text-slate-800">{endTime}</div>
           </label>
-          <button onClick={checkAvailability} disabled={loading} className="bg-brand-primary hover:bg-brand-red-dark text-white py-3 rounded-lg font-bold uppercase tracking-wide transition-colors">
+          <button onClick={checkAvailability} disabled={loading} className={`${btn.primary} py-3 font-display text-lg font-bold uppercase italic tracking-wide`}>
             {loading ? t("Checking...") : t("Check Availability")}
           </button>
         </div>
-        <p className="text-xs text-slate-400">{t("Open daily 08:00 – 02:00. Times marked (+1) are after midnight.")}</p>
         {formError && <p className="text-sm text-red-600">{formError}</p>}
       </div>
 
@@ -183,13 +184,12 @@ export default function FacilityBooking() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-slate-600 text-sm">
-              {tr("{sport} courts on {date}, {start} – {end}.", { sport: t(sport), date: <span className="font-semibold">{date}</span>, start: startTime, end: endTime })}{" "}
-              {t("Tap courts to select one or more.")}
+              {tr("{sport} courts on {date}, {start} – {end}.", { sport: t(sport), date: <span className="font-semibold">{date}</span>, start: startTime, end: endTime })}
             </p>
             {availableIds.length > 0 && (
               <button
                 onClick={() => setSelectedIds(allSelected ? [] : availableIds)}
-                className="text-sm font-semibold text-brand-primary hover:underline">
+                className={`${btn.ghost} !py-1.5 text-sm`}>
                 {allSelected ? t("Clear selection") : t("Select all available ({n})", { n: availableIds.length })}
               </button>
             )}
@@ -201,13 +201,13 @@ export default function FacilityBooking() {
               const isSelected = selectedIds.includes(c.facilityID);
               return (
                 <div key={c.facilityID} onClick={() => toggleCourt(c)}
-                  className={`relative p-4 rounded-xl border-2 transition-all cursor-pointer select-none ${
-                    !isAvailable ? "bg-slate-50 border-slate-200 opacity-60"
-                    : isSelected ? "border-brand-primary bg-brand-primary/5" : "bg-white border-slate-200 hover:border-brand-primary/50"
+                  className={`relative p-4 rounded-2xl border-2 cursor-pointer select-none ${
+                    !isAvailable ? "bg-slate-100 border-transparent inset-3d opacity-60"
+                    : isSelected ? "surface-3d lift-3d !border-brand-primary bg-white shadow-[0_0_0_4px_rgba(220,31,38,.15),0_18px_36px_-16px_rgba(220,31,38,.55)]" : "surface-3d lift-3d bg-white hover:!border-brand-primary/50"
                   }`}>
                   <div className="flex justify-between items-start mb-2">
-                    <span className={`w-5 h-5 rounded-md border flex items-center justify-center ${
-                      isSelected ? "bg-brand-primary border-brand-primary text-white" : "border-slate-300 bg-white"
+                    <span className={`w-6 h-6 rounded-lg border flex items-center justify-center ${
+                      isSelected ? "chip-3d bg-brand-primary border-brand-primary text-white" : "border-slate-300 bg-white inset-shadow-sm"
                     }`}>
                       {isSelected && <Check size={14} />}
                     </span>
@@ -215,12 +215,12 @@ export default function FacilityBooking() {
                       isAvailable ? "bg-brand-dark text-white" : "bg-slate-200 text-slate-600"
                     }`}>{t(c.status)}</span>
                   </div>
-                  <h4 className={`font-bold ${!isAvailable ? "text-slate-400" : "text-slate-800"}`}>{c.facilityName}</h4>
+                  <h4 className={`font-display text-xl font-bold uppercase leading-tight ${!isAvailable ? "text-slate-400" : "text-brand-dark"}`}>{c.facilityName}</h4>
                   <p className="text-[10px] text-slate-400 mt-1 uppercase">{c.location}</p>
                   {isAvailable && c.rate !== null ? (
                     <div className="mt-4">
                       <p className="text-slate-500 text-xs">RM {rm(c.rate)}/{t("hr")} × {duration}{t("h")}</p>
-                      <p className="text-brand-primary font-bold">RM {rm(c.rate * duration)}</p>
+                      <p className="font-display text-2xl font-bold text-brand-primary num-3d">RM {rm(c.rate * duration)}</p>
                     </div>
                   ) : (
                     <p className="text-slate-400 font-bold mt-4 text-sm">---</p>
@@ -235,15 +235,15 @@ export default function FacilityBooking() {
       {/* Unavailable court info */}
       {infoCourt && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white p-8 rounded-2xl max-w-sm w-full text-center shadow-2xl">
-            <Info size={48} className="mx-auto text-brand-primary mb-4" />
+          <div className="bg-white modal-3d p-8 rounded-3xl max-w-sm w-full text-center">
+            <div className="mx-auto mb-4 w-16 h-16 rounded-2xl bg-brand-primary text-white chip-3d flex items-center justify-center"><Info size={30} /></div>
             <h3 className="font-bold text-xl mb-2">{infoCourt.facilityName}</h3>
             <p className="text-slate-600 mb-6">
               {infoCourt.status === "Booked"
                 ? t("This court is already booked between {start} and {end}.", { start: startTime, end: endTime })
                 : t("This court is currently {status}.", { status: t(infoCourt.status).toLowerCase() })}
             </p>
-            <button onClick={() => setInfoCourt(null)} className="w-full bg-brand-primary text-white py-3 rounded-xl font-bold">{t("Understood")}</button>
+            <button onClick={() => setInfoCourt(null)} className={`${btn.primary} w-full py-3`}>{t("Understood")}</button>
           </div>
         </div>
       )}
@@ -251,11 +251,10 @@ export default function FacilityBooking() {
       {/* Confirmation Modal */}
       {showConfirm && selectedCourts.length > 0 && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="bg-brand-primary p-6 text-white text-center relative">
+          <div className="bg-white modal-3d rounded-3xl max-w-lg w-full overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="bg-speed hero-3d p-6 text-white text-center">
               <button onClick={() => setShowConfirm(false)} className="absolute right-4 top-4 text-white/80 hover:text-white"><X size={20} /></button>
               <h3 className="font-display text-3xl font-bold uppercase italic">{t("Court Booking")}</h3>
-              <p className="text-white/80">{t("Please review details before payment")}</p>
             </div>
 
             <div className="p-6 bg-slate-50 space-y-3 overflow-y-auto">
@@ -275,15 +274,15 @@ export default function FacilityBooking() {
 
               <div className="pt-4 border-t border-slate-200 flex justify-between items-center">
                 <p className="font-bold text-slate-800">{t("Total Cost")}</p>
-                <p className="font-display text-4xl font-bold text-brand-primary">RM {rm(total)}</p>
+                <p className="font-display text-4xl font-bold text-brand-primary num-3d">RM {rm(total)}</p>
               </div>
             </div>
 
             <div className="p-6 flex gap-4">
-              <button onClick={() => setShowConfirm(false)} className="w-1/2 border border-slate-300 py-3.5 rounded-xl font-bold text-slate-700 hover:bg-slate-50">
+              <button onClick={() => setShowConfirm(false)} className={`${btn.ghost} w-1/2 py-3.5`}>
                 {t("Edit")}
               </button>
-              <button onClick={proceedToPayment} className="w-1/2 bg-brand-primary text-white py-3.5 rounded-xl font-bold hover:bg-brand-red-dark transition-all">
+              <button onClick={proceedToPayment} className={`${btn.primary} w-1/2 py-3.5 font-bold`}>
                 {t("Proceed to Pay")}
               </button>
             </div>
@@ -292,9 +291,9 @@ export default function FacilityBooking() {
       )}
 
       {/* Sticky Bottom Bar */}
-      <div className="sticky bottom-6 z-40 bg-brand-dark p-4 shadow-2xl rounded-2xl flex flex-wrap items-center justify-between gap-4">
+      <div className="sticky bottom-6 z-40 bg-carbon hero-3d p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 shadow-[0_24px_48px_-16px_rgba(0,0,0,.6)]">
         <div className="flex items-center gap-4 text-white">
-          <div className="p-3 bg-white/10 rounded-xl"><MapPin size={24} className="text-brand-primary" /></div>
+          <div className="p-3 bg-brand-primary chip-3d rounded-xl"><MapPin size={24} /></div>
           <div>
             <p className="text-white/60 text-xs font-bold uppercase tracking-wider">
               {selectedCourts.length === 0 ? t("Selected") : `${tn(selectedCourts.length, "{n} court", "{n} courts")} × ${duration}${t("h")}`}
@@ -312,11 +311,11 @@ export default function FacilityBooking() {
           {selectedCourts.length > 0 && (
             <div className="text-right text-white">
               <p className="text-xs text-white/70">RM {rm(totalPerHour)}/{t("hr")} × {duration}{t("h")}</p>
-              <p className="font-display text-3xl font-bold">RM {rm(total)}</p>
+              <p className="font-display text-3xl font-bold num-3d-light">RM {rm(total)}</p>
             </div>
           )}
           <button onClick={() => setShowConfirm(true)} disabled={selectedCourts.length === 0}
-            className="bg-brand-primary hover:bg-brand-red-dark text-white px-8 py-3 rounded-xl font-display text-lg font-bold uppercase italic tracking-wide shadow-lg shadow-brand-primary/40 disabled:opacity-50 transition-colors">
+            className="btn-3d bg-brand-primary hover:bg-brand-red-dark text-white px-8 py-3 rounded-xl font-display text-lg font-bold uppercase italic tracking-wide disabled:opacity-50">
             {t("Book Now")}
           </button>
         </div>

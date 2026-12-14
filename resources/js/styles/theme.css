@@ -318,3 +318,189 @@
   .dark ::selection { background: rgb(220 31 38 / 0.45); color: #fff; }
   html { transition: background-color .2s ease; }
 }
+/* =====================================================================
+ * 3D DEPTH SYSTEM
+ * Raised surfaces, pressable buttons, recessed fields and a perspective
+ * "court floor" on hero panels. Every value is a variable, so Day and
+ * Night mode both get light from above and shadows below.
+ * ===================================================================== */
+:root {
+  --d3-top: #ffffff;
+  --d3-bottom: #F6F7F9;
+  --d3-edge: rgba(16, 16, 20, .08);
+  --d3-hi: rgba(255, 255, 255, 1);
+  --d3-shadow:
+    0 1px 1px rgba(16, 16, 20, .04),
+    0 2px 4px -1px rgba(16, 16, 20, .06),
+    0 12px 24px -10px rgba(16, 16, 20, .14),
+    0 28px 48px -30px rgba(16, 16, 20, .22);
+  --d3-shadow-lg:
+    0 2px 2px rgba(16, 16, 20, .04),
+    0 8px 14px -6px rgba(16, 16, 20, .10),
+    0 26px 44px -16px rgba(16, 16, 20, .24),
+    0 50px 80px -40px rgba(16, 16, 20, .30);
+  --d3-inset: inset 0 2px 4px rgba(16, 16, 20, .07), inset 0 1px 1px rgba(16, 16, 20, .05);
+  --canvas-glow: rgba(220, 31, 38, .07);
+  --canvas-glow-2: rgba(37, 99, 235, .05);
+  --canvas-line: rgba(18, 18, 22, .035);
+}
+.dark {
+  --d3-top: #1B1F27;
+  --d3-bottom: #161920;
+  --d3-edge: rgba(255, 255, 255, .06);
+  --d3-hi: rgba(255, 255, 255, .06);
+  --d3-shadow:
+    0 1px 1px rgba(0, 0, 0, .35),
+    0 4px 8px -2px rgba(0, 0, 0, .35),
+    0 16px 32px -12px rgba(0, 0, 0, .6);
+  --d3-shadow-lg:
+    0 2px 2px rgba(0, 0, 0, .35),
+    0 10px 18px -6px rgba(0, 0, 0, .45),
+    0 30px 60px -20px rgba(0, 0, 0, .75);
+  --d3-inset: inset 0 2px 4px rgba(0, 0, 0, .4), inset 0 1px 1px rgba(0, 0, 0, .35);
+  --canvas-glow: rgba(220, 31, 38, .12);
+  --canvas-glow-2: rgba(37, 99, 235, .07);
+  --canvas-line: rgba(255, 255, 255, .025);
+}
+
+@layer components {
+  /* App background: soft stadium light from the corners over a faint court grid */
+  .app-canvas {
+    background-color: var(--page);
+    background-image:
+      radial-gradient(1100px 520px at 100% -8%, var(--canvas-glow), transparent 62%),
+      radial-gradient(900px 480px at -8% 108%, var(--canvas-glow-2), transparent 60%),
+      linear-gradient(var(--canvas-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--canvas-line) 1px, transparent 1px);
+    background-size: auto, auto, 44px 44px, 44px 44px;
+  }
+
+  /* Raised card */
+  .surface-3d {
+    background-image: linear-gradient(180deg, var(--d3-top), var(--d3-bottom));
+    border: 1px solid var(--d3-edge);
+    box-shadow: inset 0 1px 0 var(--d3-hi), var(--d3-shadow);
+  }
+  /* Lifts toward the user on hover */
+  .lift-3d { transition: transform .28s cubic-bezier(.2, .8, .2, 1), box-shadow .28s ease, border-color .2s; will-change: transform; }
+  .lift-3d:hover { transform: perspective(1000px) rotateX(2.5deg) translateY(-4px); box-shadow: inset 0 1px 0 var(--d3-hi), var(--d3-shadow-lg); }
+
+  /* Same-plane raised chip (active tab, selected segment) */
+  .raised-3d {
+    background-image: linear-gradient(180deg, var(--d3-top), var(--d3-bottom));
+    box-shadow: inset 0 1px 0 var(--d3-hi), 0 1px 2px rgba(16, 16, 20, .14), 0 4px 10px -3px rgba(16, 16, 20, .18);
+  }
+  /* Recessed track / well */
+  .inset-3d { box-shadow: var(--d3-inset); }
+
+  /* Coloured icon tile with a bevel */
+  .chip-3d {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, .14));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(0, 0, 0, .22), 0 5px 12px -4px rgba(16, 16, 20, .38);
+  }
+  /* Glossy progress fill */
+  .bar-3d {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 60%);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .18), 0 1px 3px rgba(16, 16, 20, .2);
+  }
+
+  /* Pressable buttons: a lit top edge, a solid "ledge" underneath and a coloured glow */
+  .btn-3d {
+    --ledge: #8A0E14;
+    --glow: rgba(220, 31, 38, .5);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, .1));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 3px 0 var(--ledge), 0 10px 20px -8px var(--glow);
+    transition: transform .12s ease, box-shadow .12s ease, filter .15s ease, background-color .15s ease;
+  }
+  .btn-3d:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 0 var(--ledge), 0 14px 24px -8px var(--glow); }
+  .btn-3d:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 var(--ledge), 0 3px 8px -4px var(--glow); }
+  .btn-3d:disabled { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 2px 0 var(--ledge); }
+  .btn-3d-match { --ledge: #1A3896; --glow: rgba(37, 99, 235, .5); }
+  .btn-3d-dark { --ledge: #000; --glow: rgba(0, 0, 0, .45); }
+  .btn-3d-danger { --ledge: #7F1010; --glow: rgba(220, 38, 38, .45); }
+  .btn-3d-light {
+    --ledge: rgba(16, 16, 20, .14);
+    --glow: rgba(16, 16, 20, .18);
+    background-image: linear-gradient(180deg, var(--d3-top), var(--d3-bottom));
+    box-shadow: inset 0 1px 0 var(--d3-hi), 0 2px 0 var(--ledge), 0 8px 14px -8px var(--glow);
+  }
+  .dark .btn-3d-light { --ledge: rgba(0, 0, 0, .6); --glow: rgba(0, 0, 0, .6); }
+  /* Translucent button on dark hero panels */
+  .btn-3d-glass {
+    --ledge: rgba(0, 0, 0, .35);
+    --glow: rgba(0, 0, 0, .3);
+    background-color: rgba(255, 255, 255, .1);
+    backdrop-filter: blur(8px);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0));
+  }
+
+  /* Hero panel: deep shadow, glossy top and a court floor in perspective */
+  .hero-3d {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 14px 28px -14px rgba(12, 12, 16, .45), 0 36px 70px -36px rgba(12, 12, 16, .6);
+  }
+  .hero-3d::before {
+    content: "";
+    position: absolute;
+    left: -30%;
+    right: -30%;
+    bottom: -1px;
+    height: 80%;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .1) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(255, 255, 255, .1) 1.5px, transparent 1.5px);
+    background-size: 72px 72px;
+    background-position: center bottom;
+    transform: perspective(360px) rotateX(60deg);
+    transform-origin: 50% 100%;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 80%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 80%);
+  }
+  .hero-3d::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .09), transparent 40%);
+  }
+
+  /* Big numbers with a little weight */
+  .num-3d { text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 3px 8px rgba(16, 16, 20, .12); }
+  .dark .num-3d { text-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+  .num-3d-light { text-shadow: 0 2px 0 rgba(0, 0, 0, .25), 0 6px 16px rgba(0, 0, 0, .35); }
+
+  /* App chrome */
+  .sidebar-3d { box-shadow: 10px 0 36px -14px rgba(0, 0, 0, .55), inset -1px 0 0 rgba(255, 255, 255, .06); }
+  .nav-active-3d {
+    background-image: linear-gradient(90deg, rgba(220, 31, 38, .32), rgba(255, 255, 255, .05) 70%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 8px 16px -10px rgba(0, 0, 0, .7);
+  }
+  .nav-active-3d-match { background-image: linear-gradient(90deg, rgba(37, 99, 235, .34), rgba(255, 255, 255, .05) 70%); }
+  .header-3d { box-shadow: 0 1px 0 var(--d3-edge), 0 10px 28px -18px rgba(16, 16, 20, .3); }
+
+  /* Dialogs swing up into place */
+  .modal-3d {
+    box-shadow: inset 0 1px 0 var(--d3-hi), 0 30px 60px -20px rgba(0, 0, 0, .45), 0 60px 120px -40px rgba(0, 0, 0, .55);
+    animation: modal-3d-in .32s cubic-bezier(.2, .9, .3, 1.15) both;
+  }
+  @keyframes modal-3d-in {
+    from { opacity: 0; transform: perspective(1200px) rotateX(14deg) translateY(28px) scale(.96); }
+    to { opacity: 1; transform: none; }
+  }
+  /* Page content rises in on navigation */
+  .page-in { animation: page-3d-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes page-3d-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift-3d, .lift-3d:hover, .btn-3d, .btn-3d:hover, .btn-3d:active { transform: none !important; transition: none; }
+  .modal-3d, .page-in { animation: none; }
+}

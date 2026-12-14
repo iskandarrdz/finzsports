@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router";
 import { Search, Filter, Plus, Users, MapPin, Calendar, Clock, Trophy, Crown, ArrowRight } from "lucide-react";
 import { t, tn } from "../../i18n";
-import { PageHeader, StatusBadge, EmptyState, Spinner, KindTag, sportIcon, titleCase, btn, inputMatchCls } from "../../components/brand";
+import { StatusBadge, EmptyState, Spinner, KindTag, Meter, sportIcon, titleCase, btn, inputMatchCls, seg } from "../../components/brand";
 
 export type MatchSummary = {
   id: number;
@@ -75,14 +75,13 @@ export default function MatchLobby() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-speed-match text-white p-6 md:p-8">
-        <div className="relative z-10 max-w-xl">
+      <section className="rounded-3xl bg-speed-match hero-3d text-white p-6 md:p-8">
+        <div className="max-w-xl">
           <KindTag kind="match" solid />
-          <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic tracking-tight mt-3 leading-none">{t("Match Lobby")}</h2>
-          <p className="text-white/75 mt-2">{t("Join an open game with other residents, or host your own and let players fill the court.")}</p>
-          <div className="flex flex-wrap gap-2 mt-5">
-            <Link to="/user/matches/create" className={`${btn.match} bg-white !text-match hover:!bg-match-soft shadow-none`}><Plus size={18} /> {t("Host a Match")}</Link>
-            <Link to="/user/booking" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/25 text-white/85 hover:bg-white/10 text-sm font-semibold">
+          <h2 className="font-display text-5xl md:text-6xl font-bold uppercase italic tracking-tight mt-3 leading-none num-3d-light">{t("Match Lobby")}</h2>
+          <div className="flex flex-wrap gap-3 mt-6">
+            <Link to="/user/matches/create" className={`${btn.match} font-display text-lg uppercase italic`}><Plus size={18} /> {t("Host a Match")}</Link>
+            <Link to="/user/booking" className={`${btn.glass} text-sm`}>
               {t("Just need a court? Book one")} <ArrowRight size={15} />
             </Link>
           </div>
@@ -91,11 +90,11 @@ export default function MatchLobby() {
       </section>
 
       {/* Tabs + filters */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 flex flex-col lg:flex-row gap-3 lg:items-center">
-        <div className="inline-flex p-1 rounded-xl bg-slate-100 shrink-0">
+      <div className="surface-3d bg-white rounded-2xl p-4 flex flex-col lg:flex-row gap-3 lg:items-center">
+        <div className={`${seg.track} shrink-0`}>
           {([["open", "Open Matches"], ["mine", "My Matches"]] as [Tab, string][]).map(([key, label]) => (
             <button key={key} onClick={() => setTab(key)}
-              className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition ${tab === key ? "bg-match text-white shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
+              className={seg.itemMatch(tab === key)}>
               {t(label)}
             </button>
           ))}
@@ -126,7 +125,7 @@ export default function MatchLobby() {
       {loading ? <Spinner label={t("Loading matches...")} />
         : error ? <div className="text-center py-10 text-red-600">{error}</div>
         : visible.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+          <div className="surface-3d bg-white rounded-2xl">
             <EmptyState icon={Users} title={t(matches.length > 0 ? "No matches match your filters."
               : tab === "mine" ? "You haven't hosted or joined any upcoming matches."
               : "No open matches right now.")}>
@@ -140,11 +139,11 @@ export default function MatchLobby() {
               const pct = Math.min(100, Math.round((m.joined / Math.max(1, m.total)) * 100));
               return (
                 <Link key={m.id} to={`/user/matches/${m.id}`}
-                  className="group bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-match/40 transition-all overflow-hidden flex flex-col">
-                  <div className="h-1.5 bg-match" />
+                  className="group surface-3d lift-3d bg-white rounded-2xl hover:!border-match/40 overflow-hidden flex flex-col">
+                  <div className="h-1.5 bg-match bar-3d" />
                   <div className="p-5 flex-1 flex flex-col">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-match-soft text-match text-xs font-bold uppercase tracking-wide">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-match chip-3d text-white text-xs font-bold uppercase tracking-wide">
                         <Icon size={13} /> {t(m.sport)}
                       </span>
                       <div className="flex gap-1.5 flex-wrap justify-end">
@@ -170,10 +169,10 @@ export default function MatchLobby() {
                           ? <span className="text-xs font-bold text-match">{tn(m.slots, "{n} slot left", "{n} slots left")}</span>
                           : <StatusBadge status={m.status} />}
                       </div>
-                      <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-match" style={{ width: `${pct}%` }} /></div>
+                      <Meter pct={pct} className="bg-match" />
                     </div>
                   </div>
-                  <div className="px-5 py-3 border-t border-slate-100 bg-match-soft/50 flex items-center justify-between text-sm font-bold text-match">
+                  <div className="px-5 py-3 border-t border-slate-100 bg-match-soft/60 flex items-center justify-between text-sm font-bold text-match">
                     {actionLabel(m)} <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>

@@ -13,7 +13,7 @@ export default function ForgotPassword() {
   return (
     <div className="sm:mx-auto sm:w-full sm:max-w-md">
       <div className="mb-6 text-center lg:text-left">
-        <h2 className="font-display text-4xl font-bold uppercase italic text-brand-dark">
+        <h2 className="font-display text-5xl font-bold uppercase italic text-brand-dark num-3d">
           {t("Reset Password")}
         </h2>
         <p className="mt-1 text-slate-500">
@@ -21,7 +21,7 @@ export default function ForgotPassword() {
         </p>
       </div>
 
-      <div className="bg-white py-8 px-4 shadow-xl shadow-slate-200/60 rounded-2xl sm:px-10 border border-slate-100">
+      <div className="surface-3d bg-white py-8 px-5 rounded-3xl sm:px-10">
         <form className="space-y-6" onSubmit={handleSubmit}>
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700">
@@ -37,7 +37,7 @@ export default function ForgotPassword() {
                 type="email"
                 autoComplete="email"
                 required
-                className="focus:ring-brand-primary focus:border-brand-primary block w-full pl-10 sm:text-sm border-slate-300 rounded-lg py-2.5 border"
+                className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 inset-shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary"
                 placeholder="iskandardz@example.com"
               />
             </div>
@@ -46,7 +46,7 @@ export default function ForgotPassword() {
           <div>
             <button
               type="submit"
-              className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-brand-primary hover:bg-brand-red-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-primary"
+              className="btn-3d w-full flex justify-center py-3 px-4 rounded-xl font-display text-lg font-bold uppercase italic tracking-wide text-white bg-brand-primary hover:bg-brand-red-dark"
             >
               {t("Send Reset Link")}
             </button>

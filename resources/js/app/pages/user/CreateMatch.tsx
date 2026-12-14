@@ -7,7 +7,7 @@ import {
   durationOptions, endTimeLabel, maxDurationFrom, rm,
 } from "../../time";
 import { useConfirm } from "../../components/ConfirmDialog";
-import { KindTag, Notice, sportIcon, inputMatchCls } from "../../components/brand";
+import { KindTag, Notice, sportIcon, inputMatchCls, btn } from "../../components/brand";
 import { t, tn, tr } from "../../i18n";
 
 type Court = {
@@ -183,17 +183,16 @@ export default function CreateMatch() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Header */}
-      <section className="relative overflow-hidden rounded-3xl bg-speed-match text-white p-6 md:p-8">
+      <section className="rounded-3xl bg-speed-match hero-3d text-white p-6 md:p-8">
         <KindTag kind="match" solid />
-        <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic tracking-tight mt-3 leading-none">{t("Host a Social Match")}</h2>
-        <p className="text-white/75 mt-2 max-w-xl">{t("Book a court, give your game a name, and let other residents join you.")}</p>
+        <h2 className="font-display text-5xl md:text-6xl font-bold uppercase italic tracking-tight mt-3 leading-none num-3d-light">{t("Host a Social Match")}</h2>
         <Users size={200} className="absolute -right-6 -bottom-10 text-white/[0.06] pointer-events-none" />
       </section>
 
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Left: Form */}
-        <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-          <div className="h-1.5 bg-match" />
+        <div className="flex-1 surface-3d bg-white rounded-2xl overflow-hidden">
+          <div className="h-1.5 bg-match bar-3d" />
           <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-6">
             {error && <Notice tone="error">{error}</Notice>}
 
@@ -263,7 +262,7 @@ export default function CreateMatch() {
               <div>
                 <Label>{t("End time")}</Label>
                 <div className="relative">
-                  <div className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 font-semibold text-slate-800">{endTime}</div>
+                  <div className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-100 inset-3d font-semibold text-slate-800">{endTime}</div>
                   <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
                 </div>
               </div>
@@ -306,7 +305,6 @@ export default function CreateMatch() {
                     onBlur={() => setForm({ ...form, players })} />
                   <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={17} />
                 </div>
-                <p className="text-xs text-slate-400 mt-1">{t("At least 2 players.")}</p>
               </div>
 
               <div className="md:col-span-2">
@@ -330,8 +328,8 @@ export default function CreateMatch() {
                   { key: "duitnow", icon: QrCode, title: "DuitNow QR", hint: "Scan with your bank app or e-wallet" },
                 ] as const).map((m) => (
                   <button key={m.key} type="button" onClick={() => setMethod(m.key)}
-                    className={`flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-all ${method === m.key ? "border-match bg-match-soft" : "border-slate-200 hover:border-slate-300"}`}>
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${method === m.key ? "bg-match text-white" : "bg-slate-100 text-slate-500"}`}><m.icon size={18} /></div>
+                    className={`flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-all ${method === m.key ? "border-match bg-match-soft shadow-[0_0_0_4px_rgba(37,99,235,.12)]" : "raised-3d bg-white border-transparent hover:border-slate-300"}`}>
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${method === m.key ? "chip-3d bg-match text-white" : "bg-slate-100 text-slate-500"}`}><m.icon size={18} /></div>
                     <div><p className="font-bold text-slate-800 text-sm">{t(m.title)}</p><p className="text-xs text-slate-500">{t(m.hint)}</p></div>
                   </button>
                 ))}
@@ -339,11 +337,11 @@ export default function CreateMatch() {
             </div>
 
             <div className="flex gap-3 pt-5 border-t border-slate-100">
-              <button type="button" onClick={() => navigate(-1)} className="px-6 py-3 border border-slate-300 text-slate-700 rounded-xl font-medium hover:bg-slate-50 transition-colors">
+              <button type="button" onClick={() => navigate(-1)} className={`${btn.ghost} px-6 py-3`}>
                 {t("Cancel")}
               </button>
               <button type="submit" disabled={loading || !court || title.length < 3}
-                className="flex-1 bg-match hover:bg-match-dark disabled:opacity-50 disabled:cursor-not-allowed text-white py-3 rounded-xl font-bold shadow-md shadow-match/25 transition-all text-lg">
+                className={`${btn.match} flex-1 py-3 text-lg font-bold`}>
                 {loading ? t("Processing...") : courtTotal !== null ? t("Create Match & Pay RM {amount}", { amount: rm(courtTotal) }) : t("Create Match & Pay")}
               </button>
             </div>
@@ -354,11 +352,11 @@ export default function CreateMatch() {
         <div className="w-full lg:w-[340px]">
           <div className="sticky top-24 space-y-4">
             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">{t("Lobby preview")}</h3>
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-lg overflow-hidden">
-              <div className="h-1.5 bg-match" />
+            <div className="surface-3d lift-3d bg-white rounded-2xl overflow-hidden">
+              <div className="h-1.5 bg-match bar-3d" />
               <div className="p-5">
                 <div className="flex justify-between items-start gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-match-soft text-match text-xs font-bold uppercase tracking-wide"><SportIcon size={13} /> {t(form.sport)}</span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-match chip-3d text-white text-xs font-bold uppercase tracking-wide"><SportIcon size={13} /> {t(form.sport)}</span>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase bg-brand-dark text-white"><Crown size={11} /> {t("Host")}</span>
                 </div>
                 <h4 className={`font-display text-2xl font-bold uppercase italic leading-tight mt-3 break-words ${title ? "text-brand-dark" : "text-slate-300"}`}>
@@ -374,7 +372,7 @@ export default function CreateMatch() {
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200/80 border-l-4 border-l-match p-4 rounded-xl text-sm text-slate-600 flex items-start gap-3">
+            <div className="surface-3d bg-white border-l-4 !border-l-match p-4 rounded-xl text-sm text-slate-600 flex items-start gap-3">
               <Info className="shrink-0 mt-0.5 text-match" size={18} />
               {courtTotal !== null && court?.rate != null ? (
                 <p>

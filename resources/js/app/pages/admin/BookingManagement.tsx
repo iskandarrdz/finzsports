@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Search, CalendarCheck, Plus, Download, LogIn, XCircle, Eye } from "lucide-react";
 import { apiFetch } from "../../api";
-import { PageHeader, Panel, StatusBadge, EmptyState, Spinner, KindTag, Notice, money, sportIcon, titleCase, inputCls, btn } from "../../components/brand";
+import { PageHeader, Panel, StatusBadge, EmptyState, Spinner, KindTag, Notice, money, sportIcon, titleCase, inputCls, btn, seg } from "../../components/brand";
 import { WalkInModal, CancelBookingModal, downloadCsv, send } from "../../components/admin";
 import { BookingDetails, type AdminBooking } from "./Schedule";
 import { t, tn } from "../../i18n";
@@ -52,7 +52,7 @@ export default function BookingManagement() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t("Schedule")} title={t("Bookings")} subtitle={rows ? `${tn(total, "{n} booking", "{n} bookings")} · ${t("{amount} paid", { amount: money(revenue) })}${total > rows.length ? ` ${t("(showing first {n})", { n: rows.length })}` : ""}` : t("Loading...")}
+      <PageHeader title={t("Bookings")} subtitle={rows ? `${tn(total, "{n} booking", "{n} bookings")} · ${t("{amount} paid", { amount: money(revenue) })}${total > rows.length ? ` ${t("(showing first {n})", { n: rows.length })}` : ""}` : t("Loading...")}
         actions={<>
           <button onClick={exportCsv} disabled={!rows?.length} className={btn.ghost}><Download size={16} /> {t("Export CSV")}</button>
           <button onClick={() => setWalkIn(true)} className={btn.primary}><Plus size={18} /> {t("Walk-in booking")}</button>
@@ -62,10 +62,10 @@ export default function BookingManagement() {
 
       <Panel bodyClassName="">
         <div className="p-4 border-b border-slate-100 flex flex-col lg:flex-row gap-3 lg:items-center">
-          <div className="inline-flex p-1 rounded-xl bg-slate-100">
+          <div className={seg.track}>
             {WHEN.map((w) => (
               <button key={w.key} onClick={() => setWhen(w.key)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition ${when === w.key ? "bg-white text-brand-dark shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>{t(w.label)}</button>
+                className={seg.item(when === w.key)}>{t(w.label)}</button>
             ))}
           </div>
           <div className="relative flex-1 max-w-md">
@@ -125,7 +125,7 @@ export default function BookingManagement() {
                         {b.source === "Counter" && <p className="text-[11px] text-slate-500 mt-1">{t("Walk-in")}</p>}
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap">
-                        {b.canCheckIn && <button onClick={() => checkIn(b)} className="inline-flex items-center gap-1 px-2.5 py-1 mr-1 rounded-lg text-xs font-bold bg-brand-dark text-white hover:bg-black"><LogIn size={13} /> {t("Check in")}</button>}
+                        {b.canCheckIn && <button onClick={() => checkIn(b)} className="btn-3d btn-3d-dark inline-flex items-center gap-1 px-2.5 py-1 mr-1 rounded-lg text-xs font-bold bg-brand-dark text-white hover:bg-black"><LogIn size={13} /> {t("Check in")}</button>}
                         <button onClick={() => setSelected(b)} title={t("Details")} aria-label={t("Details")} className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><Eye size={16} /></button>
                         {b.canCancel && <button onClick={() => setCancelling(b)} title={t("Cancel booking")} aria-label={t("Cancel booking")} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><XCircle size={16} /></button>}
                       </td>

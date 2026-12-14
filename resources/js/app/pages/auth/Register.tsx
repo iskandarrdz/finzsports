@@ -1,13 +1,14 @@
 import { apiFetch } from "../../api";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { User, Mail, Phone, Lock, AlertCircle } from "lucide-react";
+import { User, Mail, Phone, Lock, AtSign } from "lucide-react";
 import { GoogleButton, OrDivider } from "../../components/GoogleButton";
+import { Notice, btn, inputCls } from "../../components/brand";
 import { t } from "../../i18n";
 
 export default function Register() {
   const navigate = useNavigate();
-  
+
   const [formData, setFormData] = useState({
     userFullName: "",
     username: "",
@@ -67,103 +68,46 @@ export default function Register() {
     }
   };
 
-  return (
-    <div className="sm:mx-auto w-full sm:w-full sm:max-w-md my-8">
-      <div className="mb-6 text-center lg:text-left">
-        <h2 className="font-display text-4xl font-bold uppercase italic text-brand-dark">
-          {t("Create an Account")}
-        </h2>
-        <p className="mt-1 text-slate-500">
-          {t("Join FINZ Sports")}
-        </p>
-      </div>
+  const fields: { name: keyof typeof formData; label: string; icon: typeof User; type: string; placeholder: string; half?: boolean }[] = [
+    { name: "userFullName", label: t("Full Name"), icon: User, type: "text", placeholder: "Iskandar Dz" },
+    { name: "username", label: t("Username"), icon: AtSign, type: "text", placeholder: "iskandarrdz", half: true },
+    { name: "userPhone", label: t("Phone Number"), icon: Phone, type: "tel", placeholder: "+60 12-345-6789", half: true },
+    { name: "userEmail", label: t("Email"), icon: Mail, type: "email", placeholder: "iskandarrdz@example.com" },
+    { name: "password", label: t("Password"), icon: Lock, type: "password", placeholder: "••••••••", half: true },
+    { name: "confirmPassword", label: t("Confirm Password"), icon: Lock, type: "password", placeholder: "••••••••", half: true },
+  ];
 
-      <div className="bg-white py-8 px-4 shadow-xl shadow-slate-200/60 rounded-2xl sm:px-10 border border-slate-100">
+  return (
+    <div className="sm:mx-auto w-full sm:max-w-lg my-8">
+      <h2 className="mb-6 text-center lg:text-left font-display text-5xl font-bold uppercase italic text-brand-dark num-3d">{t("Create an Account")}</h2>
+
+      <div className="surface-3d bg-white py-8 px-5 rounded-3xl sm:px-10">
         <GoogleButton label={t("Sign up with Google")} />
         <OrDivider text={t("or register with email")} />
-        <form className="space-y-5" onSubmit={handleSubmit}>
-          {error && (
-            <div className="bg-red-50 text-red-600 p-3 rounded-lg flex items-center gap-2 text-sm font-medium">
-              <AlertCircle size={16} />
-              {error}
-            </div>
-          )}
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          {error && <Notice tone="error">{error}</Notice>}
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700">{t("Full Name")}</label>
-            <div className="mt-1 relative rounded-md shadow-sm">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                <User size={18} />
-              </div>
-              <input type="text" name="userFullName" value={formData.userFullName} onChange={handleChange} required className="focus:ring-brand-primary focus:border-brand-primary block w-full pl-10 sm:text-sm border-slate-300 rounded-lg py-2.5 border" placeholder="Iskandar Dz" />
-            </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {fields.map((f) => (
+              <label key={f.name} className={`block ${f.half ? "" : "sm:col-span-2"}`}>
+                <span className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">{f.label}</span>
+                <span className="relative block">
+                  <f.icon size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <input type={f.type} name={f.name} value={formData[f.name]} onChange={handleChange} required
+                    className={`${inputCls} pl-10`} placeholder={f.placeholder} />
+                </span>
+              </label>
+            ))}
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700">{t("Username")}</label>
-            <div className="mt-1 relative rounded-md shadow-sm">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                <span className="text-slate-400 font-medium">@</span>
-              </div>
-              <input type="text" name="username" value={formData.username} onChange={handleChange} required className="focus:ring-brand-primary focus:border-brand-primary block w-full pl-10 sm:text-sm border-slate-300 rounded-lg py-2.5 border" placeholder="iskandarrdz" />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">{t("Email")}</label>
-            <div className="mt-1 relative rounded-md shadow-sm">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                <Mail size={18} />
-              </div>
-              <input type="email" name="userEmail" value={formData.userEmail} onChange={handleChange} required className="focus:ring-brand-primary focus:border-brand-primary block w-full pl-10 sm:text-sm border-slate-300 rounded-lg py-2.5 border" placeholder="iskandarrdz@example.com" />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">{t("Phone Number")}</label>
-            <div className="mt-1 relative rounded-md shadow-sm">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                <Phone size={18} />
-              </div>
-              <input type="tel" name="userPhone" value={formData.userPhone} onChange={handleChange} required className="focus:ring-brand-primary focus:border-brand-primary block w-full pl-10 sm:text-sm border-slate-300 rounded-lg py-2.5 border" placeholder="+60 12-345-6789" />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">{t("Password")}</label>
-            <div className="mt-1 relative rounded-md shadow-sm">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                <Lock size={18} />
-              </div>
-              <input type="password" name="password" value={formData.password} onChange={handleChange} required className="focus:ring-brand-primary focus:border-brand-primary block w-full pl-10 sm:text-sm border-slate-300 rounded-lg py-2.5 border" placeholder="••••••••" />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700">{t("Confirm Password")}</label>
-            <div className="mt-1 relative rounded-md shadow-sm">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                <Lock size={18} />
-              </div>
-              <input type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required className="focus:ring-brand-primary focus:border-brand-primary block w-full pl-10 sm:text-sm border-slate-300 rounded-lg py-2.5 border" placeholder="••••••••" />
-            </div>
-          </div>
-
-          <div className="flex gap-3 pt-2 flex-col sm:flex-row">
-            <button type="button" onClick={() => setFormData({userFullName: "", username: "", userEmail: "", userPhone: "", password: "", confirmPassword: ""})} className="w-full flex justify-center py-2.5 px-4 border border-slate-300 rounded-lg shadow-sm text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-primary transition-colors">
-              {t("Reset")}
-            </button>
-            <button type="submit" disabled={loading} className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-brand-primary hover:bg-brand-red-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-primary transition-colors">
-              {loading ? t("Registering...") : t("Register")}
-            </button>
-          </div>
+          <button type="submit" disabled={loading} className={`${btn.primary} w-full py-3 mt-2 font-display text-lg font-bold uppercase italic tracking-wide`}>
+            {loading ? t("Registering...") : t("Register")}
+          </button>
         </form>
 
-        <div className="mt-6 text-center">
-          <Link to="/" className="font-medium text-brand-primary hover:text-brand-red-dark text-sm">
-            {t("Already have an account? Log in")}
-          </Link>
-        </div>
+        <p className="mt-6 text-center text-sm">
+          <Link to="/" className="font-semibold text-brand-primary hover:text-brand-red-dark">{t("Already have an account? Log in")}</Link>
+        </p>
       </div>
     </div>
   );

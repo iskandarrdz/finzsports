@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Building2, MapPin, Users, Wrench, CheckCircle2, Plus, Pencil, Trash2, Search, Archive, RotateCcw, Tags } from "lucide-react";
 import { apiFetch } from "../../api";
 import { useConfirm } from "../../components/ConfirmDialog";
-import { PageHeader, StatusBadge, Spinner, Notice, Panel, money, sportIcon, btn, inputCls } from "../../components/brand";
+import { PageHeader, StatusBadge, Spinner, Notice, Panel, money, sportIcon, btn, inputCls, pill } from "../../components/brand";
 import { Modal, Field, send } from "../../components/admin";
 import { t, tn, tr } from "../../i18n";
 
@@ -77,7 +77,7 @@ export default function FacilityManagement() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t("Courts")} title={t("Facilities")} subtitle={t("{open} of {total} courts open for booking", { open, total: facilities.length })}
+      <PageHeader title={t("Facilities")} subtitle={t("{open} of {total} courts open for booking", { open, total: facilities.length })}
         actions={<>
           <Link to="/admin/dashboard/pricing" className={btn.ghost}><Tags size={16} /> {t("Pricing")}</Link>
           <button onClick={() => setEditing("new")} className={btn.primary}><Plus size={18} /> {t("Add court")}</button>
@@ -86,10 +86,9 @@ export default function FacilityManagement() {
       {message && <Notice tone={message.ok ? "success" : "error"}>{message.text}</Notice>}
 
       <div className="flex flex-col md:flex-row gap-3 md:items-center">
-        <div className="flex gap-2 overflow-x-auto pb-1 md:pb-0">
+        <div className="flex gap-2 overflow-x-auto p-1 -m-1">
           {sports.map((x) => (
-            <button key={x} onClick={() => setSport(x)}
-              className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold ${sport === x ? "bg-brand-dark text-white" : "bg-white border border-slate-200 text-slate-600"}`}>
+            <button key={x} onClick={() => setSport(x)} className={pill(sport === x)}>
               {t(x)} <span className="opacity-60">{x === "All" ? facilities.length : facilities.filter((f) => f.sport === x).length}</span>
             </button>
           ))}
@@ -105,12 +104,12 @@ export default function FacilityManagement() {
           const Icon = sportIcon(f.sport);
           const down = f.status === "Maintenance";
           return (
-            <div key={f.id} className={`relative bg-white rounded-2xl border overflow-hidden shadow-sm flex flex-col ${down ? "border-amber-200" : "border-slate-200/80"}`}>
-              <div className={`h-1.5 ${down ? "bg-amber-400" : "bg-brand-primary"}`} />
+            <div key={f.id} className={`surface-3d lift-3d relative bg-white rounded-2xl overflow-hidden flex flex-col ${down ? "!border-amber-200" : ""}`}>
+              <div className={`h-1.5 bar-3d ${down ? "bg-amber-400" : "bg-brand-primary"}`} />
               <div className="p-5 flex-1 flex flex-col">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-xl bg-brand-dark text-white flex items-center justify-center shrink-0"><Icon size={20} /></div>
+                    <div className={`w-12 h-12 rounded-xl text-white chip-3d flex items-center justify-center shrink-0 ${down ? "bg-amber-500" : "bg-brand-dark"}`}><Icon size={22} /></div>
                     <div className="min-w-0">
                       <p className="font-display text-xl font-bold uppercase leading-tight text-brand-dark truncate" title={f.name}>{f.name}</p>
                       <p className="text-xs text-slate-500">{f.ref} · {f.type.replace("_", " ")}</p>
@@ -126,9 +125,9 @@ export default function FacilityManagement() {
                 {f.description && <p className="text-xs text-slate-500 mt-2 line-clamp-2">{f.description}</p>}
 
                 <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-                  <div className="rounded-xl bg-brand-cream py-2"><p className="font-display text-lg font-bold">{f.bookingsToday}</p><p className="text-[10px] uppercase text-slate-500">{t("Today")}</p></div>
-                  <div className="rounded-xl bg-brand-cream py-2"><p className="font-display text-lg font-bold">{f.upcomingBookings}</p><p className="text-[10px] uppercase text-slate-500">{t("Upcoming")}</p></div>
-                  <div className="rounded-xl bg-brand-cream py-2"><p className="font-display text-lg font-bold">{Math.round(f.revenue)}</p><p className="text-[10px] uppercase text-slate-500">{t("RM earned")}</p></div>
+                  <div className="rounded-xl bg-slate-100 inset-3d py-2"><p className="font-display text-xl font-bold text-brand-dark">{f.bookingsToday}</p><p className="text-[10px] uppercase text-slate-500">{t("Today")}</p></div>
+                  <div className="rounded-xl bg-slate-100 inset-3d py-2"><p className="font-display text-xl font-bold text-brand-dark">{f.upcomingBookings}</p><p className="text-[10px] uppercase text-slate-500">{t("Upcoming")}</p></div>
+                  <div className="rounded-xl bg-slate-100 inset-3d py-2"><p className="font-display text-xl font-bold text-brand-dark">{Math.round(f.revenue)}</p><p className="text-[10px] uppercase text-slate-500">{t("RM earned")}</p></div>
                 </div>
 
                 <p className="text-xs text-slate-500 mt-4">
@@ -138,10 +137,10 @@ export default function FacilityManagement() {
                 <div className="flex-1" />
                 <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-100">
                   <button onClick={() => toggle(f)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold ${down ? "bg-brand-dark hover:bg-black text-white" : "bg-amber-50 hover:bg-amber-100 text-amber-800"}`}>
+                    className={`btn-3d inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold ${down ? "btn-3d-dark bg-brand-dark hover:bg-black text-white" : "btn-3d-light bg-amber-50 text-amber-800"}`}>
                     {down ? <><CheckCircle2 size={14} /> {t("Reopen")}</> : <><Wrench size={14} /> {t("Maintenance")}</>}
                   </button>
-                  <button onClick={() => setEditing(f)} className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700"><Pencil size={14} /> {t("Edit")}</button>
+                  <button onClick={() => setEditing(f)} className="btn-3d btn-3d-light ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700"><Pencil size={14} /> {t("Edit")}</button>
                   <button onClick={() => remove(f)} title={t("Delete court")} aria-label={t("Delete {name}?", { name: f.name })} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
                 </div>
               </div>
@@ -206,7 +205,7 @@ function FacilityForm({ facility, types, locations, onClose, onSaved }: { facili
   };
 
   return (
-    <Modal title={facility ? t("Edit {name}", { name: facility.name }) : t("Add a court")} subtitle={facility ? `${facility.ref} · ${t("changes show on the booking page straight away")}` : t("New courts open for booking immediately.")} onClose={onClose}
+    <Modal title={facility ? t("Edit {name}", { name: facility.name }) : t("Add a court")} subtitle={facility?.ref} onClose={onClose}
       footer={<>
         <button type="button" onClick={onClose} className={btn.ghost}>{t("Cancel")}</button>
         <button type="submit" form="facility-form" disabled={busy} className={btn.primary}>{busy ? t("Saving...") : facility ? t("Save changes") : t("Add court")}</button>
@@ -230,7 +229,7 @@ function FacilityForm({ facility, types, locations, onClose, onSaved }: { facili
           <input required maxLength={80} value={form.location} onChange={(e) => set("location", e.target.value)} className={inputCls} placeholder={t("e.g. {example}", { example: "Block B" })} list="facility-locations" />
           <datalist id="facility-locations">{locations.map((l) => <option key={l} value={l} />)}</datalist>
         </Field>
-        <Field label={t("Notes (optional)")} error={errors.description} hint={t("Surface, lighting, equipment... up to 300 characters.")}>
+        <Field label={t("Notes (optional)")} error={errors.description}>
           <textarea rows={3} maxLength={300} value={form.description} onChange={(e) => set("description", e.target.value)} className={inputCls} />
         </Field>
       </form>

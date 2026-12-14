@@ -40,14 +40,14 @@ export default function EmailVerified() {
 
   return (
     <div className="sm:mx-auto sm:w-full sm:max-w-md w-full">
-      <div className="bg-white py-10 px-6 shadow-xl shadow-slate-200/60 rounded-2xl sm:px-10 border border-slate-100 text-center">
-        <div className={`mx-auto w-16 h-16 rounded-2xl flex items-center justify-center ${result.ok ? "bg-brand-dark text-white" : "bg-red-50 text-brand-primary"}`}>
+      <div className="surface-3d bg-white py-10 px-6 rounded-3xl sm:px-10 text-center">
+        <div className={`mx-auto w-16 h-16 rounded-2xl flex items-center justify-center chip-3d ${result.ok ? "bg-brand-dark text-white" : "bg-brand-primary text-white"}`}>
           <Icon size={32} />
         </div>
         <h2 className="mt-5 font-display text-3xl font-bold uppercase italic text-brand-dark">{t(result.title)}</h2>
         <p className="mt-2 text-slate-500">{t(result.text)}</p>
 
-        <Link to={action.to} replace className="mt-7 w-full inline-flex justify-center items-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold uppercase tracking-wide text-white bg-brand-primary hover:bg-brand-red-dark">
+        <Link to={action.to} replace className="btn-3d mt-7 w-full inline-flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-sm font-bold uppercase tracking-wide text-white bg-brand-primary hover:bg-brand-red-dark">
           {t(action.label)} <ArrowRight size={16} />
         </Link>
         {next && <p className="mt-3 text-xs text-slate-400">{t("Taking you there in {n}s…", { n: seconds })}</p>}
