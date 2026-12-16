@@ -9,7 +9,7 @@ use App\Models\MatchParticipant;
 use Illuminate\Support\Collection;
 use App\Services\BookingService;
 use App\Services\CheckoutService;
-use App\Services\DuitNow\DuitNowService;
+use App\Services\PaymentService;
 use Illuminate\Support\Facades\Log;
 use Stripe\Exception\ApiErrorException;
 use Carbon\Carbon;
@@ -81,7 +81,7 @@ class MatchController extends Controller
             // No per-court player limit; 100 is only a sanity cap against typos
             'requiredPlayers' => 'required|integer|min:2|max:100',
             'description' => 'nullable|string|max:500',
-            'paymentMethod' => 'nullable|in:card,duitnow', // card = Stripe (default), duitnow = DuitNow QR
+            'paymentMethod' => 'nullable|in:card,fpx', // fpx = online banking; both are paid on Stripe's page
         ]);
         $method = $data['paymentMethod'] ?? 'card';
 
@@ -90,24 +90,11 @@ class MatchController extends Controller
         try {
             $result = app(CheckoutService::class)->hostMatch($user, $data, $method);
         } catch (ApiErrorException $e) {
-            Log::error('Stripe checkout failed', ['error' => $e->getMessage()]);
-
-            return response()->json(['success' => false, 'message' => __('The payment gateway is unavailable right now. Please try again.')], 502);
-        } catch (\RuntimeException $e) {
-            if ($method !== 'duitnow') {
-                throw $e;
-            }
-            Log::error('DuitNow QR creation failed', ['error' => $e->getMessage()]);
-
-            return response()->json(['success' => false, 'message' => __('DuitNow QR is unavailable right now. Please try again or pay by card.')], 502);
+            return response()->json(['success' => false, 'message' => PaymentService::startFailedMessage($method, $e)], 502);
         }
 
         if (is_string($result)) {
             return response()->json(['success' => false, 'message' => $result], 422);
-        }
-
-        if ($method === 'duitnow') {
-            return response()->json(['success' => true, 'gateway' => 'DuitNow', 'matchID' => $result['match']->matchID, 'payment' => DuitNowService::present($result['payment'])], 201);
         }
 
         return response()->json([
@@ -125,7 +112,7 @@ class MatchController extends Controller
         $userID = $request->user()->userID;
 
         return $this->respond(Mongo::transaction(function () use ($id, $userID) {
-            GameMatch::lockForWrite($id); // two players can't take the last slot at once
+            GameMatch::lockForWrite($id); 
             $match = GameMatch::with('booking')->find($id);
 
             if (! $match || ! $match->booking || $match->booking->paymentStatus !== 'Paid') {

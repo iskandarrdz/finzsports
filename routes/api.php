@@ -9,9 +9,9 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CounterController;
 use App\Http\Controllers\Api\DashboardController;
-use App\Http\Controllers\Api\DuitNowController;
 use App\Http\Controllers\Api\FacilityController;
 use App\Http\Controllers\Api\MatchController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ReceiptController;
@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Route;
 // Public
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/forgot-password', [PasswordResetController::class, 'send'])->middleware('throttle:6,1,forgot-password');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1,reset-password');
 Route::post('/auth/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:10,1,google-exchange'); // one-time code -> token
 Route::get('/facilities', [FacilityController::class, 'index']);
 Route::get('/price', [FacilityController::class, 'price']);
@@ -32,7 +34,6 @@ Route::get('/availability', [BookingController::class, 'availability']);
 
 // Stripe calls this directly (verified by signature, not by login)
 Route::post('/stripe/webhook', [PaymentController::class, 'webhook']);
-Route::post('/duitnow/webhook', [DuitNowController::class, 'webhook'])->middleware('throttle:120,1'); // DuitNow QR provider callback
 
 // Logged in (Authorization: Bearer <token>)
 Route::middleware('auth:sanctum')->group(function () {
@@ -48,17 +49,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/notifications', [DashboardController::class, 'notifications']);
 
     Route::get('/bookings', [BookingController::class, 'index']);
-    Route::post('/bookings', [BookingController::class, 'store'])->middleware('verified.email'); // -> Stripe checkoutUrl / DuitNow QR
+    Route::post('/bookings', [BookingController::class, 'store'])->middleware('verified.email'); // -> Stripe checkoutUrl (card / FPX)
     Route::get('/receipts', [ReceiptController::class, 'index']);            // all paid bookings (PDF)
     Route::get('/receipts/{txnID}', [ReceiptController::class, 'show']);    // one receipt (PDF)
 
     Route::post('/payments/confirm', [PaymentController::class, 'confirm']);
     Route::post('/payments/cancel', [PaymentController::class, 'cancel']);
-
-    // DuitNow QR (second gateway)
-    Route::get('/payments/duitnow/{txnID}', [DuitNowController::class, 'show']);
-    Route::post('/payments/duitnow/{txnID}/cancel', [DuitNowController::class, 'cancel']);
-    Route::post('/payments/duitnow/{txnID}/simulate', [DuitNowController::class, 'simulate'])->middleware('throttle:20,1');
 
     Route::get('/matches', [MatchController::class, 'index']);            // ?scope=open|mine
     Route::post('/matches', [MatchController::class, 'store'])->middleware('verified.email'); // books + pays for the court

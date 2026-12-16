@@ -6,8 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Services\BookingService;
 use App\Services\CheckoutService;
-use App\Services\DuitNow\DuitNowService;
-use Illuminate\Support\Facades\Log;
+use App\Services\PaymentService;
 use Stripe\Exception\ApiErrorException;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -91,21 +90,14 @@ class BookingController extends Controller
         $data = $request->validate($this->slotRules() + [
             'facilityIDs' => 'required|array|min:1|max:20',
             'facilityIDs.*' => 'integer|distinct',
-            'paymentMethod' => 'nullable|in:card,duitnow', // card = Stripe (default), duitnow = DuitNow QR
+            'paymentMethod' => 'nullable|in:card,fpx', // fpx = online banking; both are paid on Stripe's page
         ]);
-        $user = $request->user();
         $method = $data['paymentMethod'] ?? 'card';
 
-        if ($method === 'duitnow') {
-            return $this->storeWithDuitNow($user, $data);
-        }
-
         try {
-            $result = app(CheckoutService::class)->bookCourts($user, $data);
+            $result = app(CheckoutService::class)->bookCourts($request->user(), $data, $method);
         } catch (ApiErrorException $e) {
-            Log::error('Stripe checkout failed', ['error' => $e->getMessage()]);
-
-            return response()->json(['success' => false, 'message' => __('The payment gateway is unavailable right now. Please try again.')], 502);
+            return response()->json(['success' => false, 'message' => PaymentService::startFailedMessage($method, $e)], 502);
         }
 
         if (is_string($result)) {
@@ -118,24 +110,6 @@ class BookingController extends Controller
             'txnID' => $result->transactionID,
             'total' => $result->amount,
         ], 201);
-    }
-
-    /** Same reservation, paid by DuitNow QR instead of Stripe. Responds with the QR instead of a checkoutUrl. */
-    private function storeWithDuitNow($user, array $data): JsonResponse
-    {
-        try {
-            $result = app(CheckoutService::class)->bookCourts($user, $data, 'duitnow');
-        } catch (\Throwable $e) {
-            Log::error('DuitNow QR creation failed', ['error' => $e->getMessage()]);
-
-            return response()->json(['success' => false, 'message' => __('DuitNow QR is unavailable right now. Please try again or pay by card.')], 502);
-        }
-
-        if (is_string($result)) {
-            return response()->json(['success' => false, 'message' => $result], 422);
-        }
-
-        return response()->json(['success' => true, 'gateway' => 'DuitNow', 'payment' => DuitNowService::present($result)], 201);
     }
 
     /** Shared validation for a date + start hour + duration slot (hours 8..25, 24 = 00:00 next day). */

@@ -21,6 +21,7 @@ $page = fn (string $title) => fn () => view('app', ['title' => $title]);
 Route::get('/', $page('Login'))->name('login');
 Route::get('/register', $page('Register'))->name('register');
 Route::get('/forgot-password', $page('Forgot Password'))->name('password.request');
+Route::get('/reset-password', $page('Reset Password'))->name('password.reset'); // link in the reset email
 
 // Continue with Google (Socialite). The callback URL must match GOOGLE_REDIRECT_URI in Google Cloud.
 Route::middleware('throttle:20,1,google')->group(function () {

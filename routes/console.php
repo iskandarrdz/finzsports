@@ -1,12 +1,14 @@
 <?php
 
 use App\Models\User;
+use App\Services\PaymentService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
 // Scheduler (run `php artisan schedule:work`, or cron `* * * * * php artisan schedule:run` on a server)
 Schedule::command('finz:send-booking-reminders')->everyFiveMinutes()->withoutOverlapping(10);
+Schedule::call(fn (PaymentService $payments) => $payments->syncPending())->name('finz:sync-payments')->everyFiveMinutes()->withoutOverlapping(10);
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());

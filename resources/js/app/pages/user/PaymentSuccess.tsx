@@ -7,8 +7,11 @@ import { KindTag, Spinner, btn } from "../../components/brand";
 import { t, tn } from "../../i18n";
 
 type PaymentInfo = {
-  status: "Pending" | "Paid" | "Expired" | "Cancelled";
+  status: "Pending" | "Paid" | "Expired" | "Cancelled" | "RefundDue"; // RefundDue: paid too late, court already taken
   purpose: "Booking" | "Match";
+  method: string;
+  bank: string | null;          // FPX only
+  bankReference: string | null; // FPX transaction ID
   amount: string;
   currency: string;
   txnID: string;
@@ -25,7 +28,6 @@ type PaymentInfo = {
 export default function PaymentSuccess() {
   const [params] = useSearchParams();
   const sessionId = params.get("session_id");
-  const duitnowTxn = params.get("gateway") === "duitnow" ? params.get("txn") : null; // DuitNow QR payments
 
   const [payment, setPayment] = useState<PaymentInfo | null>(null);
   const [error, setError] = useState("");
@@ -33,21 +35,6 @@ export default function PaymentSuccess() {
 
   // The server asks Stripe directly whether this session was paid
   const check = useCallback(async () => {
-    if (duitnowTxn) {
-      // DuitNow: status was set by the provider's verified webhook; just read it
-      setChecking(true);
-      try {
-        const res = await apiFetch(`/payments/duitnow/${encodeURIComponent(duitnowTxn)}`);
-        const data = await res.json();
-        if (data.payment) setPayment(data.payment);
-        else setError(data.message || t("We couldn't find this payment."));
-      } catch {
-        setError(t("Could not load the payment. Please refresh the page."));
-      } finally {
-        setChecking(false);
-      }
-      return;
-    }
     if (!sessionId) { setError(t("Missing payment reference.")); setChecking(false); return; }
     setChecking(true);
     setError("");
@@ -61,12 +48,12 @@ export default function PaymentSuccess() {
     } finally {
       setChecking(false);
     }
-  }, [sessionId, duitnowTxn]);
+  }, [sessionId]);
 
   useEffect(() => { check(); }, [check]);
 
   if (checking && !payment) {
-    return <Spinner label={t(duitnowTxn ? "Loading your payment..." : "Confirming your payment with Stripe...")} />;
+    return <Spinner label={t("Confirming your payment with Stripe...")} />;
   }
 
   if (error || !payment) {
@@ -84,10 +71,21 @@ export default function PaymentSuccess() {
       <div className="max-w-2xl mx-auto text-center py-16 space-y-4">
         <Clock size={48} className="mx-auto text-amber-500" />
         <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-brand-dark">{t("Payment is still processing")}</h2>
-        <p className="text-slate-600">{t("Your court is held while Stripe confirms the payment. This usually takes a few seconds.")}</p>
+        <p className="text-slate-600">{t("Your court is held while your bank confirms the payment. This usually takes a few seconds.")}</p>
         <button onClick={check} disabled={checking} className={btn.primary}>
           {checking ? t("Checking...") : t("Check Again")}
         </button>
+      </div>
+    );
+  }
+
+  if (payment.status === "RefundDue") {
+    return (
+      <div className="max-w-2xl mx-auto text-center py-16 space-y-4">
+        <AlertCircle size={48} className="mx-auto text-amber-500" />
+        <h2 className="font-display text-3xl md:text-4xl font-bold uppercase italic tracking-tight text-brand-dark">{t("Your payment arrived too late")}</h2>
+        <p className="text-slate-600">{t("The court was already released and someone else booked it. We'll refund {currency} {amount}. Show the counter this reference: {ref}", { currency: payment.currency, amount: payment.amount, ref: payment.txnID })}</p>
+        <Link to="/user/my-bookings" className={btn.primary}>{t("View My Bookings")}</Link>
       </div>
     );
   }
@@ -122,6 +120,11 @@ export default function PaymentSuccess() {
         <div className="space-y-4 pt-2 text-sm">
           {[
             [t("Amount Paid"), `${payment.currency} ${payment.amount}`],
+            [t("Status"), t("Paid")],
+            [t("Paid on"), payment.paidAt ?? "-"],
+            [t("Payment method"), payment.method],
+            ...(payment.bank ? [[t("Bank"), payment.bank]] : []),
+            ...(payment.bankReference ? [[t("FPX Transaction ID"), payment.bankReference]] : []),
             [tn(payment.courts.length, "Court", "Courts"), payment.courts.join(", ")],
             [t("Date & Time"), `${payment.date}, ${payment.time}`],
             [t("Transaction ID"), payment.txnID],

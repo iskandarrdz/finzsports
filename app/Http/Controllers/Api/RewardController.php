@@ -103,7 +103,7 @@ class RewardController extends Controller
         $userID = $request->user()->userID;
 
         $result = Mongo::transaction(function () use ($userID, $id) {
-            Reward::lockForWrite($id); // limited stock can't be over-claimed
+            Reward::lockForWrite($id); 
             $reward = Reward::where('isActive', true)->find($id);
             if (! $reward) {
                 return __('This reward is no longer available.');
@@ -112,20 +112,16 @@ class RewardController extends Controller
                 return __('Sorry, this reward is out of stock.');
             }
 
-            // Lock the member's document so two quick claims can't spend the same points twice
             User::lockForWrite($userID);
             $user = User::whereKey($userID)->first();
             if ((int) $user->rewardPoints < $reward->pointsCost) {
                 return __('You do not have enough points for this reward.');
             }
-
             $user->rewardPoints = (int) $user->rewardPoints - $reward->pointsCost;
             $user->save();
-
             if ($reward->stock !== null) {
                 $reward->decrement('stock');
             }
-
             return RewardRedemption::create([
                 'userID' => $userID,
                 'rewardID' => $reward->rewardID,

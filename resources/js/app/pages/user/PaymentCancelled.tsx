@@ -1,12 +1,13 @@
 import { apiFetch } from "../../api";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { XCircle, CheckCircle } from "lucide-react";
 import { t } from "../../i18n";
 import { Spinner, btn } from "../../components/brand";
 
 /** Stripe sends members here when they leave checkout without paying: /user/payment/cancelled?session_id=cs_... */
 export default function PaymentCancelled() {
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const sessionId = params.get("session_id");
   const [state, setState] = useState<"working" | "cancelled" | "paid" | "error">("working");
@@ -18,11 +19,15 @@ export default function PaymentCancelled() {
       .then((r) => r.json())
       .then((data) => {
         if (!data.payment) return setState("error");
+        // Already sent to the bank: the result page shows "processing" until it is settled
+        if (data.payment.status === "Pending" || data.payment.status === "RefundDue") {
+          return navigate(`/user/payment/success?session_id=${encodeURIComponent(sessionId)}`, { replace: true });
+        }
         setPurpose(data.payment.purpose);
         setState(data.payment.status === "Paid" ? "paid" : "cancelled");
       })
       .catch(() => setState("error"));
-  }, [sessionId]);
+  }, [sessionId, navigate]);
 
   if (state === "working") {
     return <Spinner label={t("Cancelling your checkout...")} />;

@@ -46,7 +46,7 @@ class Booking extends MongoModel
         return $this->belongsTo(User::class, 'userID', 'userID');
     }
 
-    /** Excludes bookings paid with a SIMULATED DuitNow payment, so test payments never count as revenue. */
+    /** Excludes bookings paid with an old simulated test payment, so those never count as revenue. */
     public function scopeRealMoney($query)
     {
         // $nin also matches bookings without a transactionID

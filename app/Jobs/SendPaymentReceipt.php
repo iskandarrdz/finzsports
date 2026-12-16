@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Mail;
 use MongoDB\BSON\UTCDateTime;
 
 /**
- * Emails the official PDF receipt once a payment is verified as Paid (Stripe or DuitNow).
+ * Emails the official PDF receipt once a payment is verified as Paid.
  *
  * Dispatched only by PaymentService::markPaid() on the Pending -> Paid transition, after the
  * transaction commits. Safe to run more than once: the payment is claimed atomically through

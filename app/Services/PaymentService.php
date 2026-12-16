@@ -4,13 +4,17 @@ namespace App\Services;
 
 use App\Jobs\SendPaymentReceipt;
 use App\Models\Booking;
+use App\Models\Facility;
 use App\Models\GameMatch;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use App\Support\Mongo;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Stripe\Checkout\Session;
+use Stripe\Exception\ApiErrorException;
+use Stripe\Exception\InvalidRequestException;
 use Stripe\StripeClient;
 
 /**
@@ -23,7 +27,19 @@ use Stripe\StripeClient;
  */
 class PaymentService
 {
-    private StripeClient $stripe;
+    /** FPX bank codes as Stripe reports them, and the names members know. */
+    private const FPX_BANKS = [
+        'affin_bank' => 'Affin Bank', 'agrobank' => 'Agrobank', 'alliance_bank' => 'Alliance Bank', 'ambank' => 'AmBank',
+        'bank_islam' => 'Bank Islam', 'bank_muamalat' => 'Bank Muamalat', 'bank_of_china' => 'Bank of China', 'bank_rakyat' => 'Bank Rakyat',
+        'bsn' => 'BSN', 'cimb' => 'CIMB Clicks', 'deutsche_bank' => 'Deutsche Bank', 'hong_leong_bank' => 'Hong Leong Bank',
+        'hsbc' => 'HSBC Bank', 'kfh' => 'KFH', 'maybank2e' => 'Maybank2E', 'maybank2u' => 'Maybank2U', 'ocbc' => 'OCBC Bank',
+        'pb_enterprise' => 'PB Enterprise', 'public_bank' => 'Public Bank', 'rhb' => 'RHB Bank', 'standard_chartered' => 'Standard Chartered', 'uob' => 'UOB Bank',
+    ];
+
+    /** Extra minutes a court stays held after Stripe's page closes, so a bank transfer made at the last second is still seen. */
+    private const HOLD_GRACE = 5;
+
+    protected StripeClient $stripe;
 
     public function __construct()
     {
@@ -38,18 +54,19 @@ class PaymentService
      * Creates a Stripe Checkout session for reserved bookings and records the payment.
      *
      * @param  Collection<int, Booking>  $bookings  reserved (Pending) bookings sharing one transactionID
+     * @param  ?string  $method  'card' or 'fpx'; null lets the member pick on Stripe's page (assistant)
      */
-    public function createCheckout(User $user, string $purpose, Collection $bookings, string $txnID, float $total, ?int $matchID = null): Payment
+    public function createCheckout(User $user, string $purpose, Collection $bookings, string $txnID, float $total, ?int $matchID = null, ?string $method = null): Payment
     {
         $bookings->each(fn (Booking $b) => $b->loadMissing('facility'));
         $currency = config('services.stripe.currency', 'myr');
-        $expiresAt = now()->addMinutes(max(30, config('services.stripe.hold_minutes', 30)) + 1); // Stripe needs >= 30 min
+        $expiresAt = now()->addMinutes(max(30, config('services.stripe.hold_minutes', 30)) + 1);
 
         $lineItems = $bookings->map(fn (Booking $b) => [
             'quantity' => 1,
             'price_data' => [
                 'currency' => $currency,
-                'unit_amount' => (int) round($b->totalAmount * 100), // sen
+                'unit_amount' => (int) round($b->totalAmount * 100),
                 'product_data' => [
                     'name' => ($purpose === 'Match' ? 'Match court: ' : '').$b->facility->facilityName,
                     'description' => self::slotLabel($b),
@@ -59,7 +76,7 @@ class PaymentService
 
         $base = rtrim(config('app.url'), '/');
 
-        $session = $this->stripe->checkout->sessions->create([
+        $session = $this->stripe->checkout->sessions->create(($method ? ['allowed_payment_method_types' => [$method]] : []) + [
             'mode' => 'payment',
             'line_items' => $lineItems,
             'client_reference_id' => $txnID,
@@ -78,15 +95,22 @@ class PaymentService
             'cancel_url' => $base.'/user/payment/cancelled?session_id={CHECKOUT_SESSION_ID}',
         ]);
 
+        // Stripe quietly drops methods that aren't turned on in the Dashboard
+        if ($method && ! in_array($method, $session->payment_method_types ?? [], true)) {
+            $this->stripe->checkout->sessions->expire($session->id);
+            throw InvalidRequestException::factory("Payment method {$method} is not enabled in Stripe.");
+        }
+
         return Payment::create([
             'userID' => $user->userID,
             'transactionID' => $txnID,
             'purpose' => $purpose,
             'amount' => round($total, 2),
             'currency' => $currency,
+            'paymentMethod' => $method,
             'stripeSessionId' => $session->id,
             'status' => 'Pending',
-            'expiresAt' => $expiresAt,
+            'expiresAt' => $expiresAt->copy()->addMinutes(self::HOLD_GRACE),
         ])->setAttribute('checkoutUrl', $session->url);
     }
 
@@ -117,22 +141,20 @@ class PaymentService
         }
 
         $session = $this->stripe->checkout->sessions->retrieve($sessionId);
-        if ($session->payment_status === 'paid') {
-            // Paid after all (e.g. paid in another tab) -> keep it
-            $this->syncFromStripe($session);
-
-            return $payment->fresh();
-        }
-
         if ($session->status === 'open') {
             try {
-                $this->stripe->checkout->sessions->expire($sessionId);
+                $session = $this->stripe->checkout->sessions->expire($sessionId);
             } catch (\Throwable $e) {
                 Log::warning('Stripe session expire failed', ['session' => $sessionId, 'error' => $e->getMessage()]);
+                $session = $this->stripe->checkout->sessions->retrieve($sessionId); // probably paid a moment ago
             }
         }
 
-        self::release($payment, 'Cancelled');
+        if ($session->status === 'complete') {
+            $this->syncFromStripe($session); // paid after all (e.g. in another tab), or the bank is still processing it
+        } else {
+            self::release($payment, 'Cancelled');
+        }
 
         return $payment->fresh();
     }
@@ -145,23 +167,96 @@ class PaymentService
             return;
         }
 
+        $intentID = is_string($session->payment_intent) ? $session->payment_intent : $session->payment_intent?->id;
+
         if ($session->payment_status === 'paid') {
-            self::markPaid($payment, is_string($session->payment_intent) ? $session->payment_intent : $session->payment_intent?->id);
+            $this->recordMethod($payment, $intentID); // before markPaid, so the receipt email has it
+            self::markPaid($payment, $intentID);
         } elseif ($session->status === 'expired') {
             self::release($payment, 'Expired');
+        } elseif ($session->status === 'complete' && $intentID && $payment->status === 'Pending') {
+            // Finished on Stripe but the bank hasn't settled it (some corporate FPX accounts need a second approval)
+            match ($this->stripe->paymentIntents->retrieve($intentID)->status) {
+                'processing' => $payment->update(['expiresAt' => now()->addHour()]), // keep holding; checked again by syncPending()
+                'requires_payment_method', 'canceled' => self::release($payment, 'Cancelled'), // the bank refused it
+                default => null,
+            };
         }
     }
 
     /**
-     * Payment succeeded: confirm the bookings, award reward points (1 per RM paid). Idempotent.
+     * Asks Stripe about every checkout still waiting after a few minutes. Catches members who paid but
+     * never came back to the site, even when the webhook isn't set up. Runs from the scheduler.
      */
+    public function syncPending(): int
+    {
+        $payments = Payment::where('status', 'Pending')
+            ->where('gateway', 'Stripe')
+            ->where('dateAdded', '<', now()->subMinutes(3))
+            ->get();
+
+        foreach ($payments as $payment) {
+            try {
+                $this->syncFromStripe($this->stripe->checkout->sessions->retrieve($payment->stripeSessionId));
+            } catch (\Throwable $e) {
+                Log::warning('Stripe sync failed', ['payment' => $payment->transactionID, 'error' => $e->getMessage()]);
+            }
+        }
+
+        return $payments->count();
+    }
+
+    /** Saves how it was paid and, for FPX, the bank and bank transaction ID that must be shown to the payer. */
+    private function recordMethod(Payment $payment, ?string $intentID): void
+    {
+        if (! $intentID || $payment->paymentMethod === 'card' || $payment->bankReference) {
+            return;
+        }
+
+        try {
+            $details = $this->stripe->paymentIntents->retrieve($intentID, ['expand' => ['latest_charge']])->latest_charge?->payment_method_details;
+            if ($details) {
+                $bank = $details->fpx->bank ?? null;
+                $payment->update([
+                    'paymentMethod' => $details->type,
+                    'bank' => $bank ? (self::FPX_BANKS[$bank] ?? Str::headline($bank)) : null,
+                    'bankReference' => $details->fpx->transaction_id ?? null,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Stripe payment method lookup failed', ['payment' => $payment->transactionID, 'error' => $e->getMessage()]); // never blocks the booking
+        }
+    }
+
+    /** What to tell the member when Stripe refuses to start a checkout. */
+    public static function startFailedMessage(?string $method, ApiErrorException $e): string
+    {
+        Log::error('Stripe checkout failed', ['method' => $method, 'error' => $e->getMessage()]);
+
+        // e.g. FPX isn't turned on in the Stripe Dashboard
+        return $method === 'fpx' && $e instanceof InvalidRequestException
+            ? __('Online banking (FPX) is unavailable right now. Please pay by card.')
+            : __('The payment gateway is unavailable right now. Please try again.');
+    }
+
+    /** Payment succeeded: confirm the bookings, award reward points (1 per RM paid). Safe to call twice. */
     public static function markPaid(Payment $payment, ?string $paymentIntentId = null): void
     {
         $justPaid = Mongo::transaction(function () use ($payment, $paymentIntentId) {
-            Payment::lockForWrite($payment->paymentID); // webhook + return page can arrive together
+            Payment::lockForWrite($payment->paymentID);
             $payment = Payment::whereKey($payment->paymentID)->first();
-            if ($payment->status === 'Paid') {
-                return false; // already processed (e.g. webhook + return page both arrived)
+            if (in_array($payment->status, ['Paid', 'RefundDue'], true)) {
+                return false; // webhook, return page and scheduler can all report the same payment
+            }
+
+            // Paid after the hold was released, and someone else has the court now: never double-book it
+            if ($payment->status !== 'Pending' && self::courtsRetaken($payment)) {
+                $payment->update(['status' => 'RefundDue', 'paidAt' => now(), 'stripePaymentIntentId' => $paymentIntentId]);
+                Booking::where('transactionID', $payment->transactionID)
+                    ->update(['cancelReason' => 'Payment arrived after the court was released. Refund RM '.number_format($payment->amount, 2).' due.']);
+                Log::critical('Late payment: refund the member in Stripe', ['payment' => $payment->transactionID]);
+
+                return false;
             }
 
             $payment->update(['status' => 'Paid', 'paidAt' => now(), 'stripePaymentIntentId' => $paymentIntentId]);
@@ -169,7 +264,6 @@ class PaymentService
             Booking::where('transactionID', $payment->transactionID)
                 ->update(['paymentStatus' => 'Paid', 'bookingStatus' => 'Confirmed']);
 
-            // A match that was cancelled because its hold lapsed comes back once it is actually paid
             GameMatch::whereIn('bookingID', Booking::where('transactionID', $payment->transactionID)->pluck('bookingID')->all())
                 ->where('matchStatus', 'Cancelled')
                 ->update(['matchStatus' => 'Open']);
@@ -179,12 +273,21 @@ class PaymentService
             return true;
         });
 
-        // Only the one call that moved it Pending -> Paid emails the receipt, and only after the
-        // payment is committed (markPaid may run inside DuitNow's webhook transaction).
         if ($justPaid) {
             $paymentID = $payment->paymentID;
-            Mongo::afterCommit(fn () => rescue(fn () => SendPaymentReceipt::dispatch($paymentID))); // email trouble never breaks a payment
+            Mongo::afterCommit(fn () => rescue(fn () => SendPaymentReceipt::dispatch($paymentID))); 
         }
+    }
+
+    private static function courtsRetaken(Payment $payment): bool
+    {
+        return $payment->bookings()->get()->contains(function (Booking $b) {
+            Facility::lockForWrite($b->facilityID); // same lock as BookingService::reserve
+
+            return Booking::where('facilityID', $b->facilityID)->where('bookingDate', $b->bookingDate)
+                ->where('bookingStatus', '!=', 'Cancelled')->where('transactionID', '!=', $b->transactionID)
+                ->where('startTime', '<', $b->endTime)->where('endTime', '>', $b->startTime)->exists();
+        });
     }
 
     /** Payment did not happen: cancel its bookings (freeing the courts) and any match on them. */
@@ -224,6 +327,9 @@ class PaymentService
         return [
             'status' => $payment->status,
             'purpose' => $payment->purpose,
+            'method' => $payment->methodLabel(),
+            'bank' => $payment->bank,
+            'bankReference' => $payment->bankReference,
             'amount' => number_format($payment->amount, 2, '.', ''),
             'currency' => strtoupper($payment->currency),
             'txnID' => $payment->transactionID,

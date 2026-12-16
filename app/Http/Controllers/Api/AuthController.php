@@ -21,13 +21,10 @@ class AuthController extends Controller
             'password' => 'required|string|min:6',
         ]);
 
-        $user = User::create([...$data, 'locale' => app()->getLocale()]); // password is hashed by the model cast
+        $user = User::create([...$data, 'locale' => app()->getLocale()]);
 
-        // Sends the verification email (User::sendEmailVerificationNotification). A mail problem
-        // must not fail the sign-up: the member can resend from the verification page.
         rescue(fn () => event(new Registered($user)));
 
-        // Signed in straight away so the verification-pending page can offer "Resend"
         return response()->json([
             'success' => true,
             'message' => __('Registration successful. Check your inbox to verify your email.'),
@@ -38,7 +35,6 @@ class AuthController extends Controller
 
     public function login(Request $request): JsonResponse
     {
-        // `login` = email or username (`userEmail` still accepted for older clients)
         $request->merge(['login' => $request->input('login', $request->input('userEmail'))]);
         $data = $request->validate([
             'login' => 'required|string|max:100',

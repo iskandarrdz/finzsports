@@ -66,7 +66,6 @@
     "Didn't create an account? You can ignore this email.": "Tidak mencipta akaun? Anda boleh abaikan e-mel ini.",
     "Discount": "Diskaun",
     "DuitNow QR (counter)": "DuitNow QR (kaunter)",
-    "DuitNow QR is unavailable right now. Please try again or pay by card.": "DuitNow QR tidak tersedia buat masa ini. Sila cuba lagi atau bayar dengan kad.",
     "Duration must be between 1 and :max hours.": "Tempoh mestilah antara 1 hingga :max jam.",
     "Each transaction above has its own official receipt, which you can download from :page.": "Setiap transaksi di atas mempunyai resit rasmi tersendiri, yang boleh dimuat turun daripada :page.",
     "Game time soon": "Masa bermain hampir tiba",
@@ -222,5 +221,18 @@
     "All Levels": "Semua Tahap",
     "Beginner": "Permulaan",
     "Intermediate": "Pertengahan",
-    "Advanced": "Mahir"
+    "Advanced": "Mahir",
+    "Online banking (FPX) is unavailable right now. Please pay by card.": "Perbankan dalam talian (FPX) tidak tersedia buat masa ini. Sila bayar dengan kad.",
+    "Online Banking (FPX)": "Perbankan Dalam Talian (FPX)",
+    "If that email has an account, a reset link is on its way. Check your inbox and spam folder.": "Jika e-mel itu mempunyai akaun, pautan set semula sedang dihantar. Semak peti masuk dan folder spam anda.",
+    "This reset link is invalid or has expired. Please request a new one.": "Pautan set semula ini tidak sah atau telah tamat tempoh. Sila minta yang baharu.",
+    "Your password has been changed. Please sign in.": "Kata laluan anda telah ditukar. Sila log masuk.",
+    "Reset your password": "Set semula kata laluan anda",
+    "Reset your password – FINZ Sports": "Set semula kata laluan anda – FINZ Sports",
+    "Choose a new password for your FINZ Sports account.": "Pilih kata laluan baharu untuk akaun FINZ Sports anda.",
+    "Account security": "Keselamatan akaun",
+    "We received a request to reset the password of your FINZ Sports account.": "Kami menerima permintaan untuk menetapkan semula kata laluan akaun FINZ Sports anda.",
+    "Choose a new password": "Pilih kata laluan baharu",
+    "This link works once and expires in :minutes minutes.": "Pautan ini hanya boleh digunakan sekali dan tamat tempoh dalam :minutes minit.",
+    "Didn't ask for this? Ignore this email and your password stays the same.": "Tidak membuat permintaan ini? Abaikan e-mel ini dan kata laluan anda kekal sama."
 }

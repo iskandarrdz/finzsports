@@ -85,16 +85,11 @@ class ReceiptService
             'type' => $match ? __('Social Match (Host)') : __('Court Booking'),
             'matchTitle' => $match ? ($match->matchTitle ?: __(':sport Session', ['sport' => BookingService::sportOf($first->facility?->facilityType ?? '')])) : null,
             'paidAt' => $payment?->paidAt ?? Carbon::parse($first->dateUpdated),
-            'method' => match (true) {
-                ! $payment => __('Counter payment'),
-                $payment->gateway === 'DuitNow' => 'DuitNow QR',
-                $payment->gateway === 'Counter' => __('Counter').' ('.__($payment->providerRef ?: 'Cash').')', // walk-in booked by staff
-                default => __('Card (Stripe)'),
-            },
+            'method' => ! $payment ? __('Counter payment') : $payment->methodLabel().($payment->bank ? ', '.$payment->bank : ''),
             'reference' => match ($payment?->gateway) {
                 'DuitNow' => $payment->providerTxnRef,
                 'Counter' => $payment->providerTxnRef ?: $payment->transactionID,
-                default => $payment?->stripePaymentIntentId,
+                default => $payment?->bankReference ?: $payment?->stripePaymentIntentId,
             },
             'currency' => $payment?->currency ?? 'MYR',
             'items' => $items,

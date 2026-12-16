@@ -9,6 +9,7 @@ import AdminLayout from "./layouts/AdminLayout";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 import EmailVerified from "./pages/auth/EmailVerified";
 import GoogleComplete from "./pages/auth/GoogleComplete";
 
@@ -19,7 +20,6 @@ import BookingConfirm from "./pages/user/BookingConfirm";
 import Payment from "./pages/user/Payment";
 import PaymentSuccess from "./pages/user/PaymentSuccess";
 import PaymentCancelled from "./pages/user/PaymentCancelled";
-import DuitNowPayment from "./pages/user/DuitNowPayment";
 import MyBookings from "./pages/user/MyBookings";
 import MatchLobby from "./pages/user/MatchLobby";
 import CreateMatch from "./pages/user/CreateMatch";
@@ -48,6 +48,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Login /> },
       { path: "register", element: <Register /> },
       { path: "forgot-password", element: <ForgotPassword /> },
+      { path: "reset-password", element: <ResetPassword /> }, // link in the reset email
       { path: "email/verified", element: <EmailVerified /> }, // link in the verification email lands here
       { path: "auth/google/complete", element: <GoogleComplete /> }, // after Google sign-in
     ],
@@ -64,7 +65,6 @@ export const router = createBrowserRouter([
       { path: "payment", element: <Payment /> },
       { path: "payment/success", element: <PaymentSuccess /> },
       { path: "payment/cancelled", element: <PaymentCancelled /> },
-      { path: "payment/duitnow/:txn", element: <DuitNowPayment /> },
       { path: "my-bookings", element: <MyBookings /> },
       { path: "matches", element: <MatchLobby /> },
       { path: "matches/create", element: <CreateMatch /> },

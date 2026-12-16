@@ -51,24 +51,13 @@ return [
         'fallbacks' => env('AI_FALLBACK_MODELS') ?: 'gemini-3.1-flash-lite,gemini-flash-lite-latest,gemini-3.5-flash-lite',
     ],
 
-    // Payment gateway (Stripe Checkout). Keys live in .env only, never in code.
+    // Payment gateway (Stripe Checkout: card + FPX; FPX must be turned on in the Stripe Dashboard). Keys live in .env only, never in code.
     'stripe' => [
         'key' => env('STRIPE_KEY'),
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
         'currency' => env('STRIPE_CURRENCY', 'myr'),
         'hold_minutes' => (int) env('STRIPE_HOLD_MINUTES', 30), // court is held while paying (Stripe minimum is 30)
-    ],
-
-    /*
-    | DuitNow QR (second gateway, independent of Stripe).
-    | DUITNOW_DRIVER=simulation  -> local test mode: QR is NOT a real DuitNow code, payments are marked simulated.
-    | A real provider driver must be added (from the provider's official API docs) before any other value works.
-    */
-    'duitnow' => [
-        'driver' => env('DUITNOW_DRIVER', 'simulation'),
-        'hold_minutes' => (int) env('DUITNOW_HOLD_MINUTES', 15),
-        'simulation_secret' => env('DUITNOW_SIMULATION_SECRET'),
     ],
 
 ];

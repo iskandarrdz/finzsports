@@ -4,7 +4,7 @@ import { saveUser, type SessionUser } from "./components/brand";
 /** Pages that start a booking or a payment: they need a verified email (the API enforces it too). */
 const GATED = ["/user/booking", "/user/payment", "/user/matches/create"];
 /** In-flight payments must always be able to finish or be cancelled. */
-const ALWAYS_OPEN = ["/user/payment/success", "/user/payment/cancelled", "/user/payment/duitnow"];
+const ALWAYS_OPEN = ["/user/payment/success", "/user/payment/cancelled"];
 
 export const VERIFY_PAGE = "/user/verify-email";
 /** Where to continue after verifying (the page the member was trying to open). */

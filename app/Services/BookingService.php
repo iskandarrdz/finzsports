@@ -178,8 +178,7 @@ class BookingService
         }
 
         return Mongo::transaction(function () use ($userID, $facilities, $date, $startHour, $duration) {
-            // Two members reserving the same court at once both write the court document, so one
-            // transaction conflicts and retries, and then sees the other's booking as busy.
+
             $facilities->each(fn (Facility $f) => Facility::lockForWrite($f->facilityID));
 
             $busy = $this->busyFacilityIds($date, $startHour, $duration);
@@ -187,7 +186,6 @@ class BookingService
                 return __(':name is already booked for that time.', ['name' => $taken->facilityName]);
             }
 
-            // Price every court before writing anything, so an error can't leave a partial booking
             $amounts = [];
             foreach ($facilities as $facility) {
                 $rate = $this->pricing->hourlyRate($facility->facilityType, $date, $startHour);
@@ -214,12 +212,12 @@ class BookingService
                     'endTime' => self::timeString($startHour + $duration),
                     'totalAmount' => $amount,
                     'transactionID' => $txnID,
-                    'paymentStatus' => 'Pending',   // becomes Paid/Confirmed once Stripe confirms
+                    'paymentStatus' => 'Pending',  
                     'bookingStatus' => 'Pending',
                 ]));
             }
 
-            // Reward points are awarded only after payment succeeds (PaymentService::markPaid)
+         
             return ['bookings' => $bookings, 'total' => round($total, 2), 'txnID' => $txnID];
         });
     }

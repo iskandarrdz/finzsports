@@ -13,7 +13,7 @@ class FakePaymentService extends PaymentService
 {
     public function __construct(private bool $fails = false, private int $delayMs = 0) {}
 
-    public function createCheckout(User $user, string $purpose, Collection $bookings, string $txnID, float $total, ?int $matchID = null): Payment
+    public function createCheckout(User $user, string $purpose, Collection $bookings, string $txnID, float $total, ?int $matchID = null, ?string $method = null): Payment
     {
         if ($this->fails) {
             throw new \Stripe\Exception\ApiConnectionException('Stripe is down');
@@ -25,6 +25,7 @@ class FakePaymentService extends PaymentService
             'transactionID' => $txnID,
             'purpose' => $purpose,
             'amount' => $total,
+            'paymentMethod' => $method,
             'stripeSessionId' => 'cs_test_'.Str::random(20),
             'status' => 'Pending',
             'expiresAt' => now()->addMinutes(31),

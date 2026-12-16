@@ -1,7 +1,7 @@
 import { apiFetch } from "../../api";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { Users, Trophy, MapPin, Calendar, Clock, AlignLeft, Timer, Type, Gauge, Info, Crown, CreditCard, QrCode } from "lucide-react";
+import { Users, Trophy, MapPin, Calendar, Clock, AlignLeft, Timer, Type, Gauge, Info, Crown, CreditCard, Landmark } from "lucide-react";
 import {
   minBookingDate, hourLabel, isPastSlot, startHourOptions, firstAvailableHour,
   durationOptions, endTimeLabel, maxDurationFrom, rm,
@@ -47,7 +47,7 @@ export default function CreateMatch() {
   const [courtsError, setCourtsError] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [method, setMethod] = useState<"card" | "duitnow">("card"); // card = Stripe, duitnow = DuitNow QR
+  const [method, setMethod] = useState<"card" | "fpx">("card"); // both are paid on Stripe's page
   const [confirm, confirmDialog] = useConfirm();
 
   const startTime = hourLabel(form.hour);
@@ -129,7 +129,7 @@ export default function CreateMatch() {
           <>
             {method === "card"
               ? <p>{t("You'll be taken to our secure payment page (Stripe). The court is held for 30 minutes while you pay.")}</p>
-              : <p>{t("A DuitNow QR will appear next. Scan it with your banking app or e-wallet. The court is held for 15 minutes while you pay.")}</p>}
+              : <p>{t("You'll choose your bank on our secure payment page (Stripe), then approve the payment in your online banking. The court is held for 30 minutes while you pay.")}</p>}
             <p>{t("Your match opens to other players once payment succeeds.")}</p>
             <p className="font-medium text-slate-700">{t("The court booking is non-refundable, even if you cancel the match later.")}</p>
           </>
@@ -159,10 +159,6 @@ export default function CreateMatch() {
       });
       const data = await res.json();
 
-      if (data.success && data.gateway === "DuitNow" && data.payment) {
-        navigate(`/user/payment/duitnow/${encodeURIComponent(data.payment.txnID)}`, { state: { payment: data.payment } });
-        return;
-      }
       if (data.success && data.checkoutUrl) {
         window.location.href = data.checkoutUrl; // Stripe Checkout
         return;
@@ -319,13 +315,13 @@ export default function CreateMatch() {
               </div>
             </div>
 
-            {/* Payment method for the court: two independent gateways */}
+            {/* Payment method for the court */}
             <div>
               <Label>{t("Pay for the court with")}</Label>
               <div className="grid sm:grid-cols-2 gap-3">
                 {([
                   { key: "card", icon: CreditCard, title: "Card", hint: "Visa / Mastercard via Stripe" },
-                  { key: "duitnow", icon: QrCode, title: "DuitNow QR", hint: "Scan with your bank app or e-wallet" },
+                  { key: "fpx", icon: Landmark, title: "Online Banking (FPX)", hint: "Pay from your Malaysian bank account" },
                 ] as const).map((m) => (
                   <button key={m.key} type="button" onClick={() => setMethod(m.key)}
                     className={`flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-all ${method === m.key ? "border-match bg-match-soft shadow-[0_0_0_4px_rgba(37,99,235,.12)]" : "raised-3d bg-white border-transparent hover:border-slate-300"}`}>

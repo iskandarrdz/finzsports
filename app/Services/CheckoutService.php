@@ -6,7 +6,6 @@ use App\Models\GameMatch;
 use App\Models\MatchParticipant;
 use App\Models\Payment;
 use App\Models\User;
-use App\Services\DuitNow\DuitNowService;
 use App\Support\Mongo;
 
 /**
@@ -15,13 +14,14 @@ use App\Support\Mongo;
  *
  * Both methods return an error message when the slot can't be taken. Gateway failures throw, which
  * rolls the reservation (and match) back.
+ * $method is 'card' or 'fpx'; null lets the member choose on Stripe's page.
  */
 class CheckoutService
 {
     public function __construct(private BookingService $bookings) {}
 
     /** @param array{facilityIDs: array<int>, date: string, startHour: int, duration: int} $data */
-    public function bookCourts(User $user, array $data, string $method = 'card'): Payment|string
+    public function bookCourts(User $user, array $data, ?string $method = null): Payment|string
     {
         return Mongo::transaction(function () use ($user, $data, $method) {
             $reserved = $this->bookings->reserve($user->userID, $data['facilityIDs'], $data['date'], $data['startHour'], $data['duration']);
@@ -29,11 +29,7 @@ class CheckoutService
                 return $reserved;
             }
 
-            if ($method === 'duitnow') {
-                return app(DuitNowService::class)->createQr($user, 'Booking', $reserved['bookings'], $reserved['txnID'], $reserved['total']);
-            }
-
-            return app(PaymentService::class)->createCheckout($user, 'Booking', $reserved['bookings'], $reserved['txnID'], $reserved['total']);
+            return app(PaymentService::class)->createCheckout($user, 'Booking', $reserved['bookings'], $reserved['txnID'], $reserved['total'], null, $method);
         });
     }
 
@@ -43,7 +39,7 @@ class CheckoutService
      * @param  array{facilityID: int, date: string, startHour: int, duration: int, title: string, skillLevel: string, requiredPlayers: int, description?: ?string}  $data
      * @return array{match: GameMatch, payment: Payment}|string
      */
-    public function hostMatch(User $user, array $data, string $method = 'card'): array|string
+    public function hostMatch(User $user, array $data, ?string $method = null): array|string
     {
         return Mongo::transaction(function () use ($user, $data, $method) {
             $booked = $this->bookings->reserve($user->userID, [$data['facilityID']], $data['date'], $data['startHour'], $data['duration']);
@@ -67,11 +63,7 @@ class CheckoutService
             // The host pays for the whole court (non-refundable)
             MatchParticipant::create(['matchID' => $match->matchID, 'userID' => $user->userID, 'paymentStatus' => 'Paid']);
 
-            if ($method === 'duitnow') {
-                $payment = app(DuitNowService::class)->createQr($user, 'Match', $booked['bookings'], $booked['txnID'], $booked['total']);
-            } else {
-                $payment = app(PaymentService::class)->createCheckout($user, 'Match', $booked['bookings'], $booked['txnID'], $booked['total'], $match->matchID);
-            }
+            $payment = app(PaymentService::class)->createCheckout($user, 'Match', $booked['bookings'], $booked['txnID'], $booked['total'], $match->matchID, $method);
 
             return ['match' => $match, 'payment' => $payment];
         });

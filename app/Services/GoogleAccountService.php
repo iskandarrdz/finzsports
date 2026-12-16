@@ -35,7 +35,6 @@ class GoogleAccountService
             return [null, 'no_email'];
         }
 
-        // 1. Already linked
         if ($user = User::where('googleId', $googleId)->first()) {
             if ($verified && ! $user->hasVerifiedEmail() && strcasecmp($user->userEmail, $email) === 0) {
                 $user->markEmailAsVerified();
@@ -44,10 +43,9 @@ class GoogleAccountService
             return [$user, null];
         }
 
-        // 2. Existing email/password account with the same email
         if ($user = User::findByLogin($email)) {
             if (! $verified) {
-                return [null, 'unverified_email']; // can't prove the Google account owns this inbox
+                return [null, 'unverified_email']; 
             }
             if ($user->googleId && $user->googleId !== $googleId) {
                 return [null, 'linked_other'];
@@ -56,11 +54,9 @@ class GoogleAccountService
             return [$this->link($user, $googleId), null];
         }
 
-        // 3. New member
         try {
             return [$this->register($google, $googleId, $email, $verified), null];
         } catch (BulkWriteException $e) {
-            // Two callbacks raced on the same new account: the other one created it
             if ($user = User::where('googleId', $googleId)->first()) {
                 return [$user, null];
             }

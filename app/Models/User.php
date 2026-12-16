@@ -103,6 +103,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return (string) $this->userEmail;
     }
 
+    /** Password reset tokens are stored against this (Laravel expects an `email` field). */
+    public function getEmailForPasswordReset(): string
+    {
+        return (string) $this->userEmail;
+    }
+
     public function routeNotificationForMail(): array
     {
         return [$this->userEmail => $this->userFullName];

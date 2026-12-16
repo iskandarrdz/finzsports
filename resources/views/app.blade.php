@@ -10,7 +10,6 @@
     <link rel="icon" type="image/png" href="/images/finz-logo.png" />
     <meta name="theme-color" content="#121216" />
     <meta name="color-scheme" content="light dark" />
-    {{-- Day / Night mode: apply the saved choice (or the device setting) before anything paints --}}
     <script>
         (function () {
             try {
