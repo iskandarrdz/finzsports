@@ -37,6 +37,8 @@
         <env name="AI_API_KEY" value="test-key" force="true"/>
         <env name="AI_URL" value="https://ai.test/v1/chat/completions" force="true"/>
         <env name="AI_MODEL" value="test-model" force="true"/>
+        <env name="AI_FALLBACK_MODELS" value="test-backup" force="true"/>
+        <env name="ASSISTANT_LOG" value="null" force="true"/>
         <env name="MAIL_MAILER" value="array" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync" force="true"/>
         <env name="SESSION_DRIVER" value="array"/>

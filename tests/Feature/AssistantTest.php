@@ -274,6 +274,64 @@ class AssistantTest extends TestCase
         $this->assertStringContainsString('Sahkan?', $this->chat($this->aina, 'book_court', $this->slot(['facility_ids' => [2]]))->json('reply'));
     }
 
+    private function ask()
+    {
+        return $this->as($this->aina)->postJson('/api/assistant/chat', ['messages' => [['role' => 'user', 'content' => 'hi']]]);
+    }
+
+    public function test_an_overloaded_or_silent_model_falls_back_and_is_then_skipped(): void
+    {
+        foreach ([Http::response(['error' => ['message' => 'high demand']], 503), fn () => throw new \Illuminate\Http\Client\ConnectionException('timed out')] as $failure) {
+            \Illuminate\Support\Facades\Cache::flush();
+            Http::swap(new \Illuminate\Http\Client\Factory);
+            Http::fake(fn ($r) => $r['model'] === 'test-model'
+                ? (is_callable($failure) ? $failure() : $failure)
+                : Http::response($this->text('from backup')));
+
+            $this->ask()->assertOk()->assertJsonPath('reply', 'from backup');
+
+            $asked = [];
+            Http::swap(new \Illuminate\Http\Client\Factory);
+            Http::fake(function ($r) use (&$asked) {
+                $asked[] = $r['model'];
+
+                return Http::response($this->text('quick'));
+            });
+            $this->ask()->assertOk();
+            $this->assertSame(['test-backup'], $asked);
+        }
+    }
+
+    public function test_a_rejected_key_is_not_retried_and_all_models_failing_says_busy(): void
+    {
+        Http::fake(['ai.test/*' => Http::sequence()->push([], 401)]);
+        $this->ask()->assertStatus(502);
+        Http::assertSentCount(1);
+
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(['ai.test/*' => Http::response([], 503)]);
+        $this->ask()->assertStatus(502);
+        Http::assertSentCount(2);
+    }
+
+    public function test_steps_are_logged_without_message_text(): void
+    {
+        $lines = [];
+        \Illuminate\Support\Facades\Log::shouldReceive('channel')->with('assistant')->andReturnSelf();
+        \Illuminate\Support\Facades\Log::shouldReceive('log')->andReturnUsing(function ($level, $line) use (&$lines) {
+            $lines[] = $line;
+        });
+        Http::fake(['ai.test/*' => Http::response($this->text('SECRET-REPLY'))]);
+        $this->ask()->assertOk();
+
+        $all = implode("\n", $lines);
+        foreach (['chat received', 'gemini ok', 'chat answered'] as $step) {
+            $this->assertStringContainsString($step, $all);
+        }
+        $this->assertStringNotContainsString('SECRET-REPLY', $all);
+        $this->assertStringNotContainsString('test-key', $all);
+    }
+
     public function test_without_an_api_key_the_assistant_says_so(): void
     {
         config(['services.ai.key' => null]);

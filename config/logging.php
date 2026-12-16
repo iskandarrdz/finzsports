@@ -94,6 +94,22 @@ return [
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
+        // AI assistant steps: stderr shows in `docker logs` / the server panel, plus laravel.log
+        'assistant' => [
+            'driver' => 'stack',
+            'channels' => explode(',', (string) env('ASSISTANT_LOG', 'assistant_stderr,single')),
+            'ignore_exceptions' => true,
+        ],
+
+        'assistant_stderr' => [
+            'driver' => 'monolog',
+            'level' => 'info',
+            'handler' => StreamHandler::class,
+            'handler_with' => ['stream' => 'php://stderr'],
+            'formatter' => Monolog\Formatter\LineFormatter::class,
+            'formatter_with' => ['format' => "%datetime% %level_name% %message%\n", 'dateFormat' => 'Y-m-d H:i:s'],
+        ],
+
         'stderr' => [
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),

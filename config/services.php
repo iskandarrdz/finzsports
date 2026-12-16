@@ -46,7 +46,9 @@ return [
     'ai' => [
         'key' => env('AI_API_KEY'),
         'url' => env('AI_URL') ?: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-        'model' => env('AI_MODEL') ?: 'gemini-3.8-flash',
+        'model' => env('AI_MODEL') ?: 'gemini-3.1-flash-lite',
+        // tried in turn when the model above is overloaded or too slow
+        'fallbacks' => env('AI_FALLBACK_MODELS') ?: 'gemini-3.1-flash-lite,gemini-flash-lite-latest,gemini-3.5-flash-lite',
     ],
 
     // Payment gateway (Stripe Checkout). Keys live in .env only, never in code.
