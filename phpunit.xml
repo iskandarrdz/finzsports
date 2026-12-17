@@ -34,6 +34,7 @@
         <env name="DB_URI" value="mongodb://127.0.0.1:27099/?replicaSet=rs0" force="true"/>
         <env name="MONGODB_DATABASE" value="finz_test" force="true"/>
         <env name="STRIPE_SECRET" value="sk_test_fake" force="true"/>
+        <env name="AI_ASSISTANT" value="true" force="true"/>
         <env name="AI_API_KEY" value="test-key" force="true"/>
         <env name="AI_URL" value="https://ai.test/v1/chat/completions" force="true"/>
         <env name="AI_MODEL" value="test-model" force="true"/>

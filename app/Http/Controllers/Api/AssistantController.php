@@ -30,7 +30,10 @@ class AssistantController extends Controller
     private string $trace = '';
     private float $started = 0;
 
-    public function __construct(private FinzActions $finz) {}
+    public function __construct(private FinzActions $finz)
+    {
+        abort_unless(config('services.ai.enabled'), 404); // AI_ASSISTANT in .env
+    }
 
     /** POST /api/assistant/chat  {messages: [{role, content}]} */
     public function chat(Request $request): JsonResponse

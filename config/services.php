@@ -43,7 +43,9 @@ return [
     ],
 
     // AI assistant (Google Gemini, OpenAI-compatible endpoint). Only AI_API_KEY is required.
+    // Switched off for now: set AI_ASSISTANT=true in .env to bring the button, page and API back.
     'ai' => [
+        'enabled' => (bool) env('AI_ASSISTANT', false),
         'key' => env('AI_API_KEY'),
         'url' => env('AI_URL') ?: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
         'model' => env('AI_MODEL') ?: 'gemini-3.1-flash-lite',

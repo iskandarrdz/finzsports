@@ -29,6 +29,7 @@ import Profile from "./pages/user/Profile";
 import Notifications from "./pages/user/Notifications";
 import VerifyEmail from "./pages/user/VerifyEmail";
 import Assistant from "./pages/user/Assistant";
+import { ASSISTANT_ON } from "./features";
 
 // Admin Pages
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -58,7 +59,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/user/dashboard" replace /> },
       { path: "dashboard", element: <UserDashboard /> },
-      { path: "assistant", element: <Assistant /> },
+      { path: "assistant", element: ASSISTANT_ON ? <Assistant /> : <Navigate to="/user/dashboard" replace /> },
       { path: "booking", element: <FacilityBooking /> },
       { path: "booking/confirm", element: <BookingConfirm /> },
       { path: "payment", element: <Payment /> },

@@ -332,6 +332,15 @@ class AssistantTest extends TestCase
         $this->assertStringNotContainsString('test-key', $all);
     }
 
+    public function test_switched_off_the_assistant_is_gone(): void
+    {
+        config(['services.ai.enabled' => false]);
+
+        $this->as($this->aina)->postJson('/api/assistant/chat', ['messages' => [['role' => 'user', 'content' => 'hi']]])->assertNotFound();
+        $this->as($this->aina)->postJson('/api/assistant/confirm', ['token' => fake()->uuid()])->assertNotFound();
+        $this->get('/user/dashboard')->assertOk()->assertDontSee('finz-assistant');
+    }
+
     public function test_without_an_api_key_the_assistant_says_so(): void
     {
         config(['services.ai.key' => null]);

@@ -7,6 +7,9 @@
     <title>{{ isset($title) ? $title.' | ' : '' }}FINZ Sports</title>
     <meta name="description" content="Streamline sports facility bookings and social match creation with an intuitive platform that enhances user engagement and rewards participation." />
     <meta name="robots" content="noindex, nofollow" />
+    @if (config('services.ai.enabled'))
+        <meta name="finz-assistant" content="on" />
+    @endif
     <link rel="icon" type="image/png" href="/images/finz-logo.png" />
     <meta name="theme-color" content="#121216" />
     <meta name="color-scheme" content="light dark" />

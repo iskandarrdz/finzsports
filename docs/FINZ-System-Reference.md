@@ -165,6 +165,8 @@ Match status shown: Open, Full, In Progress, Completed, Cancelled.
 Reward categories: Food & Beverage, Equipment, Merchandise, Court.
 
 ### M9 AI Assistant
+> Switched off for now. Set `AI_ASSISTANT=true` in `.env` to turn it back on.
+
 **Sequence:** Member, Assistant page (speech recognition and speech output), AssistantController, Gemini, FinzActions, Cache, CheckoutService.
 1. POST /api/assistant/chat with the conversation.
 2. Gemini may call list_courts, check_availability, book_court, host_social_match (up to 5 rounds).

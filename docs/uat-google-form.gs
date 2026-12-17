@@ -147,10 +147,7 @@ function buildUatForm() {
   test(form, 'A-4', 'Day mode and Night mode',
     'At the top right, press the sun or moon button to switch between Day mode and Night mode.',
     'The colours change and all text is still easy to read.');
-  test(form, 'A-5', 'AI assistant',
-    'Open "Assistant" and ask, by typing or by voice: "Is there a badminton court free tomorrow at 8pm?"',
-    'The assistant gives a clear answer about availability.');
-  test(form, 'A-6', 'Reset a forgotten password',
+  test(form, 'A-5', 'Reset a forgotten password',
     'Log out, select "Forgot your password?", enter your email, then open the link in the email and set a new password.',
     'The email arrives, and you can sign in with the new password.');
   problem(form);

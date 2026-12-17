@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { t, tr } from "../i18n";
+import { ASSISTANT_ON } from "../features";
 import { isUnverified, needsVerifiedEmail, VERIFY_PAGE } from "../verification";
 import { LanguageToggle } from "../components/LanguageToggle";
 import { ThemeToggle } from "../components/ThemeToggle";
@@ -146,10 +147,12 @@ export default function UserLayout() {
           </div>
 
           <div className="flex items-center gap-0.5 sm:gap-2 md:gap-3 shrink-0">
-            <Link to="/user/assistant" className="btn-3d flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full bg-brand-primary hover:bg-brand-red-dark text-white text-sm font-semibold" aria-label={t("Assistant")}>
-              <Sparkles size={16} />
-              <span className="hidden sm:inline">{t("Assistant")}</span>
-            </Link>
+            {ASSISTANT_ON && (
+              <Link to="/user/assistant" className="btn-3d flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full bg-brand-primary hover:bg-brand-red-dark text-white text-sm font-semibold" aria-label={t("Assistant")}>
+                <Sparkles size={16} />
+                <span className="hidden sm:inline">{t("Assistant")}</span>
+              </Link>
+            )}
             <LanguageToggle />
             <ThemeToggle />
             <Link to="/user/rewards" className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-dark text-white text-sm font-semibold hover:bg-black chip-3d">
