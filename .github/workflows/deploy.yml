@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
+
       - name: Set up SSH
         env:
           SSH_KEY: ${{ secrets.SSH_KEY }}
@@ -28,24 +30,11 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
 
-      # The server pulls main and rebuilds the FINZ containers. If the build fails,
-      # the containers that are already running are left as they are.
+      # The same program the server runs by itself (deploy/self-update.sh); it takes a lock, so the two never clash
       - name: Update the server
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
-        run: |
-          ssh -o ServerAliveInterval=30 "root@$SSH_HOST" bash -s <<'REMOTE'
-          set -euo pipefail
-          cd /srv/apps/iskandar
-
-          # Run git as the folder's owner, so file ownership does not change
-          git_as_owner() { sudo -H -u "$(stat -c %U .)" git "$@"; }
-          git_as_owner fetch origin main
-          git_as_owner reset --hard origin/main
-
-          docker compose up -d --build --wait --wait-timeout 180
-          docker image prune -f --filter label=com.docker.compose.project=iskandar
-          REMOTE
+        run: ssh -o ServerAliveInterval=30 "root@$SSH_HOST" bash -s < deploy/self-update.sh
 
       - name: Check the site is up
         run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null https://finzsports.my/up
