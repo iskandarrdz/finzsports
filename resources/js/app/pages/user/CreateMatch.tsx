@@ -187,7 +187,7 @@ export default function CreateMatch() {
         <Users size={200} className="absolute -right-6 -bottom-10 text-white/[0.06] pointer-events-none" />
       </section>
 
-      <div className="flex flex-col lg:flex-row gap-6">
+      <div className="flex flex-col xl:flex-row gap-6">
         {/* Left: Form */}
         <div className="flex-1 surface-3d bg-white rounded-2xl overflow-hidden">
           <div className="h-1.5 bg-match bar-3d" />
@@ -209,7 +209,7 @@ export default function CreateMatch() {
                 <span className="text-xs text-slate-400">{t("Ideas:")}</span>
                 {TITLE_IDEAS[form.sport].map((idea) => t(idea)).map((idea) => (
                   <button type="button" key={idea} onClick={() => setForm({ ...form, title: idea })}
-                    className="px-2.5 py-1 rounded-full bg-match-soft text-match text-xs font-semibold hover:bg-match hover:text-white transition-colors">{idea}</button>
+                    className="px-3 py-2 lg:px-2.5 lg:py-1 rounded-full bg-match-soft text-match text-xs font-semibold hover:bg-match hover:text-white transition-colors">{idea}</button>
                 ))}
               </div>
             </div>
@@ -320,7 +320,7 @@ export default function CreateMatch() {
             {/* Payment method for the court */}
             <div>
               <Label>{t("Pay for the court with")}</Label>
-              <div className="grid sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {([
                   { key: "card", icon: CreditCard, title: "Card", hint: "Visa / Mastercard via Stripe" },
                   { key: "fpx", icon: Landmark, title: "Online Banking (FPX)", hint: "Pay from your Malaysian bank account" },
@@ -347,7 +347,7 @@ export default function CreateMatch() {
         </div>
 
         {/* Right: Preview card (looks like the lobby card) */}
-        <div className="w-full lg:w-[340px]">
+        <div className="w-full xl:w-[340px]">
           <div className="sticky top-24 space-y-4">
             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">{t("Lobby preview")}</h3>
             <div className="surface-3d lift-3d bg-white rounded-2xl overflow-hidden">

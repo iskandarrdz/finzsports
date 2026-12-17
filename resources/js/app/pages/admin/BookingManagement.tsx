@@ -61,7 +61,7 @@ export default function BookingManagement() {
       {message && <Notice tone={message.ok ? "success" : "error"}>{message.text}</Notice>}
 
       <Panel bodyClassName="">
-        <div className="p-4 border-b border-slate-100 flex flex-col lg:flex-row gap-3 lg:items-center">
+        <div className="p-4 border-b border-slate-100 flex flex-col xl:flex-row gap-3 xl:items-center">
           <div className={seg.track}>
             {WHEN.map((w) => (
               <button key={w.key} onClick={() => setWhen(w.key)}
@@ -72,7 +72,7 @@ export default function BookingManagement() {
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search member, court, BKG- or TXN- ref...")} className={`${inputCls} pl-10`} />
           </div>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className={`${inputCls} lg:w-44`}>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className={`${inputCls} xl:w-44`}>
             <option value="">{t("All statuses")}</option>
             <option value="Confirmed">{t("Confirmed")}</option>
             <option value="Pending">{t("Awaiting payment")}</option>
@@ -83,7 +83,7 @@ export default function BookingManagement() {
 
         {!rows ? <Spinner /> : rows.length === 0 ? <EmptyState icon={CalendarCheck} title={t("No bookings found")}>{t("Try another date range or filter.")}</EmptyState> : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[900px]">
+            <table className="table-cards w-full text-sm md:min-w-[900px]">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wider text-slate-500 bg-slate-50">
                   <th className="px-5 py-3 font-semibold">{t("Booking")}</th>
@@ -101,33 +101,33 @@ export default function BookingManagement() {
                   const Icon = sportIcon(b.sport);
                   return (
                     <tr key={b.id} className={`hover:bg-slate-50/70 border-l-4 ${b.isMatch ? "border-l-match" : "border-l-brand-primary"}`}>
-                      <td className="px-5 py-3">
+                      <td data-label={t("Booking")} className="px-5 py-3">
                         <p className="font-mono text-xs font-semibold text-slate-700">{b.ref}</p>
                         <p className="font-mono text-[11px] text-slate-400">{b.txnID}</p>
                       </td>
-                      <td className="px-5 py-3">
-                        <p className="font-medium text-slate-800 truncate max-w-[200px]">{titleCase(b.member)}</p>
+                      <td data-label={t("Member")} className="px-5 py-3">
+                        <p className="font-medium text-slate-800 md:truncate md:max-w-[200px]">{titleCase(b.member)}</p>
                         <p className="text-xs text-slate-500">@{b.username}</p>
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-label={t("Court")} className="wide px-5 py-3">
                         <span className="flex items-center gap-2 text-slate-700"><Icon size={15} className={`${b.isMatch ? "text-match" : "text-brand-primary"} shrink-0`} /> {b.facility}</span>
-                        <div className="mt-1"><KindTag kind={b.isMatch ? "match" : "court"} label={b.isMatch ? (b.matchTitle ? `${t("Match")} · ${b.matchTitle}` : t("Social Match")) : t("Court")} /></div>
+                        <div className="mt-1"><KindTag className="max-w-full !whitespace-normal md:!whitespace-nowrap" kind={b.isMatch ? "match" : "court"} label={b.isMatch ? (b.matchTitle ? `${t("Match")} · ${b.matchTitle}` : t("Social Match")) : t("Court")} /></div>
                       </td>
-                      <td className="px-5 py-3 whitespace-nowrap">
+                      <td data-label={t("Session")} className="px-5 py-3 whitespace-nowrap">
                         <p className="font-medium text-slate-800">{b.date}</p>
                         <p className="text-xs text-slate-500">{b.time}</p>
                       </td>
-                      <td className="px-5 py-3 text-right font-semibold">{money(b.amount)}</td>
-                      <td className="px-5 py-3"><StatusBadge status={b.paymentStatus} /></td>
-                      <td className="px-5 py-3">
+                      <td data-label={t("Amount")} className="px-5 py-3 text-right font-semibold">{money(b.amount)}</td>
+                      <td data-label={t("Payment")} className="px-5 py-3"><StatusBadge status={b.paymentStatus} /></td>
+                      <td data-label={t("Status")} className="px-5 py-3">
                         <StatusBadge status={b.bookingStatus} />
                         {b.checkedInAt && <p className="text-[11px] text-slate-500 mt-1">✓ {t("In at {time}", { time: b.checkedInAt })}</p>}
                         {b.source === "Counter" && <p className="text-[11px] text-slate-500 mt-1">{t("Walk-in")}</p>}
                       </td>
-                      <td className="px-5 py-3 text-right whitespace-nowrap">
-                        {b.canCheckIn && <button onClick={() => checkIn(b)} className="btn-3d btn-3d-dark inline-flex items-center gap-1 px-2.5 py-1 mr-1 rounded-lg text-xs font-bold bg-brand-dark text-white hover:bg-black"><LogIn size={13} /> {t("Check in")}</button>}
-                        <button onClick={() => setSelected(b)} title={t("Details")} aria-label={t("Details")} className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><Eye size={16} /></button>
-                        {b.canCancel && <button onClick={() => setCancelling(b)} title={t("Cancel booking")} aria-label={t("Cancel booking")} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><XCircle size={16} /></button>}
+                      <td className="wide px-5 py-3 text-right whitespace-nowrap">
+                        {b.canCheckIn && <button onClick={() => checkIn(b)} className="btn-3d btn-3d-dark inline-flex items-center gap-1 px-2.5 py-2 lg:py-1 mr-1 rounded-lg text-xs font-bold bg-brand-dark text-white hover:bg-black"><LogIn size={13} /> {t("Check in")}</button>}
+                        <button onClick={() => setSelected(b)} title={t("Details")} aria-label={t("Details")} className="inline-flex items-center gap-1 p-2 lg:p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><Eye size={16} /> <span className="md:hidden text-xs font-semibold">{t("Details")}</span></button>
+                        {b.canCancel && <button onClick={() => setCancelling(b)} title={t("Cancel booking")} aria-label={t("Cancel booking")} className="inline-flex items-center gap-1 p-2 lg:p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><XCircle size={16} /> <span className="md:hidden text-xs font-semibold">{t("Cancel booking")}</span></button>}
                       </td>
                     </tr>
                   );

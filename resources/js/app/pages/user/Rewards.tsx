@@ -189,7 +189,7 @@ export default function Rewards() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             {visibleCatalog.map((reward) => {
               const Icon = categoryIcon(reward.category);
               const affordable = points >= reward.points;
@@ -238,7 +238,7 @@ export default function Rewards() {
             <p className="font-semibold text-slate-700">{t("No vouchers yet.")}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             {vouchers.map((v) => {
               const Icon = categoryIcon(v.category);
               const active = v.status === "Active";
@@ -294,7 +294,7 @@ export default function Rewards() {
 
       {/* Claim confirmation */}
       {confirming && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 !m-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white modal-3d rounded-3xl max-w-sm w-full overflow-hidden p-6">
             <h3 className="font-display text-3xl font-bold uppercase italic text-brand-dark mb-4 text-center">{t("Claim Reward")}</h3>
 
@@ -336,7 +336,7 @@ export default function Rewards() {
 
       {/* Voucher (show at counter) */}
       {showVoucher && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 !m-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white modal-3d rounded-3xl max-w-sm w-full overflow-hidden">
             <div className="bg-gradient-to-br from-brand-primary to-brand-dark hero-3d p-5 text-white text-center">
               <button onClick={() => setShowVoucher(null)} className="absolute right-4 top-4 text-white/70 hover:text-white" aria-label={t("Close")}><X size={20} /></button>

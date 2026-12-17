@@ -40,7 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::put('/profile', [ProfileController::class, 'update']);
-    Route::put('/profile/locale', [ProfileController::class, 'locale']); // Settings page: language for emails + receipts
+    Route::put('/profile/locale', [ProfileController::class, 'locale']); // EN / BM switch: language for emails + receipts
 
     // Email verification: resend (60 s cooldown per member + at most 6 an hour)
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])->middleware('throttle:6,60,verify-resend');

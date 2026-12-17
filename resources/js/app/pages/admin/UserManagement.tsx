@@ -61,7 +61,7 @@ export default function UserManagement() {
 
         {!users ? <Spinner /> : users.length === 0 ? <EmptyState icon={Users} title={t("No accounts match your search")} /> : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[880px]">
+            <table className="table-cards w-full text-sm md:min-w-[880px]">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wider text-slate-500 bg-slate-50">
                   <th className="px-5 py-3 font-semibold">{t("Member")}</th>
@@ -78,30 +78,31 @@ export default function UserManagement() {
               <tbody className="divide-y divide-slate-100">
                 {users.map((u) => (
                   <tr key={u.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-3">
+                    <td className="wide px-5 py-3">
                       <div className="flex items-center gap-3">
                         <Avatar name={u.name} size="sm" />
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-800 truncate max-w-[220px]">{titleCase(u.name)}</p>
+                          <p className="font-semibold text-slate-800 md:truncate md:max-w-[220px]">{titleCase(u.name)}</p>
                           <p className="text-xs text-slate-500">@{u.username} · {u.ref}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3 text-slate-600">
+                    <td data-label={t("Contact")} className="wide px-5 py-3 text-slate-600">
                       <p className="flex items-center gap-1.5"><Mail size={13} className="text-slate-400" /> {u.email}</p>
                       {u.phone && <p className="flex items-center gap-1.5 text-xs text-slate-500"><Phone size={12} className="text-slate-400" /> {u.phone}</p>}
                     </td>
-                    <td className="px-5 py-3 text-slate-600">{u.unit || <span className="text-slate-400">–</span>}</td>
-                    <td className="px-5 py-3 text-right font-medium">{u.bookings}</td>
-                    <td className="px-5 py-3 text-right font-medium">{money(u.spent)}</td>
-                    <td className="px-5 py-3 text-right"><span className="inline-flex items-center gap-1 font-semibold"><Star size={12} className="text-amber-500 fill-amber-500" />{u.points.toLocaleString()}</span></td>
-                    <td className="px-5 py-3"><StatusBadge status={u.role} label={t(u.role === "Admin" ? "Staff" : "Member")} /></td>
-                    <td className="px-5 py-3 text-slate-500 whitespace-nowrap">{u.joined}</td>
-                    <td className="px-5 py-3 text-right">
+                    <td data-label={t("Unit")} className="px-5 py-3 text-slate-600">{u.unit || <span className="text-slate-400">–</span>}</td>
+                    <td data-label={t("Bookings")} className="px-5 py-3 text-right font-medium">{u.bookings}</td>
+                    <td data-label={t("Spent")} className="px-5 py-3 text-right font-medium">{money(u.spent)}</td>
+                    <td data-label={t("Points")} className="px-5 py-3 text-right"><span className="inline-flex items-center gap-1 font-semibold"><Star size={12} className="text-amber-500 fill-amber-500" />{u.points.toLocaleString()}</span></td>
+                    <td data-label={t("Role")} className="px-5 py-3"><StatusBadge status={u.role} label={t(u.role === "Admin" ? "Staff" : "Member")} /></td>
+                    <td data-label={t("Joined")} className="px-5 py-3 text-slate-500 whitespace-nowrap">{u.joined}</td>
+                    <td className="wide px-5 py-3 text-right">
                       {u.id !== me?.userID && (
                         <button onClick={() => changeRole(u)} title={t(u.role === "Admin" ? "Remove staff access" : "Make staff")}
-                          className="p-2 rounded-lg text-slate-400 hover:text-brand-primary hover:bg-brand-primary/10">
+                          className="inline-flex items-center gap-1.5 p-2 -ml-2 md:ml-0 rounded-lg text-slate-400 hover:text-brand-primary hover:bg-brand-primary/10">
                           {u.role === "Admin" ? <ShieldOff size={16} /> : <ShieldCheck size={16} />}
+                          <span className="md:hidden text-xs font-semibold">{t(u.role === "Admin" ? "Remove staff access" : "Make staff")}</span>
                         </button>
                       )}
                     </td>

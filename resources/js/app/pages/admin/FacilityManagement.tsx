@@ -99,19 +99,19 @@ export default function FacilityManagement() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
         {shown.map((f) => {
           const Icon = sportIcon(f.sport);
           const down = f.status === "Maintenance";
           return (
             <div key={f.id} className={`surface-3d lift-3d relative bg-white rounded-2xl overflow-hidden flex flex-col ${down ? "!border-amber-200" : ""}`}>
               <div className={`h-1.5 bar-3d ${down ? "bg-amber-400" : "bg-brand-primary"}`} />
-              <div className="p-5 flex-1 flex flex-col">
-                <div className="flex items-start justify-between gap-3">
+              <div className="p-4 sm:p-5 flex-1 flex flex-col">
+                <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={`w-12 h-12 rounded-xl text-white chip-3d flex items-center justify-center shrink-0 ${down ? "bg-amber-500" : "bg-brand-dark"}`}><Icon size={22} /></div>
                     <div className="min-w-0">
-                      <p className="font-display text-xl font-bold uppercase leading-tight text-brand-dark truncate" title={f.name}>{f.name}</p>
+                      <p className="font-display text-xl font-bold uppercase leading-tight text-brand-dark line-clamp-3 break-words" title={f.name}>{f.name}</p>
                       <p className="text-xs text-slate-500">{f.ref} · {f.type.replace("_", " ")}</p>
                     </div>
                   </div>
@@ -135,13 +135,13 @@ export default function FacilityManagement() {
                 </p>
 
                 <div className="flex-1" />
-                <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-100">
+                <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-slate-100">
                   <button onClick={() => toggle(f)}
-                    className={`btn-3d inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold ${down ? "btn-3d-dark bg-brand-dark hover:bg-black text-white" : "btn-3d-light bg-amber-50 text-amber-800"}`}>
+                    className={`btn-3d inline-flex items-center gap-1.5 px-3 py-2 lg:py-1.5 rounded-lg text-xs font-bold ${down ? "btn-3d-dark bg-brand-dark hover:bg-black text-white" : "btn-3d-light bg-amber-50 text-amber-800"}`}>
                     {down ? <><CheckCircle2 size={14} /> {t("Reopen")}</> : <><Wrench size={14} /> {t("Maintenance")}</>}
                   </button>
-                  <button onClick={() => setEditing(f)} className="btn-3d btn-3d-light ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700"><Pencil size={14} /> {t("Edit")}</button>
-                  <button onClick={() => remove(f)} title={t("Delete court")} aria-label={t("Delete {name}?", { name: f.name })} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
+                  <button onClick={() => setEditing(f)} className="btn-3d btn-3d-light ml-auto inline-flex items-center gap-1.5 px-3 py-2 lg:py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700"><Pencil size={14} /> {t("Edit")}</button>
+                  <button onClick={() => remove(f)} title={t("Delete court")} aria-label={t("Delete {name}?", { name: f.name })} className="p-2 lg:p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
                 </div>
               </div>
             </div>
@@ -215,7 +215,7 @@ function FacilityForm({ facility, types, locations, onClose, onSaved }: { facili
         <Field label={t("Court name")} error={errors.facilityName}>
           <input autoFocus required minLength={3} maxLength={80} value={form.facilityName} onChange={(e) => set("facilityName", e.target.value)} className={inputCls} placeholder={t("e.g. {example}", { example: "Badminton Court 13" })} />
         </Field>
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label={t("Court type")} error={errors.facilityType} hint={t(facility && facility.upcomingBookings > 0 ? "Locked while it has upcoming bookings." : "Sets the sport and price list.")}>
             <select value={form.facilityType} onChange={(e) => changeType(e.target.value)} disabled={!!facility && facility.upcomingBookings > 0} className={inputCls}>
               {types.map((ct) => <option key={ct.type} value={ct.type}>{t(ct.label)}</option>)}

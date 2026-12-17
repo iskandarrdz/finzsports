@@ -87,7 +87,7 @@ export default function Register() {
         <form className="space-y-4" onSubmit={handleSubmit}>
           {error && <Notice tone="error">{error}</Notice>}
 
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {fields.map((f) => (
               <label key={f.name} className={`block ${f.half ? "" : "sm:col-span-2"}`}>
                 <span className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">{f.label}</span>

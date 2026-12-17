@@ -95,8 +95,8 @@ export default function MatchDetails() {
   const SportIcon = sportIcon(match?.sport);
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white modal-3d rounded-3xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 !m-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50">
+      <div className="bg-white modal-3d rounded-3xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90dvh]">
 
         {loading ? (
           <div className="p-12 text-center text-slate-500">{t("Loading match...")}</div>
@@ -109,16 +109,16 @@ export default function MatchDetails() {
         ) : (
           <>
             {/* Header */}
-            <div className="bg-speed-match hero-3d p-6 md:p-8 text-white">
+            <div className="bg-speed-match hero-3d shrink-0 p-5 sm:p-6 md:p-8 text-white">
               <button onClick={close} className="absolute right-4 top-4 text-white/70 hover:text-white z-20" aria-label={t("Close")}><X size={22} /></button>
               <SportIcon size={150} className="absolute -bottom-8 right-24 text-white/[0.07] pointer-events-none" />
               <div>
                 <div className="flex flex-wrap gap-2 items-center mb-4 pr-8">
                   <KindTag kind="match" solid label={`${t("Social Match")} · ${t(match.sport)}`} />
-                  <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${levelBadge(match.level)}`}>{t(match.level)}</span>
+                  <span className="rounded-md bg-white"><span className={`inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold ${levelBadge(match.level)}`}>{t(match.level)}</span></span>
                   <span className="rounded-full bg-white"><StatusBadge status={match.status} /></span>
                 </div>
-                <h2 className="font-display text-4xl md:text-5xl font-bold uppercase italic leading-none mb-2 break-words num-3d-light">{match.title}</h2>
+                <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold uppercase italic leading-none mb-2 break-words num-3d-light">{match.title}</h2>
                 <p className="text-white/75">
                   {t("Hosted by")} <span className="text-white font-medium">{match.isHost ? t("You") : titleCase(match.host)}</span>
                 </p>
@@ -126,7 +126,7 @@ export default function MatchDetails() {
             </div>
 
             {/* Content */}
-            <div className="p-6 md:p-8 overflow-y-auto flex-1 app-canvas space-y-6">
+            <div className="p-4 sm:p-6 md:p-8 overflow-y-auto flex-1 app-canvas space-y-6">
               {notice && <Notice tone="success">{notice}</Notice>}
               {error && <Notice tone="error">{error}</Notice>}
 
@@ -207,22 +207,22 @@ export default function MatchDetails() {
             </div>
 
             {/* Footer */}
-            <div className="p-5 border-t border-slate-100 bg-white flex flex-wrap justify-end gap-3">
-              <button onClick={close} className="btn-3d btn-3d-light px-6 py-2.5 border border-slate-200 bg-white text-slate-600 rounded-xl font-medium">
+            <div className="p-4 sm:p-5 shrink-0 border-t border-slate-100 bg-white flex flex-wrap justify-end gap-3">
+              <button onClick={close} className="btn-3d btn-3d-light px-4 sm:px-6 py-2.5 border border-slate-200 bg-white text-slate-600 rounded-xl font-medium">
                 {t("Back")}
               </button>
               {canCancel && (
-                <button onClick={() => act("cancel")} disabled={busy} className="btn-3d btn-3d-light px-6 py-2.5 border border-red-200 bg-white text-red-600 rounded-xl font-bold">
+                <button onClick={() => act("cancel")} disabled={busy} className="btn-3d btn-3d-light px-4 sm:px-6 py-2.5 border border-red-200 bg-white text-red-600 rounded-xl font-bold">
                   {busy ? t("Cancelling...") : t("Cancel Match")}
                 </button>
               )}
               {canLeave && (
-                <button onClick={() => act("leave")} disabled={busy} className="btn-3d btn-3d-light px-6 py-2.5 border border-red-200 bg-white text-red-600 rounded-xl font-bold">
+                <button onClick={() => act("leave")} disabled={busy} className="btn-3d btn-3d-light px-4 sm:px-6 py-2.5 border border-red-200 bg-white text-red-600 rounded-xl font-bold">
                   {busy ? t("Leaving...") : t("Leave Match")}
                 </button>
               )}
               {canJoin && (
-                <button onClick={() => act("join")} disabled={busy} className="btn-3d btn-3d-match px-8 py-2.5 bg-match hover:bg-match-dark text-white rounded-xl font-bold">
+                <button onClick={() => act("join")} disabled={busy} className="btn-3d btn-3d-match px-5 sm:px-8 py-2.5 bg-match hover:bg-match-dark text-white rounded-xl font-bold">
                   {busy ? t("Joining...") : t("Confirm Join")}
                 </button>
               )}

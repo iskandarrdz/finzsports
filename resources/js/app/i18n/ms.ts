@@ -117,19 +117,12 @@ export const ms: Record<string, string> = {
   "Court": "Gelanggang",
   "Courts": "Gelanggang",
 
-  // ---------- Theme & settings ----------
+  // ---------- Theme & language ----------
   "Switch to day mode": "Tukar ke mod siang",
   "Switch to night mode": "Tukar ke mod malam",
   "Day mode": "Mod siang",
   "Night mode": "Mod malam",
-  "Settings": "Tetapan",
-  "Preferences": "Pilihan",
-  "Choose how FINZ Sports looks and which language it uses.": "Pilih rupa FINZ Sports dan bahasa yang digunakan.",
   "Language": "Bahasa",
-  "Used on every page, and in the emails and PDF receipts we send you.": "Digunakan pada setiap halaman, serta dalam e-mel dan resit PDF yang kami hantar kepada anda.",
-  "Appearance": "Paparan",
-  "Light background, best in daylight.": "Latar cerah, paling sesuai pada waktu siang.",
-  "Dark background, easier on the eyes at night.": "Latar gelap, lebih selesa untuk mata pada waktu malam.",
 
   // ---------- Navigation & layouts ----------
   "Dashboard": "Papan Pemuka",

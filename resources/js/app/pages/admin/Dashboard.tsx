@@ -50,8 +50,8 @@ export default function AdminDashboard() {
       <PageHeader title={t("Overview")}
         actions={<Link to="/admin/dashboard/vouchers" className={btn.primary}><ScanLine size={16} /> {t("Voucher Counter")}</Link>} />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard tone="dark" label={t("Revenue this month")} icon={Wallet} value={<span className="text-3xl">{money(stats.revenueThisMonth)}</span>}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard tone="dark" label={t("Revenue this month")} icon={Wallet} value={<span className="text-2xl sm:text-3xl">{money(stats.revenueThisMonth)}</span>}
           hint={<Trend now={stats.revenueThisMonth} before={stats.revenueLastMonth} />} />
         <StatCard label={t("Bookings this month")} icon={CalendarCheck} value={stats.bookingsThisMonth} hint={<Trend now={stats.bookingsThisMonth} before={stats.bookingsLastMonth} />} />
         <StatCard label={t("Members")} icon={Users} value={stats.members} hint={t("{n} joined this month", { n: stats.newMembers })} />
@@ -75,7 +75,7 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <Panel title={t("Revenue")} icon={Wallet} action={<span className="text-sm text-slate-500">{t("All-time {amount}", { amount: money(stats.revenueTotal) })}</span>}>
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
@@ -105,22 +105,22 @@ export default function AdminDashboard() {
         </Panel>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Panel title={`${t("Today")} · ${today.date}`} icon={Clock} className="lg:col-span-2" bodyClassName=""
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <Panel title={`${t("Today")} · ${today.date}`} icon={Clock} className="xl:col-span-2" bodyClassName=""
           action={<Link to="/admin/dashboard/bookings" className="text-sm font-semibold text-brand-primary">{t("All bookings →")}</Link>}>
           {today.bookings.length === 0 ? <EmptyState icon={CalendarCheck} title={t("No bookings on today's schedule")} /> : (
             <ul className="divide-y divide-slate-100">
               {today.bookings.map((b) => {
                 const Icon = sportIcon(b.sport);
                 return (
-                  <li key={b.id} className="flex items-center gap-4 px-5 py-3">
-                    <span className="font-display text-lg font-bold text-brand-dark w-28 shrink-0">{b.time}</span>
-                    <div className={`w-9 h-9 rounded-lg text-white chip-3d flex items-center justify-center shrink-0 ${b.isMatch ? "bg-match" : "bg-brand-primary"}`}><Icon size={16} /></div>
+                  <li key={b.id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 sm:gap-x-4 gap-y-2 px-4 sm:px-5 py-3">
+                    <span className="font-display text-lg font-bold text-brand-dark w-[4.5rem] sm:w-28 shrink-0 leading-tight">{b.time}</span>
+                    <div className={`hidden sm:flex w-9 h-9 rounded-lg text-white chip-3d items-center justify-center shrink-0 ${b.isMatch ? "bg-match" : "bg-brand-primary"}`}><Icon size={16} /></div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-slate-800 truncate">{b.facility}{b.isMatch && <KindTag kind="match" label={t("Match")} className="ml-2" />}</p>
+                      <p className="font-semibold text-slate-800 break-words sm:truncate">{b.facility}{b.isMatch && <KindTag kind="match" label={t("Match")} className="ml-2" />}</p>
                       <p className="text-sm text-slate-500 truncate">{titleCase(b.member)}</p>
                     </div>
-                    <StatusBadge status={b.bookingStatus} />
+                    <div className="w-full sm:w-auto pl-[84px] sm:pl-0"><StatusBadge status={b.bookingStatus} /></div>
                   </li>
                 );
               })}
@@ -149,7 +149,7 @@ export default function AdminDashboard() {
       </div>
 
       <Panel title={t("Latest Bookings")} icon={CalendarCheck} bodyClassName="overflow-x-auto">
-        <table className="w-full text-sm min-w-[720px]">
+        <table className="table-cards w-full text-sm md:min-w-[720px]">
           <thead>
             <tr className="text-left text-xs uppercase tracking-wider text-slate-500 bg-slate-50">
               <th className="px-5 py-3 font-semibold">{t("Ref")}</th><th className="px-5 py-3 font-semibold">{t("Member")}</th><th className="px-5 py-3 font-semibold">{t("Court")}</th>
@@ -159,12 +159,12 @@ export default function AdminDashboard() {
           <tbody className="divide-y divide-slate-100">
             {recent.map((b) => (
               <tr key={b.id} className="hover:bg-slate-50/70">
-                <td className="px-5 py-3 font-mono text-xs text-slate-500">{b.ref}</td>
-                <td className="px-5 py-3 font-medium text-slate-800">{titleCase(b.member)}</td>
-                <td className="px-5 py-3 text-slate-600">{b.facility}</td>
-                <td className="px-5 py-3 text-slate-600">{b.date} · {b.time}</td>
-                <td className="px-5 py-3 text-right font-semibold">{money(b.amount)}</td>
-                <td className="px-5 py-3"><StatusBadge status={b.paymentStatus === "Paid" ? b.bookingStatus : b.paymentStatus} /></td>
+                <td data-label={t("Ref")} className="px-5 py-3 font-mono text-xs text-slate-500">{b.ref}</td>
+                <td data-label={t("Member")} className="px-5 py-3 font-medium text-slate-800">{titleCase(b.member)}</td>
+                <td data-label={t("Court")} className="px-5 py-3 text-slate-600">{b.facility}</td>
+                <td data-label={t("Session")} className="px-5 py-3 text-slate-600">{b.date} · {b.time}</td>
+                <td data-label={t("Amount")} className="px-5 py-3 text-right font-semibold">{money(b.amount)}</td>
+                <td data-label={t("Status")} className="px-5 py-3"><StatusBadge status={b.paymentStatus === "Paid" ? b.bookingStatus : b.paymentStatus} /></td>
               </tr>
             ))}
           </tbody>

@@ -88,7 +88,7 @@ export default function MyBookings() {
           <p className="font-display text-2xl font-bold uppercase italic">{t("Receipts")}</p>
           <span className="font-display text-2xl font-bold text-white/50">{paidCount}</span>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button disabled={!paidCount || !!busy} onClick={() => getReceipt(null, "print")}
             className={`${btn.glass} px-4 text-sm disabled:opacity-50`}>
             {busy === "all:print" ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />} {t("Print all")}
@@ -102,7 +102,7 @@ export default function MyBookings() {
       {receiptError && <Notice tone="error">{receiptError}</Notice>}
 
       {/* Legend / type filter */}
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {(["Court", "Match"] as const).map((kind) => {
           const k = KIND[kind === "Court" ? "court" : "match"];
           const active = type === kind;
@@ -154,37 +154,40 @@ export default function MyBookings() {
                         <KindTag kind={isMatch ? "match" : "court"} />
                         <span className="font-mono text-[11px] text-slate-400">{b.id}</span>
                       </div>
-                      <p className="font-semibold text-slate-800 mt-1 truncate">
+                      <p className="font-semibold text-slate-800 mt-1 break-words sm:truncate">
                         {isMatch && b.matchID
                           ? <><Link to={`/user/matches/${b.matchID}`} className="font-display text-lg uppercase italic text-match hover:underline">{b.matchTitle}</Link> <span className="text-slate-400 font-normal">· {b.facility}</span></>
                           : b.facility}
                       </p>
-                      <p className="text-sm text-slate-500 flex items-center gap-1.5"><Clock size={13} /> {b.date} · {b.time}</p>
+                      <p className="text-sm text-slate-500 flex items-center gap-1.5"><Clock size={13} className="shrink-0" /> {b.date} · {b.time}</p>
                       {b.cancelReason && <p className="text-xs text-red-700 mt-1">{t("Cancelled by the sport centre: {reason}", { reason: b.cancelReason })}</p>}
                     </div>
-                    <div className="text-right shrink-0 space-y-1">
-                      <p className="font-display text-xl font-bold text-brand-dark num-3d">{money(b.amount)}</p>
-                      <StatusBadge status={b.status} label={b.status === "Pending" ? t("Awaiting payment") : undefined} />
-                    </div>
-                    <div className="flex sm:flex-col gap-1 shrink-0 w-[76px] justify-end">
-                      {b.txnID && HAS_RECEIPT.includes(b.status) ? (
-                        <>
-                          <button onClick={() => getReceipt(b.txnID, "download")} disabled={!!busy} title={t("Download receipt (PDF)")}
-                            className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-primary hover:bg-brand-primary/10 disabled:opacity-50">
-                            {busy === `${b.txnID}:download` ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} PDF
-                          </button>
-                          <button onClick={() => getReceipt(b.txnID, "print")} disabled={!!busy} title={t("Print receipt")}
-                            className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-dark hover:bg-slate-100 disabled:opacity-50">
-                            {busy === `${b.txnID}:print` ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} {t("Print")}
-                          </button>
-                        </>
-                      ) : isMatch && b.matchID ? (
-                        <Link to={`/user/matches/${b.matchID}`} className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-match hover:bg-match-soft">{t("View")} <ArrowRight size={13} /></Link>
-                      ) : null}
+                    {/* On phones the price, status and receipt buttons get their own line */}
+                    <div className="w-full sm:w-auto pl-[60px] sm:pl-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                      <div className="flex items-center gap-3 sm:block sm:text-right shrink-0 sm:space-y-1">
+                        <p className="font-display text-xl font-bold text-brand-dark num-3d">{money(b.amount)}</p>
+                        <StatusBadge status={b.status} label={b.status === "Pending" ? t("Awaiting payment") : undefined} />
+                      </div>
+                      <div className="flex sm:flex-col gap-1 shrink-0 sm:w-[76px] justify-end">
+                        {b.txnID && HAS_RECEIPT.includes(b.status) ? (
+                          <>
+                            <button onClick={() => getReceipt(b.txnID, "download")} disabled={!!busy} title={t("Download receipt (PDF)")}
+                              className="inline-flex items-center justify-center gap-1 px-2 py-2 lg:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-primary hover:bg-brand-primary/10 disabled:opacity-50">
+                              {busy === `${b.txnID}:download` ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} PDF
+                            </button>
+                            <button onClick={() => getReceipt(b.txnID, "print")} disabled={!!busy} title={t("Print receipt")}
+                              className="inline-flex items-center justify-center gap-1 px-2 py-2 lg:py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-dark hover:bg-slate-100 disabled:opacity-50">
+                              {busy === `${b.txnID}:print` ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} {t("Print")}
+                            </button>
+                          </>
+                        ) : isMatch && b.matchID ? (
+                          <Link to={`/user/matches/${b.matchID}`} className="inline-flex items-center justify-center gap-1 px-2 py-2 lg:py-1 rounded-lg text-xs font-semibold text-match hover:bg-match-soft">{t("View")} <ArrowRight size={13} /></Link>
+                        ) : null}
+                      </div>
                     </div>
                   </>
                 );
-                const cls = `flex items-center gap-4 px-5 py-4 border-l-4 ${isMatch ? "border-l-match hover:bg-match-soft/40" : "border-l-brand-primary hover:bg-slate-50"} transition-colors`;
+                const cls = `flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-x-3 sm:gap-x-4 gap-y-2 px-4 sm:px-5 py-4 border-l-4 ${isMatch ? "border-l-match hover:bg-match-soft/40" : "border-l-brand-primary hover:bg-slate-50"} transition-colors`;
                 return <li key={b.id} className={cls}>{body}</li>;
               })}
             </ul>

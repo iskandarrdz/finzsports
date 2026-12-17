@@ -50,7 +50,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     protected $appends = ['emailVerified', 'googleLinked'];
 
-    /** Language for this member's emails and receipts: "en" or "ms" (Settings page, `locale` field). */
+    /** Language for this member's emails and receipts: "en" or "ms" (EN / BM switch, `locale` field). */
     public function preferredLocale(): string
     {
         return in_array($this->locale, ['en', 'ms'], true) ? $this->locale : config('app.locale', 'en');

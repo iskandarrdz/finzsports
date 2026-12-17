@@ -115,7 +115,7 @@ export default function Payment() {
         {/* Payment method */}
         <div>
           <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">{t("Payment method")}</div>
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {([
               { key: "card", icon: CreditCard, title: "Card", hint: "Visa / Mastercard via Stripe" },
               { key: "fpx", icon: Landmark, title: "Online Banking (FPX)", hint: "Pay from your Malaysian bank account" },

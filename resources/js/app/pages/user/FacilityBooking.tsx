@@ -195,7 +195,7 @@ export default function FacilityBooking() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
             {courts.map((c) => {
               const isAvailable = c.status === "Available";
               const isSelected = selectedIds.includes(c.facilityID);
@@ -234,7 +234,7 @@ export default function FacilityBooking() {
 
       {/* Unavailable court info */}
       {infoCourt && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 !m-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-white modal-3d p-8 rounded-3xl max-w-sm w-full text-center">
             <div className="mx-auto mb-4 w-16 h-16 rounded-2xl bg-brand-primary text-white chip-3d flex items-center justify-center"><Info size={30} /></div>
             <h3 className="font-bold text-xl mb-2">{infoCourt.facilityName}</h3>
@@ -250,8 +250,8 @@ export default function FacilityBooking() {
 
       {/* Confirmation Modal */}
       {showConfirm && selectedCourts.length > 0 && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white modal-3d rounded-3xl max-w-lg w-full overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 !m-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white modal-3d rounded-3xl max-w-lg w-full overflow-hidden max-h-[90dvh] flex flex-col">
             <div className="bg-speed hero-3d p-6 text-white text-center">
               <button onClick={() => setShowConfirm(false)} className="absolute right-4 top-4 text-white/80 hover:text-white"><X size={20} /></button>
               <h3 className="font-display text-3xl font-bold uppercase italic">{t("Court Booking")}</h3>

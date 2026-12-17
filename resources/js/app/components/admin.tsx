@@ -18,8 +18,8 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`bg-white modal-3d w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"} max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden`}>
+    <div className="fixed inset-0 !m-0 z-[90] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`bg-white modal-3d w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"} max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden`}>
         <div className="h-1.5 bg-gradient-to-r from-brand-primary via-brand-primary to-brand-dark shrink-0" />
         <header className="flex items-start justify-between gap-4 px-6 pt-5 pb-3 shrink-0">
           <div>
@@ -209,7 +209,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
 
       <Field label={t("Courts")}>
         {courts === null ? <Spinner label={t("Checking availability...")} /> : (
-          <div className="grid sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {courts.map((c) => {
               const free = c.status === "Available";
               const on = picked.includes(c.facilityID);
@@ -231,7 +231,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
         )}
       </Field>
 
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={t("Payment method")}>
           <select value={method} onChange={(e) => setMethod(e.target.value)} className={inputCls}>
             {METHODS.map((m) => <option key={m} value={m}>{t(m)}</option>)}

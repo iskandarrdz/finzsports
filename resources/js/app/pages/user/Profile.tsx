@@ -145,39 +145,39 @@ export default function Profile() {
         </div>
 
         {/* Quick stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 pt-0">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 p-4 pt-0">
           {[
             { label: t("Points"), value: (summary?.user.points ?? user.rewardPoints ?? 0).toLocaleString(), icon: Star },
             { label: t("Hours played"), value: summary?.stats.hoursPlayed ?? "–", icon: Flame },
             { label: t("Matches"), value: summary?.stats.matchesPlayed ?? "–", icon: Users },
             { label: t("Total spent"), value: summary ? money(summary.stats.totalSpent) : "–", icon: Wallet },
           ].map((s) => (
-            <div key={s.label} className="px-4 py-3 rounded-2xl bg-slate-100 inset-3d flex items-center gap-3">
-              <span className="w-10 h-10 rounded-xl bg-brand-primary text-white chip-3d flex items-center justify-center shrink-0"><s.icon size={18} /></span>
-              <div>
+            <div key={s.label} className="min-w-0 px-4 py-3 rounded-2xl bg-slate-100 inset-3d flex items-center gap-3">
+              <span className="hidden sm:flex w-10 h-10 rounded-xl bg-brand-primary text-white chip-3d items-center justify-center shrink-0"><s.icon size={18} /></span>
+              <div className="min-w-0">
                 <p className="font-display text-2xl font-bold text-brand-dark leading-none num-3d">{s.value}</p>
-                <p className="text-xs uppercase tracking-wider text-slate-500 mt-1">{s.label}</p>
+                <p className="text-[11px] sm:text-xs uppercase sm:tracking-wider text-slate-500 mt-1">{s.label}</p>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Personal info: view or edit */}
-        <Panel title={t("Personal Information")} icon={User} className="lg:col-span-2"
+        <Panel title={t("Personal Information")} icon={User} className="xl:col-span-2"
           action={editing ? <button onClick={() => setEditing(false)} className="text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1"><X size={14} /> {t("Cancel")}</button>
             : <button onClick={startEdit} className="text-sm font-semibold text-brand-primary flex items-center gap-1"><Pencil size={14} /> {t("Edit")}</button>}>
           {!editing ? (
             <div className="space-y-4">
               <Alert s={status} />
-              <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-5">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
                 {info.map((f) => (
                   <div key={f.label} className="flex items-start gap-3">
                     <div className="w-9 h-9 rounded-xl bg-slate-100 inset-3d text-slate-500 flex items-center justify-center shrink-0"><f.icon size={16} /></div>
                     <div className="min-w-0">
                       <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">{f.label}</dt>
-                      <dd className={`text-sm mt-0.5 break-words ${f.value ? "font-medium text-slate-800" : "text-slate-400 italic"}`}>{f.value || t("Not set")}</dd>
+                      <dd className={`text-sm mt-0.5 [overflow-wrap:anywhere] ${f.value ? "font-medium text-slate-800" : "text-slate-400 italic"}`}>{f.value || t("Not set")}</dd>
                     </div>
                   </div>
                 ))}
@@ -186,7 +186,7 @@ export default function Profile() {
           ) : (
             <form onSubmit={saveDetails} className="space-y-5">
               <Alert s={status} />
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label={t("Full name")} icon={User}>
                   <input required value={form.userFullName} onChange={(e) => setForm({ ...form, userFullName: e.target.value })} className={`${inputCls} pl-10`} />
                 </Field>
@@ -232,7 +232,7 @@ export default function Profile() {
               <Alert s={pwStatus} />
               <Field label={t("New password")} icon={Lock}>
                 <input type={showPw ? "text" : "password"} value={pw.password} onChange={(e) => setPw({ ...pw, password: e.target.value })} placeholder={t("At least 6 characters")} className={`${inputCls} pl-10 pr-10`} />
-                <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label={t("Show password")}>
+                <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600" aria-label={t("Show password")}>
                   {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </Field>

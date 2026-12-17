@@ -41,7 +41,7 @@ export function useConfirm(): [(steps: ConfirmStep | ConfirmStep[]) => Promise<b
   const isLast = steps ? index === steps.length - 1 : true;
 
   const dialog = step ? (
-    <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 !m-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="bg-white modal-3d rounded-3xl max-w-md w-full overflow-hidden">
         <div className={`h-1.5 ${step.tone === "danger" ? "bg-red-600" : "bg-gradient-to-r from-brand-primary via-brand-primary to-brand-dark"}`} />
         <div className="p-6">

@@ -92,7 +92,7 @@ Each module gives the **Sequence** (participants and messages) and the **Activit
 **Sequence:** Member, React App, ProfileController, User, MongoDB.
 1. PUT /api/profile (full name, username, email, phone, resident unit, optional new password).
 2. Validate, save. If the email changed, clear verification and send a new verification email.
-3. PUT /api/profile/locale saves "en" or "ms" for emails and receipts.
+3. PUT /api/profile/locale saves "en" or "ms" for emails and receipts. The EN / BM switch and the day / night button are in the header of every page, the login page included (there is no separate Settings page).
 
 **Activity:** Edit details → valid? no: show errors → email changed? yes: mark unverified, send email → save → show success → End.
 
@@ -310,7 +310,7 @@ AuthController, GoogleAuthController, EmailVerificationController, ProfileContro
 1. Start → open website.
 2. Signed in? No → Register / Login / Google → success? No → back to login.
 3. Role Admin? 
-   - Yes → Admin menu: Overview, Users, Facilities, Pricing, Bookings, Schedule, Voucher Counter, Settings.
-   - No → Member menu: Dashboard, Book Court, Matches, My Bookings, Rewards, Assistant, Notifications, Profile, Settings.
+   - Yes → Admin menu: Overview, Users, Facilities, Pricing, Bookings, Schedule, Voucher Counter.
+   - No → Member menu: Dashboard, Book Court, Matches, My Bookings, Rewards, Assistant, Notifications, Profile.
 4. Booking or hosting → email verified? No → verify email. Yes → choose slot → court available? No → choose again. Yes → pay → paid? No → release court. Yes → confirm, award points, email receipt → send reminders → check-in at counter.
 5. Logout → End.

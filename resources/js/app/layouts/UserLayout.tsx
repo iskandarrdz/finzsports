@@ -13,11 +13,11 @@ import {
   Plus,
   Star,
   MailWarning,
-  Settings,
   Sparkles,
 } from "lucide-react";
 import { t, tr } from "../i18n";
 import { isUnverified, needsVerifiedEmail, VERIFY_PAGE } from "../verification";
+import { LanguageToggle } from "../components/LanguageToggle";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useEffect, useState } from "react";
 import { apiFetch } from "../api";
@@ -35,7 +35,6 @@ const NAV = [
   { name: "Rewards", path: "/user/rewards", icon: Gift },
   { name: "Notifications", path: "/user/notifications", icon: Bell },
   { name: "My Profile", path: "/user/profile", icon: UserCircle },
-  { name: "Settings", path: "/user/settings", icon: Settings },
 ];
 
 export default function UserLayout() {
@@ -72,13 +71,13 @@ export default function UserLayout() {
   const current = NAV.find((n) => location.pathname.startsWith(n.path)) ?? (location.pathname === VERIFY_PAGE ? { name: "Verify Email" } : location.pathname === "/user/assistant" ? { name: "Assistant" } : undefined);
 
   return (
-    <div className="flex h-screen app-canvas overflow-hidden font-sans text-slate-900">
-      {mobileMenuOpen && <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden" onClick={() => setMobileMenuOpen(false)} />}
+    <div className="flex h-dvh app-canvas overflow-hidden font-sans text-slate-900">
+      {mobileMenuOpen && <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden" onClick={() => setMobileMenuOpen(false)} />}
 
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-72 h-screen shrink-0 overflow-hidden bg-carbon sidebar-3d text-slate-300 flex flex-col transform transition-transform duration-300 md:relative md:translate-x-0 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] h-dvh shrink-0 overflow-hidden bg-carbon sidebar-3d text-slate-300 flex flex-col transform transition-transform duration-300 lg:relative lg:translate-x-0 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="relative px-6 pt-4 pb-3 border-b border-white/10 shrink-0">
-          <button className="md:hidden absolute right-4 top-4 text-slate-400 hover:text-white" onClick={() => setMobileMenuOpen(false)} aria-label={t("Close menu")}>
+          <button className="lg:hidden absolute right-3 top-3 p-2 text-slate-400 hover:text-white" onClick={() => setMobileMenuOpen(false)} aria-label={t("Close menu")}>
             <X size={20} />
           </button>
           <Link to="/user/dashboard"><Logo variant="light" className="h-16 mx-auto" /></Link>
@@ -90,8 +89,8 @@ export default function UserLayout() {
           </Link>
         </div>
 
-        {/* Static menu: sized to fit the screen, never scrolls */}
-        <nav className="flex-1 min-h-0 overflow-hidden py-4 px-3 space-y-1">
+        {/* Fits most screens; scrolls on short ones (a phone on its side) */}
+        <nav className="flex-1 min-h-0 overflow-y-auto py-4 px-3 space-y-1">
           {NAV.map((item) => {
             const Icon = item.icon;
             return (
@@ -137,20 +136,21 @@ export default function UserLayout() {
 
       {/* Main */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 bg-white/80 backdrop-blur-xl header-3d flex items-center justify-between px-4 md:px-8 shrink-0 z-30">
-          <div className="flex items-center gap-3">
-            <button className="md:hidden p-2 -ml-2 text-brand-dark hover:bg-slate-100 rounded-lg" onClick={() => setMobileMenuOpen(true)} aria-label={t("Open menu")}>
+        <header className="h-16 bg-white/80 backdrop-blur-xl header-3d flex items-center justify-between gap-2 px-3 sm:px-4 md:px-8 shrink-0 z-30">
+          <div className="flex items-center gap-1 sm:gap-3 min-w-0">
+            <button className="lg:hidden shrink-0 p-2 -ml-2 text-brand-dark hover:bg-slate-100 rounded-lg" onClick={() => setMobileMenuOpen(true)} aria-label={t("Open menu")}>
               <Menu size={22} />
             </button>
-            <Logo className="h-9 md:hidden" />
-            <h1 className="hidden md:block font-display text-2xl font-bold uppercase italic text-brand-dark leading-tight">{current ? t(current.name) : "FINZ Sports"}</h1>
+            <Logo className="h-8 sm:h-9 shrink-0 lg:hidden" />
+            <h1 className="hidden lg:block font-display text-2xl font-bold uppercase italic text-brand-dark leading-tight">{current ? t(current.name) : "FINZ Sports"}</h1>
           </div>
 
-          <div className="flex items-center gap-2 md:gap-3">
+          <div className="flex items-center gap-0.5 sm:gap-2 md:gap-3 shrink-0">
             <Link to="/user/assistant" className="btn-3d flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full bg-brand-primary hover:bg-brand-red-dark text-white text-sm font-semibold" aria-label={t("Assistant")}>
               <Sparkles size={16} />
               <span className="hidden sm:inline">{t("Assistant")}</span>
             </Link>
+            <LanguageToggle />
             <ThemeToggle />
             <Link to="/user/rewards" className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-dark text-white text-sm font-semibold hover:bg-black chip-3d">
               <Star size={14} className="text-amber-400 fill-amber-400" />
@@ -164,9 +164,9 @@ export default function UserLayout() {
                 </span>
               )}
             </Link>
-            <Link to="/user/profile" className="flex items-center gap-2 pl-2 md:pl-3 md:border-l border-slate-200">
+            <Link to="/user/profile" className="hidden sm:flex items-center gap-2 pl-2 md:pl-3 md:border-l border-slate-200">
               <Avatar name={user?.userFullName} size="sm" />
-              <span className="hidden lg:block text-sm font-semibold text-slate-700 max-w-[160px] truncate">{titleCase(user?.userFullName).split(" ").slice(0, 2).join(" ")}</span>
+              <span className="hidden xl:block text-sm font-semibold text-slate-700 max-w-[160px] truncate">{titleCase(user?.userFullName).split(" ").slice(0, 2).join(" ")}</span>
             </Link>
           </div>
         </header>

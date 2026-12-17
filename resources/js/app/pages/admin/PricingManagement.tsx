@@ -67,28 +67,28 @@ export default function PricingManagement() {
 
   const editorRow = (group: string, rule?: Rule) => editing && (
     <tr className="bg-slate-100 inset-3d">
-      <td className="px-5 py-2">
-        <div className="flex items-center gap-2">
-          <select value={editing.draft.start} onChange={(e) => setDraft({ start: Number(e.target.value) })} className={`${inputCls} !py-1.5 w-32`}>
+      <td className="pl-4 sm:pl-5 pr-1 py-2">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+          <select value={editing.draft.start} onChange={(e) => setDraft({ start: Number(e.target.value) })} className={`${inputCls} !py-1.5 !px-2 sm:!px-3.5 !w-[5.75rem] sm:!w-32`}>
             {starts.map((h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
           </select>
-          <span className="text-slate-400">–</span>
-          <select value={editing.draft.end} onChange={(e) => setDraft({ end: Number(e.target.value) })} className={`${inputCls} !py-1.5 w-32`}>
+          <span className="hidden sm:inline text-slate-400">–</span>
+          <select value={editing.draft.end} onChange={(e) => setDraft({ end: Number(e.target.value) })} className={`${inputCls} !py-1.5 !px-2 sm:!px-3.5 !w-[5.75rem] sm:!w-32`}>
             {ends.filter((h) => h > editing.draft.start).map((h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
           </select>
         </div>
       </td>
-      <td className="px-5 py-2">
-        <div className="relative w-32 ml-auto">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">RM</span>
+      <td className="px-1 sm:px-5 py-2">
+        <div className="relative w-20 min-[360px]:w-24 sm:w-32 ml-auto">
+          <span className="hidden sm:block absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">RM</span>
           <input autoFocus type="number" min={0} step="0.5" value={editing.draft.rate} onChange={(e) => setDraft({ rate: e.target.value })}
             onKeyDown={(e) => { if (e.key === "Enter") save(group, rule); if (e.key === "Escape") setEditing(null); }}
-            className={`${inputCls} !py-1.5 pl-10 text-right`} />
+            className={`${inputCls} !py-1.5 !px-2 sm:!pl-10 text-right`} />
         </div>
       </td>
-      <td className="px-5 py-2 text-right whitespace-nowrap">
-        <button disabled={busy} onClick={() => save(group, rule)} className="btn-3d btn-3d-dark p-1.5 rounded-lg bg-brand-dark text-white hover:bg-black mr-1" aria-label={t("Save")}><Check size={16} /></button>
-        <button onClick={() => setEditing(null)} className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200" aria-label={t("Cancel")}><X size={16} /></button>
+      <td className="pr-4 sm:px-5 py-2 text-right whitespace-nowrap">
+        <button disabled={busy} onClick={() => save(group, rule)} className="btn-3d btn-3d-dark p-2 lg:p-1.5 rounded-lg bg-brand-dark text-white hover:bg-black mr-1" aria-label={t("Save")}><Check size={16} /></button>
+        <button onClick={() => setEditing(null)} className="p-2 lg:p-1.5 rounded-lg text-slate-500 hover:bg-slate-200" aria-label={t("Cancel")}><X size={16} /></button>
       </td>
     </tr>
   );
@@ -114,9 +114,9 @@ export default function PricingManagement() {
         })}
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         {current.groups.map((g) => (
-          <Panel key={g.group} title={groupLabel(g.group)} bodyClassName=""
+          <Panel key={g.group} title={groupLabel(g.group)} bodyClassName="overflow-x-auto"
             action={<button onClick={() => {
               const last = g.rules[g.rules.length - 1];
               const start = last ? Math.min(last.end, CLOSING_HOUR - 1) : OPENING_HOUR;
@@ -125,19 +125,19 @@ export default function PricingManagement() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wider text-slate-500 bg-slate-50">
-                  <th className="px-5 py-2.5 font-semibold">{t("Time")}</th>
-                  <th className="px-5 py-2.5 font-semibold text-right">{t("Per hour")}</th>
-                  <th className="px-5 py-2.5 w-24" />
+                  <th className="px-4 sm:px-5 py-2.5 font-semibold">{t("Time")}</th>
+                  <th className="px-4 sm:px-5 py-2.5 font-semibold text-right">{t("Per hour")}</th>
+                  <th className="px-4 sm:px-5 py-2.5 w-24" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {g.rules.map((r) => editing?.key === String(r.id) ? <FragmentRow key={r.id}>{editorRow(g.group, r)}</FragmentRow> : (
                   <tr key={r.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-3 text-slate-700">{hourLabel(r.start)} – {hourLabel(r.end)}</td>
-                    <td className="px-5 py-3 text-right font-display text-xl font-bold text-brand-dark num-3d">{money(r.rate)}</td>
-                    <td className="px-5 py-3 text-right whitespace-nowrap">
-                      <button onClick={() => startEdit(String(r.id), { start: r.start, end: r.end, rate: String(r.rate) })} className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label={t("Edit rate")}><Pencil size={15} /></button>
-                      <button onClick={() => remove(g.group, r)} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label={t("Remove rate")}><Trash2 size={15} /></button>
+                    <td className="px-4 sm:px-5 py-3 text-slate-700">{hourLabel(r.start)} – {hourLabel(r.end)}</td>
+                    <td className="px-4 sm:px-5 py-3 text-right font-display text-xl font-bold text-brand-dark num-3d">{money(r.rate)}</td>
+                    <td className="px-4 sm:px-5 py-3 text-right whitespace-nowrap">
+                      <button onClick={() => startEdit(String(r.id), { start: r.start, end: r.end, rate: String(r.rate) })} className="p-2 lg:p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label={t("Edit rate")}><Pencil size={15} /></button>
+                      <button onClick={() => remove(g.group, r)} className="p-2 lg:p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label={t("Remove rate")}><Trash2 size={15} /></button>
                     </td>
                   </tr>
                 ))}

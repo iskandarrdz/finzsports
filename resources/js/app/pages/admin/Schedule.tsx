@@ -70,7 +70,7 @@ export default function Schedule() {
       {message && <Notice tone={message.ok ? "success" : "error"}>{message.text}</Notice>}
 
       {day && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
           <StatCard label={t("Bookings")} value={day.summary.bookings} icon={CalendarDays} tone="dark" hint={day.summary.pending ? t("{n} awaiting payment", { n: day.summary.pending }) : t("All paid")} />
           <StatCard label={t("Revenue")} value={money(day.summary.revenue)} icon={Banknote} />
           <StatCard label={t("Occupancy")} value={`${day.summary.occupancy}%`} icon={Percent} />
@@ -79,16 +79,16 @@ export default function Schedule() {
       )}
 
       <Panel bodyClassName="">
-        <div className="p-4 border-b border-slate-100 flex flex-col lg:flex-row gap-3 lg:items-center">
+        <div className="p-4 border-b border-slate-100 flex flex-col xl:flex-row gap-3 xl:items-center">
           <div className="flex items-center gap-2">
-            <button onClick={() => setDate(shift(date, -1))} className="btn-3d btn-3d-light p-2 rounded-lg border border-slate-200 bg-white" aria-label={t("Previous day")}><ChevronLeft size={18} /></button>
-            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={`${inputCls} !w-44`} />
-            <button onClick={() => setDate(shift(date, 1))} className="btn-3d btn-3d-light p-2 rounded-lg border border-slate-200 bg-white" aria-label={t("Next day")}><ChevronRight size={18} /></button>
+            <button onClick={() => setDate(shift(date, -1))} className="btn-3d btn-3d-light shrink-0 p-2 rounded-lg border border-slate-200 bg-white" aria-label={t("Previous day")}><ChevronLeft size={18} /></button>
+            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={`${inputCls} min-w-0 flex-1 !px-2 sm:!px-3.5 sm:flex-none sm:!w-44`} />
+            <button onClick={() => setDate(shift(date, 1))} className="btn-3d btn-3d-light shrink-0 p-2 rounded-lg border border-slate-200 bg-white" aria-label={t("Next day")}><ChevronRight size={18} /></button>
             <button onClick={() => setDate(minBookingDate())} className="px-3 py-2 rounded-lg text-sm font-semibold text-brand-primary hover:bg-brand-primary/5">{t("Today")}</button>
           </div>
-          <div className="flex gap-2 overflow-x-auto p-1 -m-1 lg:ml-auto">
+          <div className="flex gap-2 overflow-x-auto p-1 -m-1 xl:ml-auto">
             {sports.map((s) => (
-              <button key={s} onClick={() => setSport(s)} className={`${pill(sport === s)} !px-3 !py-1.5 !text-xs`}>{t(s)}</button>
+              <button key={s} onClick={() => setSport(s)} className={`${pill(sport === s)} !px-3 !py-2 lg:!py-1.5 !text-xs`}>{t(s)}</button>
             ))}
           </div>
         </div>
@@ -104,10 +104,10 @@ export default function Schedule() {
 
         {!day ? <Spinner /> : (
           <div className="overflow-x-auto">
-            <div style={{ width: 176 + hours.length * COL }} className="relative">
+            <div style={{ width: `calc(var(--name) + ${hours.length * COL}px)` }} className="relative [--name:7rem] sm:[--name:11rem]">
               {/* hour header */}
               <div className="flex sticky top-0 z-20 bg-slate-50 border-b border-slate-200">
-                <div className="w-44 shrink-0 sticky left-0 z-30 bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500">{t("Court")}</div>
+                <div className="w-[var(--name)] shrink-0 sticky left-0 z-30 bg-slate-50 px-3 sm:px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500">{t("Court")}</div>
                 {hours.map((h) => <div key={h} style={{ width: COL }} className="shrink-0 py-2 text-[11px] font-semibold text-slate-500 border-l border-slate-200 pl-1">{hourLabel(h).replace(" (+1)", "⁺")}</div>)}
               </div>
 
@@ -117,9 +117,9 @@ export default function Schedule() {
                 const rows = day.bookings.filter((b) => b.facilityID === c.id);
                 return (
                   <div key={c.id} className="flex border-b border-slate-100 h-14 relative group">
-                    <div className="w-44 shrink-0 sticky left-0 z-10 bg-white px-4 flex items-center gap-2 border-r border-slate-200">
-                      <Icon size={14} className="text-slate-400 shrink-0" />
-                      <span className="text-sm font-medium text-slate-700 truncate" title={c.name}>{c.name}</span>
+                    <div className="w-[var(--name)] shrink-0 sticky left-0 z-10 bg-white px-3 sm:px-4 flex items-center gap-2 border-r border-slate-200">
+                      <Icon size={14} className="hidden sm:block text-slate-400 shrink-0" />
+                      <span className="text-xs sm:text-sm font-medium text-slate-700 line-clamp-2" title={c.name}>{c.name}</span>
                       {down && <Wrench size={13} className="text-amber-500 shrink-0" />}
                     </div>
                     <div className="relative flex" style={{ width: hours.length * COL }}>
@@ -148,7 +148,7 @@ export default function Schedule() {
                 );
               })}
 
-              {nowAt !== null && <div className="absolute top-0 bottom-0 w-0.5 bg-brand-primary z-20 pointer-events-none" style={{ left: 176 + nowAt }}><span className="absolute -top-0 -left-1 w-2.5 h-2.5 rounded-full bg-brand-primary" /></div>}
+              {nowAt !== null && <div className="absolute top-0 bottom-0 w-0.5 bg-brand-primary z-20 pointer-events-none" style={{ left: `calc(var(--name) + ${nowAt}px)` }}><span className="absolute -top-0 -left-1 w-2.5 h-2.5 rounded-full bg-brand-primary" /></div>}
               {courts.length === 0 && <p className="p-8 text-center text-slate-500">{t("No courts.")}</p>}
             </div>
           </div>

@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { Navigate, Outlet, NavLink, useNavigate, useLocation } from "react-router";
-import { LayoutDashboard, Users, Building2, CalendarCheck, CalendarRange, ScanLine, LogOut, ShieldCheck, Menu, X, Tags, Settings } from "lucide-react";
+import { LayoutDashboard, Users, Building2, CalendarCheck, CalendarRange, ScanLine, LogOut, ShieldCheck, Menu, X, Tags } from "lucide-react";
 import { t, locale } from "../i18n";
 import { apiFetch } from "../api";
 import { useConfirm } from "../components/ConfirmDialog";
 import { Logo, Avatar, titleCase, useCurrentUser } from "../components/brand";
+import { LanguageToggle } from "../components/LanguageToggle";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { IdleLogout } from "../components/IdleLogout";
 import { endSession } from "../session";
@@ -17,7 +18,6 @@ const NAV = [
   { name: "Facilities", path: "/admin/dashboard/facilities", icon: Building2 },
   { name: "Pricing", path: "/admin/dashboard/pricing", icon: Tags },
   { name: "Members", path: "/admin/dashboard/users", icon: Users },
-  { name: "Settings", path: "/admin/dashboard/settings", icon: Settings },
 ];
 
 export default function AdminLayout() {
@@ -44,20 +44,20 @@ export default function AdminLayout() {
   const current = [...NAV].reverse().find((n) => location.pathname.startsWith(n.path));
 
   return (
-    <div className="flex h-screen app-canvas overflow-hidden font-sans text-slate-900">
-      {open && <div className="fixed inset-0 bg-black/60 z-40 md:hidden" onClick={() => setOpen(false)} />}
+    <div className="flex h-dvh app-canvas overflow-hidden font-sans text-slate-900">
+      {open && <div className="fixed inset-0 bg-black/60 z-40 lg:hidden" onClick={() => setOpen(false)} />}
 
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 h-screen shrink-0 overflow-hidden bg-carbon sidebar-3d text-slate-300 flex flex-col transition-transform md:relative md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 max-w-[85vw] h-dvh shrink-0 overflow-hidden bg-carbon sidebar-3d text-slate-300 flex flex-col transition-transform lg:relative lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="relative px-6 pt-4 pb-3 border-b border-white/10 shrink-0">
-          <button className="md:hidden absolute right-4 top-4 text-slate-400" onClick={() => setOpen(false)} aria-label={t("Close menu")}><X size={20} /></button>
+          <button className="lg:hidden absolute right-3 top-3 p-2 text-slate-400" onClick={() => setOpen(false)} aria-label={t("Close menu")}><X size={20} /></button>
           <Logo variant="light" className="h-14 mx-auto" />
           <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-brand-primary">
             <ShieldCheck size={13} /> {t("Staff Portal")}
           </p>
         </div>
 
-        {/* Static menu: never scrolls */}
-        <nav className="flex-1 min-h-0 overflow-hidden py-4 px-3 space-y-1">
+        {/* Fits most screens; scrolls on short ones (a phone on its side) */}
+        <nav className="flex-1 min-h-0 overflow-y-auto py-4 px-3 space-y-1">
           {NAV.map((item) => (
             <NavLink key={item.name} to={item.path} end={item.path === "/admin/dashboard"}
               className={({ isActive }) => `relative flex items-center gap-3 px-2.5 py-1.5 rounded-xl text-sm font-medium transition-all ${isActive ? "nav-active-3d text-white" : "text-slate-400 hover:bg-white/5 hover:text-white hover:translate-x-0.5"}`}>
@@ -83,13 +83,16 @@ export default function AdminLayout() {
       </aside>
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 bg-white/80 backdrop-blur-xl header-3d flex items-center gap-3 px-4 md:px-8 shrink-0 z-30">
-          <button className="md:hidden p-2 -ml-2 hover:bg-slate-100 rounded-lg" onClick={() => setOpen(true)} aria-label={t("Open menu")}><Menu size={22} /></button>
-          <h1 className="font-display text-2xl font-bold uppercase italic text-brand-dark leading-tight">{current && t(current.name)}</h1>
-          <ThemeToggle className="ml-auto sm:ml-0 sm:order-last" />
-          <span className="hidden sm:block sm:ml-auto text-sm text-slate-500">
+        <header className="h-16 bg-white/80 backdrop-blur-xl header-3d flex items-center gap-2 sm:gap-3 px-3 sm:px-4 md:px-8 shrink-0 z-30">
+          <button className="lg:hidden p-2 -ml-2 hover:bg-slate-100 rounded-lg" onClick={() => setOpen(true)} aria-label={t("Open menu")}><Menu size={22} /></button>
+          <h1 className="min-w-0 truncate font-display text-xl sm:text-2xl font-bold uppercase italic text-brand-dark leading-tight">{current && t(current.name)}</h1>
+          <span className="hidden md:block ml-auto text-sm text-slate-500">
             {new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
           </span>
+          <div className="ml-auto md:ml-0 flex items-center gap-1 sm:gap-2">
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
         </header>
         <main className="flex-1 overflow-auto">
           <div key={location.pathname} className="max-w-7xl mx-auto p-4 md:p-8 page-in"><Outlet /></div>

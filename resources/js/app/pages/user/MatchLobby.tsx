@@ -90,7 +90,7 @@ export default function MatchLobby() {
       </section>
 
       {/* Tabs + filters */}
-      <div className="surface-3d bg-white rounded-2xl p-4 flex flex-col lg:flex-row gap-3 lg:items-center">
+      <div className="surface-3d bg-white rounded-2xl p-4 flex flex-col xl:flex-row gap-3 xl:items-center">
         <div className={`${seg.track} shrink-0`}>
           {([["open", "Open Matches"], ["mine", "My Matches"]] as [Tab, string][]).map(([key, label]) => (
             <button key={key} onClick={() => setTab(key)}
@@ -104,14 +104,14 @@ export default function MatchLobby() {
           <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search by match name, court, host...")} className={`${inputMatchCls} pl-10`} />
         </div>
         <div className="flex gap-3">
-          <div className="relative w-full lg:w-44">
+          <div className="relative w-full xl:w-44">
             <Trophy className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
             <select value={sport} onChange={(e) => setSport(e.target.value)} className={`${inputMatchCls} pl-10 appearance-none`}>
               <option value="All">{t("All Sports")}</option>
               {["Futsal", "Badminton", "Pickleball"].map((s) => <option key={s} value={s}>{t(s)}</option>)}
             </select>
           </div>
-          <div className="relative w-full lg:w-44">
+          <div className="relative w-full xl:w-44">
             <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
             <select value={level} onChange={(e) => setLevel(e.target.value)} className={`${inputMatchCls} pl-10 appearance-none`}>
               <option value="All">{t("All Skill Levels")}</option>
@@ -133,7 +133,7 @@ export default function MatchLobby() {
             </EmptyState>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {visible.map((m) => {
               const Icon = sportIcon(m.sport);
               const pct = Math.min(100, Math.round((m.joined / Math.max(1, m.total)) * 100));

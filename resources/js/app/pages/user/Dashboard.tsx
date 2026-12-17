@@ -60,8 +60,8 @@ export default function UserDashboard() {
     <div className="space-y-6">
       {/* Hero */}
       <section className="rounded-3xl bg-speed hero-3d text-white">
-        <div className="grid lg:grid-cols-5 gap-6 p-6 md:p-8">
-          <div className="lg:col-span-3">
+        <div className="grid grid-cols-1 xl:grid-cols-5 gap-6 p-5 sm:p-6 md:p-8">
+          <div className="xl:col-span-3">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/60">{greeting()}</p>
             <h2 className="font-display text-5xl md:text-6xl font-bold uppercase italic leading-[0.9] mt-2 num-3d-light">
               {firstName(user.name)},<br /><span className="text-brand-primary">{t("let's play.")}</span>
@@ -77,18 +77,18 @@ export default function UserDashboard() {
           </div>
 
           {/* Next session */}
-          <div className="lg:col-span-2">
+          <div className="xl:col-span-2 min-w-0">
             {next ? (
-              <Link to={next.matchID ? `/user/matches/${next.matchID}` : "/user/my-bookings"} className={`block h-full rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 border-l-4 ${next.matchID ? "border-l-match" : "border-l-brand-primary"} p-5 hover:bg-white/15 lift-3d shadow-[inset_0_1px_0_rgba(255,255,255,.15),0_20px_40px_-20px_rgba(0,0,0,.6)]`}>
-                <div className="flex items-center justify-between">
+              <Link to={next.matchID ? `/user/matches/${next.matchID}` : "/user/my-bookings"} className={`block h-full rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 border-l-4 ${next.matchID ? "border-l-match" : "border-l-brand-primary"} p-4 sm:p-5 hover:bg-white/15 lift-3d shadow-[inset_0_1px_0_rgba(255,255,255,.15),0_20px_40px_-20px_rgba(0,0,0,.6)]`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-widest text-white/60">{t(next.matchID ? "Next match" : "Next session")}</span>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-brand-primary chip-3d"><Timer size={12} /> {countdown(next.startsAt)}</span>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold px-2.5 py-1 rounded-full bg-brand-primary chip-3d"><Timer size={12} /> {countdown(next.startsAt)}</span>
                 </div>
                 <div className="flex items-center gap-4 mt-4">
                   <div className={`w-14 h-14 rounded-2xl text-white flex items-center justify-center shrink-0 chip-3d ${next.matchID ? "bg-match" : "bg-brand-primary"}`}><NextIcon size={28} /></div>
                   <div className="min-w-0">
-                    <p className="font-display text-2xl font-bold uppercase leading-tight truncate">{next.matchTitle ?? next.facility}</p>
-                    <p className="text-white/70 text-sm flex items-center gap-1"><MapPin size={13} /> {next.matchID ? `${next.facility} · ` : ""}{next.location}</p>
+                    <p className="font-display text-2xl font-bold uppercase leading-tight line-clamp-2 break-words">{next.matchTitle ?? next.facility}</p>
+                    <p className="text-white/70 text-sm flex items-center gap-1"><MapPin size={13} className="shrink-0" /> {next.matchID ? `${next.facility} · ` : ""}{next.location}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 mt-5">
@@ -108,12 +108,12 @@ export default function UserDashboard() {
       </section>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard tone="dark" label={t("Reward points")} icon={Star} value={user.points.toLocaleString()}
           hint={<Link to="/user/rewards" className="inline-flex items-center gap-1 hover:text-white">{stats.activeVouchers > 0 ? tn(stats.activeVouchers, "{n} voucher ready", "{n} vouchers ready") : t("Redeem rewards")} <ChevronRight size={14} /></Link>} />
         <StatCard label={t("Upcoming")} icon={CalendarCheck} value={stats.upcomingBookings} />
         <StatCard label={t("Hours played")} icon={Flame} value={stats.hoursPlayed} hint={`${tn(stats.sessionsPlayed, "{n} session", "{n} sessions")} · ${tn(stats.matchesPlayed, "{n} match", "{n} matches")}`} />
-        <StatCard label={t("Total spent")} icon={Wallet} value={<span className="text-3xl">{money(stats.totalSpent)}</span>} />
+        <StatCard label={t("Total spent")} icon={Wallet} value={<span className="text-2xl sm:text-3xl">{money(stats.totalSpent)}</span>} />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -131,23 +131,25 @@ export default function UserDashboard() {
                   const Icon = sportIcon(b.sport);
                   const [dow, rest] = b.date.split(", ");
                   return (
-                    <li key={b.id} className={`flex items-center gap-4 px-5 py-3.5 border-l-4 ${b.matchID ? "border-l-match hover:bg-match-soft/40" : "border-l-brand-primary hover:bg-slate-50/70"}`}>
+                    <li key={b.id} className={`flex flex-wrap sm:flex-nowrap items-center gap-x-3 sm:gap-x-4 gap-y-2 px-4 sm:px-5 py-3.5 border-l-4 ${b.matchID ? "border-l-match hover:bg-match-soft/40" : "border-l-brand-primary hover:bg-slate-50/70"}`}>
                       <div className="w-14 text-center shrink-0 rounded-xl raised-3d bg-white py-1.5">
                         <p className={`text-[10px] font-bold uppercase ${b.matchID ? "text-match" : "text-brand-primary"}`}>{dow}</p>
                         <p className="font-display text-lg font-bold leading-none text-brand-dark">{rest?.split(" ")[1]}</p>
                         <p className="text-[10px] uppercase text-slate-500">{rest?.split(" ")[0]}</p>
                       </div>
-                      <div className={`w-9 h-9 rounded-lg text-white flex items-center justify-center shrink-0 chip-3d ${b.matchID ? "bg-match" : "bg-brand-primary"}`}><Icon size={17} /></div>
+                      <div className={`hidden sm:flex w-9 h-9 rounded-lg text-white items-center justify-center shrink-0 chip-3d ${b.matchID ? "bg-match" : "bg-brand-primary"}`}><Icon size={17} /></div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-slate-800 truncate">{b.matchID ? <><span className="text-match">{b.matchTitle}</span> <span className="font-normal text-slate-400">· {b.facility}</span></> : b.facility}</p>
+                        <p className="font-semibold text-slate-800 break-words sm:truncate">{b.matchID ? <><span className="text-match">{b.matchTitle}</span> <span className="font-normal text-slate-400">· {b.facility}</span></> : b.facility}</p>
                         <p className="text-sm text-slate-500 flex items-center gap-3">
                           <span className="flex items-center gap-1"><Clock size={13} /> {b.time} – {b.endTime}</span>
                           <span className="hidden sm:flex items-center gap-1"><MapPin size={13} /> {b.location}</span>
                         </p>
                       </div>
-                      {b.matchID ? (
-                        <Link to={`/user/matches/${b.matchID}`}><KindTag kind="match" label={t("Match")} /></Link>
-                      ) : b.inProgress ? <StatusBadge status="In Progress" /> : <StatusBadge status="Confirmed" />}
+                      <div className="w-full sm:w-auto pl-[68px] sm:pl-0">
+                        {b.matchID ? (
+                          <Link to={`/user/matches/${b.matchID}`}><KindTag kind="match" label={t("Match")} /></Link>
+                        ) : b.inProgress ? <StatusBadge status="In Progress" /> : <StatusBadge status="Confirmed" />}
+                      </div>
                     </li>
                   );
                 })}
@@ -156,7 +158,7 @@ export default function UserDashboard() {
           </Panel>
 
           {/* Court time chart + sport mix */}
-          <div className="grid md:grid-cols-5 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
             <Panel title={t("Court Time")} icon={Activity} className="md:col-span-3">
               <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">

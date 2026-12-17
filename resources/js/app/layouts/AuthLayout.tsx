@@ -1,6 +1,7 @@
 import { Outlet } from "react-router";
 import { CalendarDays, Users, Gift, Clock } from "lucide-react";
 import { Logo, sportIcon } from "../components/brand";
+import { LanguageToggle } from "../components/LanguageToggle";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { t } from "../i18n";
 
@@ -51,8 +52,11 @@ export default function AuthLayout() {
         <p className="text-xs text-white/40">© {new Date().getFullYear()} FINZ Sports · Pura Kencana Clubhouse</p>
       </aside>
 
-      <main className="relative flex flex-col justify-center py-10 px-4 sm:px-8">
-        <ThemeToggle withLabel className="absolute top-4 right-4" />
+      <main className="relative flex flex-col justify-center pt-20 pb-10 lg:pt-10 px-4 sm:px-8">
+        <div className="absolute top-4 right-4 flex items-center gap-2">
+          <LanguageToggle />
+          <ThemeToggle withLabel />
+        </div>
         <div className="lg:hidden flex justify-center mb-6"><Logo className="h-24" /></div>
         <div className="page-in"><Outlet /></div>
       </main>

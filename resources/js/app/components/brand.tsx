@@ -164,7 +164,7 @@ export function Panel({ title, icon: Icon, action, children, className = "", bod
       {(title || action) && (
         <header className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-100">
           <h3 className="flex items-center gap-2.5 font-display text-lg font-bold uppercase tracking-wide text-brand-dark">
-            {Icon && <span className="w-8 h-8 rounded-lg bg-brand-primary text-white flex items-center justify-center chip-3d"><Icon size={16} /></span>}
+            {Icon && <span className="w-8 h-8 shrink-0 rounded-lg bg-brand-primary text-white flex items-center justify-center chip-3d"><Icon size={16} /></span>}
             {title}
           </h3>
           {action}
@@ -185,13 +185,13 @@ export function StatCard({ label, value, icon: Icon, hint, tone = "light" }: {
   };
   const iconTone = tone === "light" ? "bg-brand-primary text-white" : "bg-white/15 text-white";
   return (
-    <div className={`relative overflow-hidden rounded-2xl p-5 lift-3d ${tones[tone]}`}>
+    <div className={`relative overflow-hidden rounded-2xl p-4 sm:p-5 min-w-0 lift-3d ${tones[tone]}`}>
       <div className="absolute -right-6 -bottom-8 opacity-[0.06] pointer-events-none"><Icon size={120} /></div>
       <div className="flex items-start justify-between gap-3">
         <p className={`text-xs font-bold uppercase tracking-wider ${tone === "light" ? "text-slate-500" : "text-white/70"}`}>{label}</p>
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center chip-3d ${iconTone}`}><Icon size={18} /></div>
+        <div className={`hidden sm:flex w-10 h-10 shrink-0 rounded-xl items-center justify-center chip-3d ${iconTone}`}><Icon size={18} /></div>
       </div>
-      <p className={`font-display text-4xl font-bold mt-2 leading-none ${tone === "light" ? "num-3d" : "num-3d-light"}`}>{value}</p>
+      <p className={`font-display text-3xl sm:text-4xl font-bold mt-2 leading-none ${tone === "light" ? "num-3d" : "num-3d-light"}`}>{value}</p>
       {hint && <div className={`mt-3 text-sm ${tone === "light" ? "text-slate-500" : "text-white/75"}`}>{hint}</div>}
     </div>
   );
@@ -273,9 +273,9 @@ export const inputCls = "w-full px-3.5 py-2.5 rounded-xl border border-slate-300
 
 /** Segmented control: recessed track with a raised active segment. */
 export const seg = {
-  track: "inline-flex p-1 rounded-xl bg-slate-100 inset-3d",
-  item: (on: boolean) => `px-4 py-1.5 rounded-lg text-sm font-semibold transition ${on ? "raised-3d bg-white text-brand-dark" : "text-slate-500 hover:text-slate-800"}`,
-  itemMatch: (on: boolean) => `px-4 py-1.5 rounded-lg text-sm font-semibold transition ${on ? "chip-3d bg-match text-white" : "text-slate-500 hover:text-slate-800"}`,
+  track: "inline-flex max-w-full overflow-x-auto p-1 rounded-xl bg-slate-100 inset-3d",
+  item: (on: boolean) => `shrink-0 px-3 sm:px-4 py-2 sm:py-1.5 rounded-lg text-sm font-semibold transition ${on ? "raised-3d bg-white text-brand-dark" : "text-slate-500 hover:text-slate-800"}`,
+  itemMatch: (on: boolean) => `shrink-0 px-3 sm:px-4 py-2 sm:py-1.5 rounded-lg text-sm font-semibold transition ${on ? "chip-3d bg-match text-white" : "text-slate-500 hover:text-slate-800"}`,
 };
 
 /** Filter pill: raised when idle, solid dark when chosen. */

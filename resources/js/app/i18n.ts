@@ -8,7 +8,7 @@ import { ms } from "./i18n/ms";
  * Missing Malay text falls back to the English, so nothing ever shows a raw key.
  * Placeholders: t("Step {n} of {total}", { n: 1, total: 2 }); use tr() when a placeholder is JSX.
  *
- * The choice is kept in localStorage ("finz-lang") and changed on the Settings page. Changing it
+ * The choice is kept in localStorage ("finz-lang") and changed with EN / BM in the header. Changing it
  * re-renders the whole app (App.tsx keys the router on the language) and is sent to the API as
  * X-Locale, so server messages, emails and PDF receipts follow it too.
  */

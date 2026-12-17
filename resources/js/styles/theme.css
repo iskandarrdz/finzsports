@@ -493,7 +493,8 @@
     to { opacity: 1; transform: none; }
   }
   /* Page content rises in on navigation */
-  .page-in { animation: page-3d-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+  /* backwards, not both: a finished animation must not keep pop-ups (position: fixed) inside the page */
+  .page-in { animation: page-3d-in .35s cubic-bezier(.2, .8, .2, 1) backwards; }
   @keyframes page-3d-in {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: none; }
@@ -503,4 +504,39 @@
 @media (prefers-reduced-motion: reduce) {
   .lift-3d, .lift-3d:hover, .btn-3d, .btn-3d:hover, .btn-3d:active { transform: none !important; transition: none; }
   .modal-3d, .page-in { animation: none; }
+}
+
+/*
+ * SCREEN SIZES. Layout follows the Tailwind breakpoints; these rules cover what utilities can't.
+ * Phones < 640px, tablets up to 1023px (slide-out menu), sidebar from 1024px.
+ */
+
+/* Pop-ups never grow past the screen. On short ones (a phone on its side) the whole pop-up scrolls. */
+.modal-3d { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+@media (max-height: 600px) {
+  .modal-3d { display: block; }
+}
+
+/* iPhones and iPads zoom in on fields with text smaller than 16px */
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+}
+
+/* Staff tables become one card per row on phones; <td data-label> names each value */
+@media (max-width: 767px) {
+  .table-cards, .table-cards tbody { display: block; }
+  .table-cards thead { display: none; }
+  .table-cards tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; padding: 1rem; }
+  .table-cards td { display: block; padding: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .table-cards td:empty { display: none; }
+  .table-cards td[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: .125rem;
+    font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--color-slate-500);
+  }
+  .table-cards td.wide { grid-column: 1 / -1; }
+}
+
+/* Very large monitors: scale everything up instead of leaving wide empty sides */
+@media (min-width: 2200px) {
+  html { font-size: 125%; }
 }

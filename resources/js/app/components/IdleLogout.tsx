@@ -66,7 +66,7 @@ export function IdleLogout() {
   };
 
   return (
-    <div className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="idle-title">
+    <div className="fixed inset-0 !m-0 z-[110] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="idle-title">
       <div className="bg-white modal-3d rounded-3xl max-w-md w-full overflow-hidden">
         <div className="h-1.5 bg-gradient-to-r from-brand-primary via-brand-primary to-brand-dark" />
         <div className="p-6 flex items-start gap-4">
