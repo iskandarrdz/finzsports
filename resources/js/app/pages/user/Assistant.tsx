@@ -3,6 +3,7 @@ import { Mic, Send, Square } from "lucide-react";
 import { apiFetch } from "../../api";
 import { getLang, t, type Lang } from "../../i18n";
 import { inputCls } from "../../components/brand";
+import { pauseForPayment, touchSession } from "../../session";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Answer = { reply?: string; message?: string; pending?: string; checkoutUrl?: string };
@@ -50,6 +51,7 @@ export default function Assistant() {
     const content = raw.trim().slice(0, 1000);
     if (!content || sending.current) return;
     sending.current = true;
+    touchSession(); // talking counts as activity, even without touching the screen
     const history: Msg[] = [...messages, { role: "user", content }];
     setMessages(history);
     setText("");
@@ -68,7 +70,7 @@ export default function Assistant() {
       setPending(data.pending ?? null); // any newer message replaces the old proposal
       setMessages([...history, { role: "assistant", content: answer }]);
       say(answer);
-      if (data.checkoutUrl) window.location.href = data.checkoutUrl;
+      if (data.checkoutUrl) { pauseForPayment(); window.location.href = data.checkoutUrl; }
     } catch {
       setPending(null);
       setMessages([...history, { role: "assistant", content: t("Something went wrong. Please try again.") }]);

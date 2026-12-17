@@ -76,6 +76,8 @@ Each module gives the **Sequence** (participants and messages) and the **Activit
 
 **Activity:** Start → open login page → choose Register, Login or Google → [Register] enter details → valid? no: show errors; yes: create account, send verification email → [Login] enter credentials → correct? no: show error → [Google] consent → accepted? no: return to login → issue token → role is Admin? yes: Admin Dashboard; no: Member Dashboard → End. Logout: POST /api/logout deletes the current token.
 
+**Automatic logout (members and staff).** After 9 minutes without activity a "Still there?" warning counts down 60 seconds; with no answer the app calls POST /api/logout, clears the session and returns to the login page with a message (10 minutes in total). Activity in any open tab counts. Time spent paying on Stripe does not count (up to 35 minutes). The server also refuses a token unused for 45 minutes (401), which covers a closed browser.
+
 ### M2 Email Verification
 **Sequence:** Member, React App, EmailVerificationController, User, Queue, SMTP.
 1. User.sendVerificationEmail() queues VerifyEmailMail (60 second cooldown).

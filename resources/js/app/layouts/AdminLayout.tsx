@@ -6,6 +6,8 @@ import { apiFetch } from "../api";
 import { useConfirm } from "../components/ConfirmDialog";
 import { Logo, Avatar, titleCase, useCurrentUser } from "../components/brand";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { IdleLogout } from "../components/IdleLogout";
+import { endSession } from "../session";
 
 const NAV = [
   { name: "Overview", path: "/admin/dashboard", icon: LayoutDashboard },
@@ -35,8 +37,7 @@ export default function AdminLayout() {
   const logout = async () => {
     if (!(await confirm({ title: t("Log out of the staff portal?"), confirmText: t("Log Out"), tone: "danger" }))) return;
     await apiFetch("/logout", { method: "POST" }).catch(() => {});
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    endSession();
     navigate("/");
   };
 
@@ -95,6 +96,7 @@ export default function AdminLayout() {
         </main>
       </div>
       {confirmDialog}
+      <IdleLogout />
     </div>
   );
 }

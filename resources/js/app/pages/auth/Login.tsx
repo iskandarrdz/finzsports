@@ -5,6 +5,7 @@ import { Mail, Lock } from "lucide-react";
 import { GoogleButton, OrDivider, GOOGLE_ERRORS } from "../../components/GoogleButton";
 import { Notice, btn, inputCls } from "../../components/brand";
 import { t } from "../../i18n";
+import { IDLE_MINUTES, startSession } from "../../session";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -18,6 +19,7 @@ export default function Login() {
     return code ? t(GOOGLE_ERRORS[code] ?? GOOGLE_ERRORS.failed) : "";
   });
   const [loading, setLoading] = useState(false);
+  const signedOut = params.get("signed_out"); // idle = automatic log out, expired = the server ended the session
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,9 +36,7 @@ export default function Login() {
       const data = await response.json();
 
       if (data.success) {
-        // Save user session + Laravel API token in localStorage
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
+        startSession(data.token, data.user);
         // One login for everyone: staff go straight to the admin portal
         navigate(data.user?.userRole === "Admin" ? "/admin/dashboard" : "/user/dashboard");
       } else {
@@ -58,6 +58,13 @@ export default function Login() {
         <OrDivider text={t("or sign in with email")} />
         <form className="space-y-5" onSubmit={handleSubmit}>
           {error && <Notice tone="error">{error}</Notice>}
+          {!error && signedOut && (
+            <Notice tone="info">
+              {signedOut === "idle"
+                ? t("You were signed out after {n} minutes of inactivity.", { n: IDLE_MINUTES })
+                : t("Your session has ended. Please sign in again.")}
+            </Notice>
+          )}
 
           <label className="block">
             <span className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">{t("Email or Username")}</span>

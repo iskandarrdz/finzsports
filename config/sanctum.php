@@ -52,6 +52,11 @@ return [
 
     'expiration' => null,
 
+    // Minutes a login token may go unused before the server refuses it. The app signs an inactive
+    // member out sooner (resources/js/app/session.ts); this also covers a closed browser or a copied
+    // token. Keep it above the ~35 minutes a member may spend paying on Stripe.
+    'idle_timeout' => 45,
+
     /*
     |--------------------------------------------------------------------------
     | Token Prefix

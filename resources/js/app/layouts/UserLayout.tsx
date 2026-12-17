@@ -24,6 +24,8 @@ import { apiFetch } from "../api";
 import { useConfirm } from "../components/ConfirmDialog";
 import { Logo, Avatar, useCurrentUser, saveUser, titleCase } from "../components/brand";
 import { useNotifications } from "../notifications";
+import { IdleLogout } from "../components/IdleLogout";
+import { endSession } from "../session";
 
 const NAV = [
   { name: "Dashboard", path: "/user/dashboard", icon: LayoutDashboard },
@@ -63,8 +65,7 @@ export default function UserLayout() {
   const logout = async () => {
     if (!(await confirm({ title: t("Log out?"), message: <p>{t("You'll need to sign in again to book or join matches.")}</p>, confirmText: t("Log Out"), tone: "danger" }))) return;
     await apiFetch("/logout", { method: "POST" }).catch(() => {});
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    endSession();
     navigate("/");
   };
 
@@ -186,6 +187,7 @@ export default function UserLayout() {
         </main>
       </div>
       {confirmDialog}
+      <IdleLogout />
     </div>
   );
 }

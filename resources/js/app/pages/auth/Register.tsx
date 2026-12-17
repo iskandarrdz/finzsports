@@ -5,6 +5,7 @@ import { User, Mail, Phone, Lock, AtSign } from "lucide-react";
 import { GoogleButton, OrDivider } from "../../components/GoogleButton";
 import { Notice, btn, inputCls } from "../../components/brand";
 import { t } from "../../i18n";
+import { startSession } from "../../session";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -51,8 +52,7 @@ export default function Register() {
 
       if (data.success && data.token) {
         // Signed in straight away; the pending page explains the email we just sent
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
+        startSession(data.token, data.user);
         navigate("/user/verify-email", { replace: true });
       } else if (data.success) {
         navigate("/");

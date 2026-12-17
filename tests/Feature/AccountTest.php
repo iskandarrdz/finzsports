@@ -74,6 +74,27 @@ class AccountTest extends TestCase
         Mail::assertQueuedCount(1);
     }
 
+    public function test_a_login_ends_after_being_unused_but_not_while_in_use(): void
+    {
+        $me = function () {
+            $this->app['auth']->forgetGuards(); // each request signs in again, as in production
+
+            return $this->getJson('/api/me');
+        };
+        $this->withToken($this->aina->createToken('web')->plainTextToken);
+
+        foreach ([40, 40, 40] as $minutes) { // long enough to pay on Stripe and come back
+            $this->travel($minutes)->minutes();
+            $me()->assertOk();
+        }
+        $this->travel(46)->minutes();
+        $me()->assertUnauthorized();
+
+        $this->withToken($this->aina->createToken('never used')->plainTextToken);
+        $this->travel(46)->minutes();
+        $me()->assertUnauthorized();
+    }
+
     public function test_claiming_a_reward_gives_a_voucher_and_takes_the_points(): void
     {
         $this->aina->forceFill(['rewardPoints' => 100])->save();

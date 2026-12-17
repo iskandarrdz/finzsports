@@ -6,6 +6,7 @@ import { rm } from "../../time";
 import { useConfirm } from "../../components/ConfirmDialog";
 import { t, tn } from "../../i18n";
 import { PageHeader, Notice, btn } from "../../components/brand";
+import { pauseForPayment } from "../../session";
 
 type PaymentCourt = { facilityID: number; facilityName: string; rate: number; subtotal: number };
 
@@ -79,6 +80,7 @@ export default function Payment() {
       const data = await response.json();
 
       if (data.success && data.checkoutUrl) {
+        pauseForPayment();
         window.location.href = data.checkoutUrl; // Stripe Checkout
         return;
       }

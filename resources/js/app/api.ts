@@ -1,15 +1,16 @@
 // The React app is served by Laravel itself, so the API is on the same origin (routes/api.php).
 // Override with VITE_API_URL in the Laravel .env if the API ever lives elsewhere.
 import { getLang } from "./i18n";
+import { endSession, getToken } from "./session";
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? "/api";
 
 /**
  * fetch() wrapper for the Laravel API: sends JSON and the Sanctum login token.
- * If the token is missing/expired (401), clears the session and returns to the login page.
+ * If the token is no longer valid (401), clears the session and returns to the login page.
  */
 export async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
-  const token = localStorage.getItem("token");
+  const token = getToken();
 
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
@@ -22,10 +23,10 @@ export async function apiFetch(path: string, options: RequestInit = {}): Promise
     },
   });
 
-  if (response.status === 401 && token) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.location.href = "/";
+  // Only if this is still the current sign-in, not a late answer for one that already ended
+  if (response.status === 401 && token && token === getToken()) {
+    endSession();
+    window.location.href = "/?signed_out=expired";
   }
 
   // Booking/payment refused because the email isn't verified yet -> the verification page
@@ -38,4 +39,15 @@ export async function apiFetch(path: string, options: RequestInit = {}): Promise
   }
 
   return response;
+}
+
+/** Inactive too long: revoke the token on the server, forget it here and go to the login page. */
+export function signOutIdle(to = "/?signed_out=idle") {
+  const token = getToken();
+  if (token) {
+    // keepalive: still sent while the page is leaving. If it fails, the server's own idle limit ends the token.
+    fetch(`${API_URL}/logout`, { method: "POST", keepalive: true, headers: { Accept: "application/json", Authorization: `Bearer ${token}` } }).catch(() => {});
+  }
+  endSession();
+  window.location.replace(to);
 }

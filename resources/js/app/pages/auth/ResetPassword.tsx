@@ -4,6 +4,7 @@ import { Lock } from "lucide-react";
 import { apiFetch } from "../../api";
 import { Notice, btn, inputCls } from "../../components/brand";
 import { t } from "../../i18n";
+import { endSession } from "../../session";
 
 /** The link in the reset email lands here: /reset-password?token=...&email=... */
 export default function ResetPassword() {
@@ -28,8 +29,7 @@ export default function ResetPassword() {
       const data = await res.json();
       if (data.success) {
         // Every device was signed out, this one included
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        endSession();
         setDone(data.message);
       } else {
         const firstError = data.errors ? (Object.values(data.errors)[0] as string[])?.[0] : null;

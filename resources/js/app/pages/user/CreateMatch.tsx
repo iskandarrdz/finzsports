@@ -9,6 +9,7 @@ import {
 import { useConfirm } from "../../components/ConfirmDialog";
 import { KindTag, Notice, sportIcon, inputMatchCls, btn } from "../../components/brand";
 import { t, tn, tr } from "../../i18n";
+import { pauseForPayment } from "../../session";
 
 type Court = {
   facilityID: number;
@@ -160,6 +161,7 @@ export default function CreateMatch() {
       const data = await res.json();
 
       if (data.success && data.checkoutUrl) {
+        pauseForPayment();
         window.location.href = data.checkoutUrl; // Stripe Checkout
         return;
       }

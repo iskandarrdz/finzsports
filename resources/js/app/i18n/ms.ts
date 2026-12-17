@@ -163,6 +163,11 @@ export const ms: Record<string, string> = {
   "Administrator": "Pentadbir",
   "Administration": "Pentadbiran",
   "Log out of the staff portal?": "Log keluar daripada portal kakitangan?",
+  "Still there?": "Masih di sini?",
+  "You'll be signed out in {n} s because you've been inactive.": "Anda akan dilog keluar dalam {n} s kerana tiada aktiviti.",
+  "Stay signed in": "Kekal log masuk",
+  "You were signed out after {n} minutes of inactivity.": "Anda telah dilog keluar selepas {n} minit tanpa aktiviti.",
+  "Your session has ended. Please sign in again.": "Sesi anda telah tamat. Sila log masuk semula.",
 
   // ---------- Sign in / register ----------
   "Book.": "Tempah.",
