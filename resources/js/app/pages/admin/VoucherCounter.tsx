@@ -1,9 +1,13 @@
 import { apiFetch } from "../../api";
 import { useEffect, useRef, useState } from "react";
-import { ScanLine, Search, CheckCircle, Gift, User, Clock } from "lucide-react";
+import { Camera, ScanLine, Search, CheckCircle, Gift, User, Clock } from "lucide-react";
 import { useConfirm } from "../../components/ConfirmDialog";
 import { t, tr } from "../../i18n";
 import { PageHeader, Notice, btn, inputCls } from "../../components/brand";
+import { QrScanner } from "../../components/QrScanner";
+
+/** The voucher QR holds just its code, e.g. FZ-K7M3-Q9TP. */
+const VOUCHER_CODE = /^FZ-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 
 type CounterVoucher = {
   code: string;
@@ -20,13 +24,15 @@ type CounterVoucher = {
 
 /**
  * Sport centre counter: scan or type a member's voucher code, check it, and hand over the reward.
- * A USB / handheld barcode scanner works like a keyboard: it types the code and presses Enter.
+ * "Scan QR" uses this device's camera. A USB / handheld barcode scanner works too: it acts like a
+ * keyboard, typing the code and pressing Enter.
  */
 export default function VoucherCounter() {
   const [code, setCode] = useState("");
   const [voucher, setVoucher] = useState<CounterVoucher | null>(null);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [recent, setRecent] = useState<CounterVoucher[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const [confirm, confirmDialog] = useConfirm();
@@ -36,14 +42,13 @@ export default function VoucherCounter() {
 
   useEffect(() => { loadRecent(); inputRef.current?.focus(); }, []);
 
-  const lookUp = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!code.trim()) return;
+  const lookUp = async (wanted: string) => {
+    if (!wanted.trim()) return;
     setBusy(true);
     setMessage(null);
     setVoucher(null);
     try {
-      const res = await apiFetch(`/counter/vouchers/${encodeURIComponent(code.trim())}`);
+      const res = await apiFetch(`/counter/vouchers/${encodeURIComponent(wanted.trim())}`);
       const data = await res.json();
       if (data.success) setVoucher(data.voucher);
       else setMessage({ type: "error", text: data.message || t("Voucher not found.") });
@@ -52,6 +57,16 @@ export default function VoucherCounter() {
     } finally {
       setBusy(false);
     }
+  };
+
+  /** A scan only looks the voucher up; staff still check the member and confirm before it is used. */
+  const onScan = (text: string) => {
+    const scanned = text.toUpperCase();
+    if (!VOUCHER_CODE.test(scanned)) return t("That is not a FINZ voucher. Scan the QR code in the member's My Vouchers.");
+    setScanning(false);
+    setCode(scanned);
+    lookUp(scanned);
+    return null;
   };
 
   const handOver = async () => {
@@ -99,7 +114,7 @@ export default function VoucherCounter() {
     <div className="max-w-4xl space-y-8">
       <PageHeader title={t("Voucher Counter")} />
 
-      <form onSubmit={lookUp} className="surface-3d bg-white p-6 rounded-2xl flex flex-col sm:flex-row gap-3">
+      <form onSubmit={(e) => { e.preventDefault(); lookUp(code); }} className="surface-3d bg-white p-6 rounded-2xl flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <input ref={inputRef} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder="FZ-XXXX-XXXX"
@@ -109,6 +124,10 @@ export default function VoucherCounter() {
         <button type="submit" disabled={busy || !code.trim()} className={`${btn.primary} px-6 py-3 font-bold`}>
           <Search size={18} />
           {t("Look Up")}
+        </button>
+        <button type="button" onClick={() => setScanning(true)} disabled={busy} className={`${btn.dark} px-6 py-3 font-bold`}>
+          <Camera size={18} />
+          {t("Scan QR")}
         </button>
       </form>
 
@@ -160,6 +179,10 @@ export default function VoucherCounter() {
           ))}
         </div>
       </div>
+      {scanning && (
+        <QrScanner title={t("Scan voucher")} hint={t("Point the camera at the QR code on the member's phone.")}
+          onScan={onScan} onClose={() => setScanning(false)} />
+      )}
       {confirmDialog}
     </div>
   );
