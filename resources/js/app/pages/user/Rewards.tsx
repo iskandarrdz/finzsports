@@ -346,8 +346,9 @@ export default function Rewards() {
             </div>
 
             <div className="p-6 flex flex-col items-center gap-4">
-              <div className={`p-3 bg-white rounded-2xl border-2 shadow-[0_18px_36px_-16px_rgba(16,16,20,.35)] ${showVoucher.status === "Active" ? "border-brand-primary" : "border-slate-200 opacity-30"}`}>
-                <QRCodeSVG value={showVoucher.code} size={180} level="M" />
+              {/* marginSize: the white border scanners need. It is part of the image, so night mode can't darken it */}
+              <div className={`w-full max-w-[272px] overflow-hidden rounded-2xl border-2 shadow-[0_18px_36px_-16px_rgba(16,16,20,.35)] ${showVoucher.status === "Active" ? "border-brand-primary" : "border-slate-200 opacity-30"}`}>
+                <QRCodeSVG value={showVoucher.code} size={268} marginSize={4} level="M" className="block w-full h-auto" />
               </div>
               <p className="font-mono text-2xl font-bold tracking-[0.2em] text-slate-800">{showVoucher.code}</p>
 

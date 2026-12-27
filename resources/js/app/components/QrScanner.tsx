@@ -4,8 +4,8 @@ import { Modal } from "./admin";
 import { Notice, Spinner, btn } from "./brand";
 import { t } from "../i18n";
 
-const SCAN_EVERY = 150; // ms between reads
-const MAX_SIDE = 800;   // frames are shrunk to this before reading, so phones stay fast
+const SCAN_EVERY = 100; // ms between reads
+const MAX_SIDE = 800;   // pictures are shrunk to this before reading, so phones stay fast
 
 const cameraError = (e: unknown) => {
   const name = (e as DOMException)?.name;
@@ -77,13 +77,17 @@ export function QrScanner({ title, hint, onScan, onClose }: {
 
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+        let closeUp = false; // take turns: the whole picture, then its middle in full detail (small or far codes)
         const read = () => {
           if (closed) return;
           if (el.videoWidth) {
-            const scale = Math.min(1, MAX_SIDE / Math.max(el.videoWidth, el.videoHeight));
-            canvas.width = Math.round(el.videoWidth * scale);
-            canvas.height = Math.round(el.videoHeight * scale);
-            ctx.drawImage(el, 0, 0, canvas.width, canvas.height);
+            const side = Math.min(el.videoWidth, el.videoHeight);
+            const [w, h] = closeUp ? [side, side] : [el.videoWidth, el.videoHeight];
+            closeUp = !closeUp;
+            const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+            canvas.width = Math.round(w * scale);
+            canvas.height = Math.round(h * scale);
+            ctx.drawImage(el, (el.videoWidth - w) / 2, (el.videoHeight - h) / 2, w, h, 0, 0, canvas.width, canvas.height);
             const text = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)?.data.trim();
             if (text) {
               const problem = onScanRef.current(text);
