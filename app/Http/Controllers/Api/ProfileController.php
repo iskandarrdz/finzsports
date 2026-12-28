@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
+use App\Services\BookingService;
+use App\Services\MatchRecommender;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -47,6 +49,22 @@ class ProfileController extends Controller
             'emailChanged' => $emailChanged,
             'user' => $user->fresh(),
         ]);
+    }
+
+    /** PUT /api/profile/match-preferences: what "Recommended for you" in the match lobby uses. */
+    public function matchPreferences(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'favouriteSports' => 'present|array',
+            'favouriteSports.*' => ['distinct', Rule::in(array_keys(BookingService::SPORTS))],
+            'skillLevel' => ['present', 'nullable', Rule::in(MatchRecommender::LEVELS)],
+            'recommendMatches' => 'required|boolean',
+        ]);
+
+        $user = $request->user();
+        $user->forceFill($data)->save();
+
+        return response()->json(['success' => true, 'message' => __('Match preferences saved.'), 'user' => $user->fresh()]);
     }
 
     /** PUT /api/profile/locale {locale: "en"|"ms"}: remembered for emails and PDF receipts. */

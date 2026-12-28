@@ -1,4 +1,12 @@
 {
+    "Match preferences saved.": "Pilihan perlawanan disimpan.",
+    "Reminder: your social match is tomorrow": "Peringatan: perlawanan sosial anda esok",
+    "Reminder: your social match starts in 2 hours": "Peringatan: perlawanan sosial anda bermula dalam 2 jam",
+    "Hi :name, the social match you joined starts :when.": "Hai :name, perlawanan sosial yang anda sertai bermula :when.",
+    "“:title”, hosted by :host": "“:title”, dianjurkan oleh :host",
+    "View match": "Lihat perlawanan",
+    "Courts": "Gelanggang",
+    "Please arrive 10 minutes early. Can't make it? Leave the match so another player can take your slot.": "Sila tiba 10 minit lebih awal. Tidak dapat hadir? Keluar daripada perlawanan supaya pemain lain boleh mengambil slot anda.",
     ":courts on :when is confirmed.": ":courts pada :when telah disahkan.",
     ":courts on :when was cancelled and refunded.": ":courts pada :when telah dibatalkan dan dibayar balik.",
     ":courts on :when was not paid in time, so the hold was released.": ":courts pada :when tidak dibayar dalam masa, jadi tempahan sementara telah dilepaskan.",

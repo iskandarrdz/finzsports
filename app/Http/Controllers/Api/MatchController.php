@@ -9,6 +9,7 @@ use App\Models\MatchParticipant;
 use Illuminate\Support\Collection;
 use App\Services\BookingService;
 use App\Services\CheckoutService;
+use App\Services\MatchRecommender;
 use App\Services\PaymentService;
 use Illuminate\Support\Facades\Log;
 use Stripe\Exception\ApiErrorException;
@@ -40,7 +41,10 @@ class MatchController extends Controller
             ->values()
             ->map(fn (GameMatch $m) => $this->present($m, $userID));
 
-        return response()->json(['success' => true, 'matches' => $matches]);
+        return response()->json(['success' => true, 'matches' => $matches] + ($mine ? [] : [
+            'recommendations' => MatchRecommender::status($request->user()),
+            'recommended' => MatchRecommender::pick($request->user(), $matches), // match IDs, best first
+        ]));
     }
 
     /** GET /api/matches/{id}: full details incl. player list. */

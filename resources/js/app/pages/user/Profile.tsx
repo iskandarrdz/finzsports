@@ -5,6 +5,7 @@ import {
   CalendarDays, Star, Flame, Trophy, ShieldCheck, Eye, EyeOff, Wallet, Users,
 } from "lucide-react";
 import { apiFetch } from "../../api";
+import { MatchPreferences } from "../../components/MatchPreferences";
 import { useConfirm } from "../../components/ConfirmDialog";
 import { t, locale } from "../../i18n";
 import { Avatar, Panel, PageHeader, Notice, Meter, saveUser, titleCase, useCurrentUser, money, btn, inputCls } from "../../components/brand";
@@ -164,8 +165,9 @@ export default function Profile() {
       </section>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 space-y-6">
         {/* Personal info: view or edit */}
-        <Panel title={t("Personal Information")} icon={User} className="xl:col-span-2"
+        <Panel title={t("Personal Information")} icon={User}
           action={editing ? <button onClick={() => setEditing(false)} className="text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1"><X size={14} /> {t("Cancel")}</button>
             : <button onClick={startEdit} className="text-sm font-semibold text-brand-primary flex items-center gap-1"><Pencil size={14} /> {t("Edit")}</button>}>
           {!editing ? (
@@ -210,6 +212,8 @@ export default function Profile() {
             </form>
           )}
         </Panel>
+        <MatchPreferences />
+        </div>
 
         <div className="space-y-6">
           {/* Tier */}

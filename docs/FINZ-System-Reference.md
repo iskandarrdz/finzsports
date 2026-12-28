@@ -138,10 +138,12 @@ Each module gives the **Sequence** (participants and messages) and the **Activit
 3. The match appears in the lobby only after the courts are paid.
 
 **Sequence: Join / Leave / Cancel.** Member, MatchController, GameMatch, MatchParticipant, MongoDB.
-1. GET /api/matches?scope=open or mine; GET /api/matches/{id}.
+1. GET /api/matches?scope=open or mine; GET /api/matches/{id}. The open list also returns recommended match IDs (MatchRecommender: favourite sports and skill level from the profile only; own level first, then All Levels; at most 3; none when the member turned it off).
 2. POST /api/matches/{id}/join: lock match, check rules, add participant (Pending), increase count, set Full when full.
 3. POST /api/matches/{id}/leave: remove participant, decrease count, reopen if it was Full.
 4. POST /api/matches/{id}/cancel (host only): match = Cancelled. The courts stay booked and are not refunded.
+5. PUT /api/profile/match-preferences: favourite sports, skill level, recommendations on or off.
+6. Players who joined get reminder emails 24 hours and 2 hours before the match, like the host (SendMatchReminder).
 
 **Activity: Join:** Open lobby → select match → court paid and match exists? → host? cancelled? started? already joined? full? (any yes: show reason) → add participant → full? yes: status Full → End.
 
@@ -230,7 +232,7 @@ The assistant pays by card (Stripe) only.
 
 MongoDB collections. PK = primary key, FK = logical reference (enforced by the application, not the database), UK = unique.
 
-**users**: userID (PK), username (UK), userFullName, userEmail (UK), userPhone, residentUnit, password, userRole, rewardPoints, locale, email_verified_at, verificationSentAt, googleId (UK, optional), googleLinkedAt, dateAdded, dateUpdated
+**users**: userID (PK), username (UK), userFullName, userEmail (UK), userPhone, residentUnit, password, userRole, rewardPoints, locale, favouriteSports (list), skillLevel, recommendMatches (unset = on), email_verified_at, verificationSentAt, googleId (UK, optional), googleLinkedAt, dateAdded, dateUpdated
 
 **facilities**: facilityID (PK), facilityName, facilityType, location, capacity, status, description, deletedAt, dateAdded, dateUpdated
 
@@ -242,7 +244,7 @@ MongoDB collections. PK = primary key, FK = logical reference (enforced by the a
 
 **matches**: matchID (PK), bookingID (FK, UK, the main court; every court's booking has the matchID), hostUserID (FK users), matchTitle, skillLevel, requiredPlayers, currentPlayersCount, costPerPlayer, description, matchStatus (Open, Full, Cancelled), dateAdded, dateUpdated
 
-**match_participants**: participantID (PK), matchID (FK), userID (FK), paymentStatus, joinDate
+**match_participants**: participantID (PK), matchID (FK), userID (FK), paymentStatus, joinDate, reminder24hSentAt, reminder2hSentAt
 
 **rewards**: rewardID (PK), rewardName, description, category, pointsCost, validDays, stock, isActive, dateAdded, dateUpdated
 
@@ -302,7 +304,7 @@ Attributes are the fields listed in the ERD.
 AuthController, GoogleAuthController, EmailVerificationController, ProfileController, FacilityController, BookingController, PaymentController, PasswordResetController, ReceiptController, MatchController, RewardController, CounterController, AssistantController, DashboardController, AdminController, AdminFacilityController, AdminPricingController, AdminBookingController.
 
 ### Other classes
-- Jobs: SendPaymentReceipt, SendBookingReminder
+- Jobs: SendPaymentReceipt, SendBookingReminder, SendMatchReminder
 - Mail: VerifyEmailMail, BookingReceiptMail, BookingReminderMail
 - Command: SendBookingReminders
 - Middleware: EnsureAdmin, EnsureEmailVerified, SetLocale

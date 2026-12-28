@@ -61,6 +61,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return [
             'password' => 'hashed',
             'rewardPoints' => 'integer',
+            // Match lobby recommendations: favouriteSports (list), skillLevel, recommendMatches (unset = on)
+            'recommendMatches' => 'boolean',
             'email_verified_at' => 'datetime',
             'verificationSentAt' => 'datetime',
             'googleLinkedAt' => 'datetime',

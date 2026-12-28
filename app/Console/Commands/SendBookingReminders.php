@@ -3,7 +3,10 @@
 namespace App\Console\Commands;
 
 use App\Jobs\SendBookingReminder;
+use App\Jobs\SendMatchReminder;
 use App\Models\Booking;
+use App\Models\GameMatch;
+use App\Models\MatchParticipant;
 use App\Models\Payment;
 use App\Services\BookingService;
 use Carbon\Carbon;
@@ -20,7 +23,8 @@ use MongoDB\BSON\UTCDateTime;
  *  - a reminder is only sent if the booking was paid before its reminder time, so a court booked
  *    3 hours ahead gets the 2-hour reminder but not the 24-hour one (its receipt just went out);
  *  - each booking is claimed atomically (reminder24hSentAt / reminder2hSentAt), so overlapping
- *    runs or retries never send the same reminder twice.
+ *    runs or retries never send the same reminder twice;
+ *  - players who joined a social match get the same reminders, each claimed on their own participant record.
  */
 class SendBookingReminders extends Command
 {
@@ -72,9 +76,49 @@ class SendBookingReminders extends Command
             $queued++;
         }
 
+        $queued += $this->remindPlayers($bookings, $now);
+
         $this->info("Queued {$queued} booking reminder(s).");
 
         return self::SUCCESS;
+    }
+
+    /** @param  Collection<int, Booking>  $bookings  paid, confirmed bookings starting in the next 24 hours */
+    private function remindPlayers(Collection $bookings, Carbon $now): int
+    {
+        $matches = GameMatch::with('booking')
+            ->whereIn('bookingID', $bookings->pluck('bookingID')->values()->all())
+            ->where('matchStatus', '!=', 'Cancelled')
+            ->get()->keyBy('matchID');
+
+        $queued = 0;
+        foreach (MatchParticipant::whereIn('matchID', $matches->keys()->all())->get() as $player) {
+            $match = $matches[$player->matchID];
+            if ($player->userID === $match->hostUserID) {
+                continue; // reminded about the booking itself
+            }
+
+            $start = BookingService::startsAt($match->booking);
+            $hours = $start->lte($now->copy()->addHours(2)) ? 2 : 24;
+            $field = self::REMINDERS[$hours];
+
+            if ($player->{$field} !== null
+                || $player->joinDate->gt($start->copy()->subHours($hours)) // joined after this reminder was due
+                || ($hours === 24 && $start->lt($now->copy()->addHours(20)))) { // too late to say "tomorrow"
+                continue;
+            }
+
+            $claimed = MatchParticipant::query()->getQuery()
+                ->where('participantID', $player->participantID)
+                ->whereNull($field)
+                ->update([$field => new UTCDateTime(now())]) > 0;
+            if ($claimed) {
+                SendMatchReminder::dispatch($player->participantID, $hours);
+                $queued++;
+            }
+        }
+
+        return $queued;
     }
 
     /** Atomically marks the session's bookings as reminded; false if another run got there first. */

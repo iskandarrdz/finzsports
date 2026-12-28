@@ -130,6 +130,14 @@ export default function MatchDetails() {
               {notice && <Notice tone="success">{notice}</Notice>}
               {error && <Notice tone="error">{error}</Notice>}
 
+              {/* The host's own words come first, so nobody has to scroll to find them */}
+              {match.description && (
+                <div className="surface-3d bg-white border-l-4 !border-l-match p-4 rounded-xl">
+                  <h4 className="font-display text-lg font-bold uppercase tracking-wide text-brand-dark mb-1">{t("About this match")}</h4>
+                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">{match.description}</p>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Left: Info */}
                 <div className="space-y-6">
@@ -147,13 +155,6 @@ export default function MatchDetails() {
                         </div>
                       </div>
                     ))}
-                  </div>
-
-                  <div>
-                    <h4 className="font-display text-lg font-bold uppercase tracking-wide text-brand-dark mb-2">{t("About this match")}</h4>
-                    <p className="surface-3d text-sm text-slate-600 leading-relaxed bg-white p-4 rounded-xl whitespace-pre-line">
-                      {match.description || t("No description provided.")}
-                    </p>
                   </div>
                 </div>
 

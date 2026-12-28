@@ -17,7 +17,8 @@ class MatchParticipant extends MongoModel
 
     protected $attributes = ['paymentStatus' => 'Pending'];
 
-    protected $casts = ['matchID' => 'integer', 'userID' => 'integer', 'joinDate' => 'datetime'];
+    protected $casts = ['matchID' => 'integer', 'userID' => 'integer', 'joinDate' => 'datetime',
+        'reminder24hSentAt' => 'datetime', 'reminder2hSentAt' => 'datetime']; // set by `php artisan finz:send-booking-reminders`
 
     protected static function booted(): void
     {

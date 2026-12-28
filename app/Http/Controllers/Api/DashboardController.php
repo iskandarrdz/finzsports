@@ -230,6 +230,19 @@ class DashboardController extends Controller
         // Matches I joined (not hosted)
         MatchParticipant::with(['match.booking.facility', 'match.courts.facility'])->where('userID', $user->userID)->orderByDesc('joinDate')->limit(50)->get()
             ->filter(fn ($p) => $p->match && $p->match->hostUserID !== $user->userID && $p->match->booking)
+            ->each(function ($p) use ($items, $now) {
+                $start = BookingService::startsAt($p->match->booking);
+                if ($p->match->matchStatus !== 'Cancelled' && $start->greaterThan($now) && $start->diffInHours($now, true) <= 24) {
+                    $items->push([
+                        'id' => "mj-soon-{$p->participantID}",
+                        'type' => 'reminder',
+                        'title' => __('Game time soon'),
+                        'message' => '“'.$p->match->displayTitle().'”: '.__(':courts starts :time — :relative. See you on court!', ['courts' => $p->match->courtNames(), 'time' => $start->format('H:i'), 'relative' => $start->diffForHumans()]),
+                        'at' => $start->copy()->subDay()->max($p->joinDate)->toIso8601String(),
+                        'link' => '/user/matches/'.$p->matchID,
+                    ]);
+                }
+            })
             ->each(fn ($p) => $items->push([
                 'id' => "mj-{$p->participantID}",
                 'type' => 'match',

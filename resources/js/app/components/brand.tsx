@@ -37,6 +37,9 @@ export type SessionUser = {
   dateAdded?: string;
   emailVerified?: boolean;            // booking + payment need a verified email
   verificationSentAt?: string | null; // last verification email (resend cooldown)
+  favouriteSports?: string[] | null;  // these three drive "Recommended for you" in the match lobby
+  skillLevel?: string | null;
+  recommendMatches?: boolean | null;  // unset = on
 };
 
 const USER_EVENT = "finz:user";
