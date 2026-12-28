@@ -7,7 +7,7 @@ import {
   durationOptions, endTimeLabel, maxDurationFrom, rm,
 } from "../../time";
 import { useConfirm } from "../../components/ConfirmDialog";
-import { KindTag, Notice, sportIcon, inputMatchCls, btn } from "../../components/brand";
+import { DateInput, KindTag, Notice, sportIcon, inputMatchCls, btn } from "../../components/brand";
 import { t, tn, tr } from "../../i18n";
 import { pauseForPayment } from "../../session";
 
@@ -227,10 +227,7 @@ export default function CreateMatch() {
 
               <div>
                 <Label>{t("Date")}</Label>
-                <div className="relative">
-                  <input type="date" required min={minBookingDate()} value={form.date} className={field} onChange={(e) => changeDate(e.target.value)} />
-                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={17} />
-                </div>
+                <DateInput required min={minBookingDate()} value={form.date} className={inputMatchCls} onChange={(e) => changeDate(e.target.value)} />
               </div>
 
               <div>

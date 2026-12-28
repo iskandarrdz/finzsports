@@ -2,7 +2,7 @@ import { apiFetch } from "../../api";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { MapPin, Info, Check, X, Users, ArrowRight, CalendarCheck } from "lucide-react";
-import { KindTag, sportIcon, btn, inputCls, seg } from "../../components/brand";
+import { DateInput, KindTag, sportIcon, btn, inputCls, seg } from "../../components/brand";
 import { t, tn, tr } from "../../i18n";
 import {
   minBookingDate, hourLabel, isPastSlot, startHourOptions, firstAvailableHour,
@@ -150,7 +150,7 @@ export default function FacilityBooking() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 items-end">
           <label className="flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
             {t("Date")}
-            <input type="date" min={minBookingDate()} value={date} onChange={(e) => changeDate(e.target.value)} className={`${inputCls} py-3 normal-case tracking-normal font-normal`} />
+            <DateInput min={minBookingDate()} value={date} onChange={(e) => changeDate(e.target.value)} className={`${inputCls} py-3 normal-case tracking-normal font-normal`} />
           </label>
           <label className="flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
             {t("Start Time")}

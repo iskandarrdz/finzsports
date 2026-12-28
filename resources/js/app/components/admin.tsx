@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { X, Search, UserRound, Check, Banknote } from "lucide-react";
 import { apiFetch } from "../api";
 import { useConfirm } from "./ConfirmDialog";
-import { Notice, Spinner, money, btn, seg, inputCls, titleCase, sportIcon } from "./brand";
+import { DateInput, Notice, Spinner, money, btn, seg, inputCls, titleCase, sportIcon } from "./brand";
 import { t, tn, tr, locale } from "../i18n";
 import { startHourOptions, durationOptions, firstAvailableHour, minBookingDate, hourLabel } from "../time";
 
@@ -213,7 +213,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
             {SPORTS.map((s) => <option key={s} value={s}>{t(s)}</option>)}
           </select>
         </Field>
-        <Field label={t("Date")}><input type="date" value={date} min={minBookingDate()} onChange={(e) => e.target.value && setDate(e.target.value)} className={inputCls} /></Field>
+        <Field label={t("Date")}><DateInput value={date} min={minBookingDate()} onChange={(e) => e.target.value && setDate(e.target.value)} /></Field>
         <Field label={t("Start")}>
           <select value={startHour} onChange={(e) => setStartHour(Number(e.target.value))} className={inputCls}>
             {startHourOptions(date).map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}

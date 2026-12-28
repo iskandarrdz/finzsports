@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { useTheme } from "../theme";
 import { t, locale } from "../i18n";
-import { Feather, Goal, CircleDot, Trophy, CalendarCheck, Users, CheckCircle2, AlertCircle, Info, type LucideIcon } from "lucide-react";
+import { Feather, Goal, CircleDot, Trophy, CalendarCheck, CalendarDays, Users, CheckCircle2, AlertCircle, Info, type LucideIcon } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
 /* Logo                                                                */
@@ -270,6 +270,21 @@ export const btn = {
   glass: `${BTN} btn-3d-glass text-white border border-white/20`,
 };
 export const inputCls = "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder:text-slate-400 inset-shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary transition";
+
+/**
+ * Date box with our own calendar icon: not every browser draws one, so the built-in icon is hidden.
+ * A click anywhere in the box opens the calendar. `wrap` sizes the box, `className` styles the input.
+ */
+export function DateInput({ wrap = "", className = inputCls, ...props }: ComponentProps<"input"> & { wrap?: string }) {
+  return (
+    <span className={`relative block ${wrap}`}>
+      <input {...props} type="date"
+        onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* older browsers open it themselves */ } }}
+        className={`${className} !pl-10 min-h-[42px] appearance-none cursor-pointer [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-date-and-time-value]:text-left`} />
+      <CalendarDays size={17} aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+    </span>
+  );
+}
 
 /** Segmented control: recessed track with a raised active segment. */
 export const seg = {

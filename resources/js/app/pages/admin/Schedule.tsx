@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, CalendarDays, Plus, Banknote, Percent, UserCheck, Clock, Mail, Phone, LogIn, XCircle, Wrench, Printer } from "lucide-react";
 import { apiFetch } from "../../api";
-import { PageHeader, Panel, Notice, Spinner, StatCard, StatusBadge, KindTag, money, sportIcon, titleCase, btn, inputCls, pill } from "../../components/brand";
+import { DateInput, PageHeader, Panel, Notice, Spinner, StatCard, StatusBadge, KindTag, money, sportIcon, titleCase, btn, inputCls, pill } from "../../components/brand";
 import { Modal, WalkInModal, CancelBookingModal, send, type WalkInPreset } from "../../components/admin";
 import { hourLabel, minBookingDate, isPastSlot } from "../../time";
 import { receipt } from "../../receipts";
@@ -83,9 +83,9 @@ export default function Schedule() {
         <div className="p-4 border-b border-slate-100 flex flex-col xl:flex-row gap-3 xl:items-center">
           <div className="flex items-center gap-2">
             <button onClick={() => setDate(shift(date, -1))} className="btn-3d btn-3d-light shrink-0 p-2 rounded-lg border border-slate-200 bg-white" aria-label={t("Previous day")}><ChevronLeft size={18} /></button>
-            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={`${inputCls} min-w-0 flex-1 !px-2 sm:!px-3.5 sm:flex-none sm:!w-44`} />
+            <DateInput value={date} onChange={(e) => e.target.value && setDate(e.target.value)} wrap="min-w-0 flex-1 sm:flex-none sm:w-44 max-sm:[&>svg]:left-2.5" className={`${inputCls} !pr-1 max-sm:!pl-8`} />
             <button onClick={() => setDate(shift(date, 1))} className="btn-3d btn-3d-light shrink-0 p-2 rounded-lg border border-slate-200 bg-white" aria-label={t("Next day")}><ChevronRight size={18} /></button>
-            <button onClick={() => setDate(minBookingDate())} className="px-3 py-2 rounded-lg text-sm font-semibold text-brand-primary hover:bg-brand-primary/5">{t("Today")}</button>
+            <button onClick={() => setDate(minBookingDate())} className="px-1 sm:px-3 py-2 rounded-lg text-sm font-semibold text-brand-primary hover:bg-brand-primary/5">{t("Today")}</button>
           </div>
           <div className="flex gap-2 overflow-x-auto p-1 -m-1 xl:ml-auto">
             {sports.map((s) => (
