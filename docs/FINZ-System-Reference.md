@@ -222,7 +222,7 @@ The assistant pays by card (Stripe) only.
 3. Cancel: POST /api/admin/bookings/{id}/cancel {reason, refund}.
 4. Check-in: POST /api/admin/bookings/{id}/check-in.
 
-**Activity: Walk-in:** select member, courts, slot, method → available? no: error → reserve → record payment → confirmed → End.
+**Activity: Walk-in:** select member, or guest without an account (name; phone and email optional) → select courts, slot, method → available? no: error → reserve → record payment → confirmed → End.
 **Activity: Cancel:** enter reason → Confirmed and session not ended? no: error → refund? yes: mark Refunded and take back points → booking Cancelled, linked match Cancelled → End. (A refund is recorded only; money is returned outside the system.)
 **Activity: Check-in:** confirmed and paid? already checked in? within 1 hour before start until end? (fail: error) → record check-in → End.
 
@@ -236,9 +236,9 @@ MongoDB collections. PK = primary key, FK = logical reference (enforced by the a
 
 **pricing_rules**: ruleID (PK), facilityType, dayGroup, startTime, endTime, hourlyRate
 
-**bookings**: bookingID (PK), userID (FK), facilityID (FK), transactionID (FK to payments), bookingDate, startTime, endTime, totalAmount, paymentStatus (Pending, Paid, Refunded), bookingStatus (Pending, Confirmed, Cancelled), source, bookedBy (FK users), checkedInAt, checkedInBy (FK users), cancelReason, cancelledAt, cancelledBy (FK users), reminder24hSentAt, reminder2hSentAt, dateAdded, dateUpdated
+**bookings**: bookingID (PK), userID (FK, null for a walk-in guest), guestName, guestPhone, guestEmail, facilityID (FK), transactionID (FK to payments), bookingDate, startTime, endTime, totalAmount, paymentStatus (Pending, Paid, Refunded), bookingStatus (Pending, Confirmed, Cancelled), source, bookedBy (FK users), checkedInAt, checkedInBy (FK users), cancelReason, cancelledAt, cancelledBy (FK users), reminder24hSentAt, reminder2hSentAt, dateAdded, dateUpdated
 
-**payments**: paymentID (PK), userID (FK), transactionID (UK), purpose (Booking, Match), gateway (Stripe, Counter), amount, currency, status (Pending, Paid, Cancelled, Expired, RefundDue), stripeSessionId, stripePaymentIntentId, paymentMethod (card, fpx), bank, bankReference, providerRef, providerTxnRef, isSimulated (old test payments only), expiresAt, paidAt, receiptEmailedAt, dateAdded, dateUpdated
+**payments**: paymentID (PK), userID (FK, null for a walk-in guest), transactionID (UK), purpose (Booking, Match), gateway (Stripe, Counter), amount, currency, status (Pending, Paid, Cancelled, Expired, RefundDue), stripeSessionId, stripePaymentIntentId, paymentMethod (card, fpx), bank, bankReference, providerRef, providerTxnRef, isSimulated (old test payments only), expiresAt, paidAt, receiptEmailedAt, dateAdded, dateUpdated
 
 **matches**: matchID (PK), bookingID (FK, UK), hostUserID (FK users), matchTitle, skillLevel, requiredPlayers, currentPlayersCount, costPerPlayer, description, matchStatus (Open, Full, Cancelled), dateAdded, dateUpdated
 

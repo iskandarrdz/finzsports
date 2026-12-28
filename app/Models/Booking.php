@@ -17,6 +17,7 @@ class Booking extends MongoModel
     protected $fillable = [
         'userID', 'facilityID', 'bookingDate', 'startTime', 'endTime',
         'totalAmount', 'transactionID', 'paymentStatus', 'bookingStatus',
+        'guestName', 'guestPhone', 'guestEmail', // walk-in without an account: userID is null
     ];
 
     // bookingDate ("Y-m-d") and startTime/endTime ("H:i:s", may pass 24:00) are kept as strings:
@@ -44,6 +45,23 @@ class Booking extends MongoModel
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'userID', 'userID');
+    }
+
+    /** Booked at the counter for someone without an account. */
+    public function isGuest(): bool
+    {
+        return $this->userID === null && (bool) $this->guestName;
+    }
+
+    /**
+     * Who the booking is for: the member, or for a guest an unsaved User holding just their
+     * contact details, so receipts and emails treat both the same way. Never save() it.
+     */
+    public function contact(): ?User
+    {
+        return $this->isGuest()
+            ? new User(['userFullName' => $this->guestName, 'userEmail' => $this->guestEmail, 'userPhone' => $this->guestPhone])
+            : $this->user;
     }
 
     /** Excludes bookings paid with an old simulated test payment, so those never count as revenue. */

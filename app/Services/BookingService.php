@@ -151,10 +151,12 @@ class BookingService
      * PaymentService confirms the Stripe payment or releases the hold.
      * All-or-nothing: if any court is unavailable, nothing is reserved.
      *
+     * @param  ?int  $userID  null for a walk-in guest, whose details are then in $guest
      * @param  int[]  $facilityIDs
+     * @param  array{guestName?: string, guestPhone?: ?string, guestEmail?: ?string}  $guest
      * @return array{bookings: Collection<int, Booking>, total: float, txnID: string}|string
      */
-    public function reserve(int $userID, array $facilityIDs, string $date, int $startHour, int $duration): array|string
+    public function reserve(?int $userID, array $facilityIDs, string $date, int $startHour, int $duration, array $guest = []): array|string
     {
         PaymentService::releaseExpiredHolds();
 
@@ -177,7 +179,7 @@ class BookingService
             return __(':name is under maintenance.', ['name' => $down->facilityName]);
         }
 
-        return Mongo::transaction(function () use ($userID, $facilities, $date, $startHour, $duration) {
+        return Mongo::transaction(function () use ($userID, $facilities, $date, $startHour, $duration, $guest) {
 
             $facilities->each(fn (Facility $f) => Facility::lockForWrite($f->facilityID));
 
@@ -204,7 +206,7 @@ class BookingService
             foreach ($facilities as $facility) {
                 $amount = $amounts[$facility->facilityID];
 
-                $bookings->push(Booking::create([
+                $bookings->push(Booking::create($guest + [
                     'userID' => $userID,
                     'facilityID' => $facility->facilityID,
                     'bookingDate' => $date,

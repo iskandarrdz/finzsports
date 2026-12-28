@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { X, Search, UserRound, Check, Banknote } from "lucide-react";
 import { apiFetch } from "../api";
 import { useConfirm } from "./ConfirmDialog";
-import { Notice, Spinner, money, btn, inputCls, titleCase, sportIcon } from "./brand";
+import { Notice, Spinner, money, btn, seg, inputCls, titleCase, sportIcon } from "./brand";
 import { t, tn, tr, locale } from "../i18n";
 import { startHourOptions, durationOptions, firstAvailableHour, minBookingDate, hourLabel } from "../time";
 
@@ -87,6 +87,8 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
   const [q, setQ] = useState("");
   const [members, setMembers] = useState<Member[] | null>(null);
   const [member, setMember] = useState<Member | null>(null);
+  const [isGuest, setIsGuest] = useState(false); // no account: just a name, and optional contact details
+  const [guest, setGuest] = useState({ name: "", phone: "", email: "" });
   const [sport, setSport] = useState(preset?.sport && SPORTS.includes(preset.sport) ? preset.sport : "Badminton");
   const [date, setDate] = useState(preset?.date && preset.date >= minBookingDate() ? preset.date : minBookingDate());
   const [startHour, setStartHour] = useState<number>(preset?.startHour ?? firstAvailableHour(minBookingDate()) ?? 8);
@@ -100,13 +102,13 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
 
   // member search
   useEffect(() => {
-    if (member) return;
+    if (member || isGuest) return;
     const timer = setTimeout(() => {
       apiFetch(`/admin/users?${new URLSearchParams({ q, role: "User" })}`).then((r) => r.json())
         .then((d) => setMembers(d.success ? d.users.slice(0, 8) : [])).catch(() => setMembers([]));
     }, 250);
     return () => clearTimeout(timer);
-  }, [q, member]);
+  }, [q, member, isGuest]);
 
   // keep the slot valid when the date changes
   useEffect(() => {
@@ -134,15 +136,21 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
   const total = chosen.reduce((s, c) => s + (c.subtotal ?? 0), 0);
   const slot = `${new Date(date + "T00:00").toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" })}, ${hourLabel(startHour)} – ${hourLabel(startHour + duration)}`;
 
+  const guestEmail = guest.email.trim();
+  const customer = isGuest ? guest.name.trim() : member?.name ?? "";
+  const hasCustomer = isGuest ? customer.length >= 2 : member !== null;
+
   const submit = async () => {
-    if (!member || chosen.length === 0) return;
+    if (!hasCustomer || chosen.length === 0) return;
     const ok = await confirm([
-      { title: t("Check the booking"), message: <><p><strong>{titleCase(member.name)}</strong> · {chosen.map((c) => c.facilityName).join(", ")}</p><p>{slot}</p></>, confirmText: t("Continue") },
-      { title: t("Collect {amount}?", { amount: money(total) }), message: <p>{tr("Confirm the member has paid {amount} by {method}. The booking is confirmed straight away and a receipt is emailed to them.", { amount: <strong>{money(total)}</strong>, method: <strong>{t(method)}</strong> })}</p>, confirmText: t("Payment received"), tone: "payment" },
+      { title: t("Check the booking"), message: <><p><strong>{titleCase(customer)}</strong>{isGuest && ` (${t("Guest")})`} · {chosen.map((c) => c.facilityName).join(", ")}</p><p>{slot}</p></>, confirmText: t("Continue") },
+      { title: t("Collect {amount}?", { amount: money(total) }), message: <p>{tr(!isGuest ? "Confirm the member has paid {amount} by {method}. The booking is confirmed straight away and a receipt is emailed to them."
+        : guestEmail ? "Confirm the guest has paid {amount} by {method}. The booking is confirmed straight away and a receipt is emailed to them."
+        : "Confirm the guest has paid {amount} by {method}. The booking is confirmed straight away. You can print the receipt from the booking.", { amount: <strong>{money(total)}</strong>, method: <strong>{t(method)}</strong> })}</p>, confirmText: t("Payment received"), tone: "payment" },
     ]);
     if (!ok) return;
     setBusy(true);
-    const r = await send("/admin/bookings", "POST", { userID: member.id, facilityIDs: picked, date, startHour, duration, method, reference: reference || null });
+    const r = await send("/admin/bookings", "POST", { ...(isGuest ? { guest: { name: customer, phone: guest.phone.trim() || null, email: guestEmail || null } } : { userID: member?.id }), facilityIDs: picked, date, startHour, duration, method, reference: reference || null });
     setBusy(false);
     if (r.ok) onDone(r.message);
     else setError(r.message);
@@ -152,11 +160,22 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
     <Modal title={t("Walk-in booking")} onClose={onClose} wide
       footer={<>
         <button onClick={onClose} className={btn.ghost}>{t("Cancel")}</button>
-        <button onClick={submit} disabled={busy || !member || chosen.length === 0} className={btn.primary}><Banknote size={18} /> {busy ? t("Booking...") : t("Book & collect {amount}", { amount: money(total) })}</button>
+        <button onClick={submit} disabled={busy || !hasCustomer || chosen.length === 0} className={btn.primary}><Banknote size={18} /> {busy ? t("Booking...") : t("Book & collect {amount}", { amount: money(total) })}</button>
       </>}>
       {error && <Notice tone="error">{error}</Notice>}
 
-      <Field label={t("Member")}>
+      <div className={seg.track} role="group" aria-label={t("Who is playing?")}>
+        <button type="button" aria-pressed={!isGuest} onClick={() => setIsGuest(false)} className={seg.item(!isGuest)}>{t("Member")}</button>
+        <button type="button" aria-pressed={isGuest} onClick={() => setIsGuest(true)} className={seg.item(isGuest)}>{t("Guest (no account)")}</button>
+      </div>
+
+      {isGuest ? (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <Field label={t("Guest name")}><input autoFocus value={guest.name} onChange={(e) => setGuest({ ...guest, name: e.target.value })} maxLength={100} className={inputCls} /></Field>
+          <Field label={t("Phone (optional)")}><input type="tel" value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })} maxLength={20} className={inputCls} /></Field>
+          <Field label={t("Email (optional)")} hint={t("For the receipt and reminders.")}><input type="email" value={guest.email} onChange={(e) => setGuest({ ...guest, email: e.target.value })} maxLength={100} className={inputCls} /></Field>
+        </div>
+      ) : <Field label={t("Member")}>
         {member ? (
           <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-100 inset-3d">
             <div className="min-w-0">
@@ -173,7 +192,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
             </div>
             <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100">
               {members === null ? <p className="p-3 text-sm text-slate-500">{t("Searching...")}</p>
-                : members.length === 0 ? <p className="p-3 text-sm text-slate-500">{t("No member found. They need an account first (they can register at the counter).")}</p>
+                : members.length === 0 ? <p className="p-3 text-sm text-slate-500">{t("No member found. Choose Guest to book without an account.")}</p>
                 : members.map((m) => (
                   <button type="button" key={m.id} onClick={() => setMember(m)} className="w-full text-left px-3 py-2 hover:bg-slate-50 flex items-center gap-3">
                     <UserRound size={16} className="text-slate-400 shrink-0" />
@@ -186,7 +205,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
             </div>
           </div>
         )}
-      </Field>
+      </Field>}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Field label={t("Sport")}>
@@ -244,7 +263,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
 
       {chosen.length > 0 && (
         <div className="flex items-center justify-between p-4 rounded-2xl bg-carbon hero-3d text-white">
-          <div><p className="text-xs uppercase tracking-wider text-white/60">{tn(chosen.length, "{n} court", "{n} courts")} · {slot}</p><p className="text-sm text-white/80">{t("+{n} reward points for the member", { n: Math.floor(total) })}</p></div>
+          <div><p className="text-xs uppercase tracking-wider text-white/60">{tn(chosen.length, "{n} court", "{n} courts")} · {slot}</p><p className="text-sm text-white/80">{isGuest ? t("Guests don't collect reward points") : t("+{n} reward points for the member", { n: Math.floor(total) })}</p></div>
           <p className="font-display text-3xl font-bold">{money(total)}</p>
         </div>
       )}
@@ -255,7 +274,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
 
 /* ---------- cancel a confirmed booking ---------- */
 
-export type ActionBooking = { id: number; ref: string; member: string; facility: string; date: string; time: string; amount: number; paymentStatus: string; isMatch?: boolean };
+export type ActionBooking = { id: number; ref: string; member: string; facility: string; date: string; time: string; amount: number; paymentStatus: string; isMatch?: boolean; isGuest?: boolean };
 
 export function CancelBookingModal({ booking, onClose, onDone }: { booking: ActionBooking; onClose: () => void; onDone: (message: string) => void }) {
   const [confirm, confirmDialog] = useConfirm();
@@ -267,10 +286,10 @@ export function CancelBookingModal({ booking, onClose, onDone }: { booking: Acti
   const REASONS = ["Court maintenance", "Member requested cancellation", "Weather / outdoor court closed", "Double booking"].map((r) => t(r));
 
   const submit = async () => {
-    if (reason.trim().length < 3) { setError(t("Give a short reason. The member will see it.")); return; }
+    if (reason.trim().length < 3) { setError(t(booking.isGuest ? "Give a short reason." : "Give a short reason. The member will see it.")); return; }
     const ok = await confirm([
       { title: t("Cancel {ref}?", { ref: booking.ref }), message: <p>{titleCase(booking.member)} · {booking.facility}<br />{booking.date}, {booking.time}{booking.isMatch && <><br /><strong>{t("The social match on this court is cancelled too.")}</strong></>}</p>, confirmText: t("Continue") },
-      { title: t("This cannot be undone"), message: <p>{refund ? tr("Mark {amount} as refunded and take back the reward points. Remember to return the money to the member.", { amount: <strong>{money(booking.amount)}</strong> }) : t("The booking is cancelled without a refund.")}</p>, confirmText: t("Cancel Booking"), tone: "danger" },
+      { title: t("This cannot be undone"), message: <p>{refund ? tr(booking.isGuest ? "Mark {amount} as refunded. Remember to return the money to the guest." : "Mark {amount} as refunded and take back the reward points. Remember to return the money to the member.", { amount: <strong>{money(booking.amount)}</strong> }) : t("The booking is cancelled without a refund.")}</p>, confirmText: t("Cancel Booking"), tone: "danger" },
     ]);
     if (!ok) return;
     setBusy(true);
@@ -287,7 +306,7 @@ export function CancelBookingModal({ booking, onClose, onDone }: { booking: Acti
         <button onClick={submit} disabled={busy} className={btn.danger}>{busy ? t("Cancelling...") : t("Cancel booking")}</button>
       </>}>
       {error && <Notice tone="error">{error}</Notice>}
-      <Field label={t("Reason")} hint={t("Shown to the member in My Bookings.")}>
+      <Field label={t("Reason")} hint={booking.isGuest ? undefined : t("Shown to the member in My Bookings.")}>
         <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={200} className={inputCls} placeholder={t("Why is this booking cancelled?")} />
       </Field>
       <div className="flex flex-wrap gap-2">
@@ -296,7 +315,7 @@ export function CancelBookingModal({ booking, onClose, onDone }: { booking: Acti
       {paid && (
         <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer">
           <input type="checkbox" checked={refund} onChange={(e) => setRefund(e.target.checked)} className="mt-1 accent-brand-primary" />
-          <span className="text-sm text-slate-700"><strong>{t("Refund {amount}", { amount: money(booking.amount) })}</strong><br /><span className="text-slate-500">{t("Marks the payment as Refunded and removes the {n} reward points it earned. Return the money via the original method.", { n: Math.floor(booking.amount) })}</span></span>
+          <span className="text-sm text-slate-700"><strong>{t("Refund {amount}", { amount: money(booking.amount) })}</strong><br /><span className="text-slate-500">{booking.isGuest ? t("Marks the payment as Refunded. Return the money via the original method.") : t("Marks the payment as Refunded and removes the {n} reward points it earned. Return the money via the original method.", { n: Math.floor(booking.amount) })}</span></span>
         </label>
       )}
       {confirmDialog}

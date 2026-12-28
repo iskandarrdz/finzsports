@@ -30,7 +30,11 @@
         @endforeach
     </table>
 
-    @include('emails._button', ['url' => url('/user/my-bookings'), 'label' => __('View booking')])
+    @if ($user->exists)
+        @include('emails._button', ['url' => url('/user/my-bookings'), 'label' => __('View booking')])
+    @else
+        <div style="height:20px;"></div>{{-- walk-in guest: no account to open --}}
+    @endif
 
     <p style="margin:0; padding:12px 14px; background:#F3F4F7; border-left:4px solid #DC1F26; border-radius:6px; font-size:13px; line-height:1.6; color:#4A4D57;">
         {{ __('Please arrive 10 minutes early and show your booking ID:txn at the counter if asked.', ['txn' => $txnID ? ' ('.$txnID.')' : '']) }}

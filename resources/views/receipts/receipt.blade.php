@@ -41,9 +41,9 @@
                     <div class="box">
                         <div class="strong">{{ \Illuminate\Support\Str::title(strtolower($user->userFullName)) }}</div>
                         <div class="muted" style="margin-top:3px; line-height:1.6">
-                            {{ $user->userEmail }}<br>
+                            @if ($user->userEmail){{ $user->userEmail }}<br>@endif
                             @if ($user->userPhone){{ $user->userPhone }}<br>@endif
-                            @if ($user->residentUnit){{ __('Unit') }} {{ $user->residentUnit }} · @endif {{ __('Member') }} &#64;{{ $user->username }}
+                            @if ($user->residentUnit){{ __('Unit') }} {{ $user->residentUnit }} · @endif @if ($r['guest']){{ __('Walk-in guest') }}@else{{ __('Member') }} &#64;{{ $user->username }}@endif
                         </div>
                     </div>
                 </td>
@@ -116,7 +116,7 @@
                         <tr><td class="muted">{{ trans_choice('Subtotal (:n court)|Subtotal (:n courts)', count($r['items']), ['n' => count($r['items'])]) }}</td><td style="text-align:right">RM {{ number_format($r['total'], 2) }}</td></tr>
                         <tr><td class="muted">{{ __('Discount') }}</td><td style="text-align:right">RM 0.00</td></tr>
                         <tr class="grand"><td>{{ $r['refunded'] ? __('Total refunded') : __('Total paid') }}</td><td style="text-align:right">RM {{ number_format($r['total'], 2) }}</td></tr>
-                        @if (! $r['refunded'])
+                        @if (! $r['refunded'] && ! $r['guest'])
                             <tr><td class="muted">{{ __('Reward points earned') }}</td><td style="text-align:right; font-weight:bold; color:#DC1F26">+{{ $r['points'] }} {{ __('pts') }}</td></tr>
                         @endif
                     </table>

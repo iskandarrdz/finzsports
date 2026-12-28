@@ -103,6 +103,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/bookings', [AdminController::class, 'bookings']);
         Route::get('/schedule', [AdminBookingController::class, 'schedule']);
         Route::post('/bookings', [AdminBookingController::class, 'store']);
+        Route::get('/receipts/{txnID}', [ReceiptController::class, 'staff']); // print at the counter
         Route::post('/bookings/{id}/cancel', [AdminBookingController::class, 'cancel'])->whereNumber('id');
         Route::post('/bookings/{id}/check-in', [AdminBookingController::class, 'checkIn'])->whereNumber('id');
     });

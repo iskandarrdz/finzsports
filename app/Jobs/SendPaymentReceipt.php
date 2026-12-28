@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use App\Mail\BookingReceiptMail;
 use App\Models\Payment;
-use App\Models\User;
 use App\Services\ReceiptService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -40,8 +39,10 @@ class SendPaymentReceipt implements ShouldQueue
         }
 
         try {
-            $user = User::find($payment->userID);
-            $receipt = $user ? ReceiptService::forTransaction($user, $payment->transactionID) : null;
+            [$user, $receipt] = ReceiptService::withContact($payment->transactionID) ?? [null, null];
+            if ($receipt && ! $user->userEmail) {
+                return; // walk-in guest who left no email: staff print the receipt instead
+            }
             if (! $receipt) {
                 Log::warning('Receipt email skipped: no paid bookings for payment', ['payment' => $payment->transactionID]);
 

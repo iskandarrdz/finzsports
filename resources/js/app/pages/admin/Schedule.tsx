@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, CalendarDays, Plus, Banknote, Percent, UserCheck, Clock, Mail, Phone, LogIn, XCircle, Wrench } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarDays, Plus, Banknote, Percent, UserCheck, Clock, Mail, Phone, LogIn, XCircle, Wrench, Printer } from "lucide-react";
 import { apiFetch } from "../../api";
 import { PageHeader, Panel, Notice, Spinner, StatCard, StatusBadge, KindTag, money, sportIcon, titleCase, btn, inputCls, pill } from "../../components/brand";
 import { Modal, WalkInModal, CancelBookingModal, send, type WalkInPreset } from "../../components/admin";
 import { hourLabel, minBookingDate, isPastSlot } from "../../time";
+import { receipt } from "../../receipts";
 import { t } from "../../i18n";
 
 type Court = { id: number; name: string; type: string; sport: string; status: string };
 export type AdminBooking = {
-  id: number; ref: string; txnID: string | null; member: string; username: string; email: string | null; phone: string | null;
+  id: number; ref: string; txnID: string | null; member: string; username: string | null; isGuest: boolean; hasReceipt: boolean; email: string | null; phone: string | null;
   facility: string; sport: string; date: string; isoDate: string; time: string; amount: number; paymentStatus: string; bookingStatus: string;
   isMatch: boolean; matchTitle: string | null; source: string; checkedInAt: string | null; cancelReason: string | null;
   canCancel: boolean; canCheckIn: boolean; facilityID?: number; start?: number; end?: number;
@@ -167,16 +168,27 @@ export default function Schedule() {
 
 export function BookingDetails({ booking: b, onClose, onCheckIn, onCancel }: { booking: AdminBooking; onClose: () => void; onCheckIn: () => void; onCancel: () => void }) {
   const Icon = sportIcon(b.sport);
+  const [error, setError] = useState("");
+  const [printing, setPrinting] = useState(false);
+  const printReceipt = async () => {
+    setError("");
+    setPrinting(true);
+    try { await receipt(b.txnID, "print", true); }
+    catch (e) { setError((e as Error).message); }
+    finally { setPrinting(false); }
+  };
   const row = (label: string, value: React.ReactNode) => (
     <div className="flex justify-between gap-4 py-2 border-b border-slate-100 last:border-0 text-sm"><span className="text-slate-500">{label}</span><span className="text-right text-slate-800 font-medium">{value}</span></div>
   );
   return (
     <Modal title={b.ref} subtitle={<span className="flex items-center gap-1.5"><Icon size={14} /> {b.facility}</span>} onClose={onClose}
       footer={<>
+        {b.hasReceipt && <button onClick={printReceipt} disabled={printing} className={btn.ghost}><Printer size={16} /> {t("Print receipt")}</button>}
         {b.canCancel && <button onClick={onCancel} className={`${btn.ghost} !text-red-600`}><XCircle size={16} /> {t("Cancel booking")}</button>}
         {b.canCheckIn && <button onClick={onCheckIn} className={btn.dark}><LogIn size={16} /> {t("Check in")}</button>}
         {!b.canCancel && !b.canCheckIn && <button onClick={onClose} className={btn.ghost}>{t("Close")}</button>}
       </>}>
+      {error && <Notice tone="error">{error}</Notice>}
       <div className="flex flex-wrap gap-2">
         <StatusBadge status={b.bookingStatus} />
         <StatusBadge status={b.paymentStatus} label={b.paymentStatus === "Pending" ? t("Awaiting payment") : undefined} />
@@ -184,7 +196,7 @@ export function BookingDetails({ booking: b, onClose, onCheckIn, onCancel }: { b
         {b.source === "Counter" && <StatusBadge status="Counter" label={t("Walk-in")} />}
       </div>
       <div className="p-4 rounded-2xl bg-slate-100 inset-3d">
-        <p className="font-semibold text-slate-800">{titleCase(b.member)} <span className="text-slate-500 font-normal text-sm">@{b.username}</span></p>
+        <p className="font-semibold text-slate-800">{titleCase(b.member)} <span className="text-slate-500 font-normal text-sm">{b.isGuest ? t("Guest") : `@${b.username}`}</span></p>
         {b.email && <p className="text-sm text-slate-600 flex items-center gap-1.5 mt-1"><Mail size={13} /> <a href={`mailto:${b.email}`} className="hover:underline">{b.email}</a></p>}
         {b.phone && <p className="text-sm text-slate-600 flex items-center gap-1.5"><Phone size={13} /> <a href={`tel:${b.phone}`} className="hover:underline">{b.phone}</a></p>}
       </div>

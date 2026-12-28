@@ -34,6 +34,21 @@ class ReceiptService
         return $bookings->isEmpty() ? null : self::receipt($txnID, $bookings);
     }
 
+    /**
+     * Any paid transaction with the person it is for (member or walk-in guest). For staff and the
+     * receipt email only: it does not check who is asking.
+     *
+     * @return array{0: User, 1: array}|null
+     */
+    public static function withContact(string $txnID): ?array
+    {
+        $bookings = Booking::with(['facility', 'match', 'user'])->where('transactionID', $txnID)
+            ->whereIn('paymentStatus', self::RECEIPT_STATUSES)->get();
+        $contact = $bookings->first()?->contact();
+
+        return $contact ? [$contact, self::receipt($txnID, $bookings)] : null;
+    }
+
     /** Renders one receipt as a PDF (dompdf instance). */
     public static function pdf(User $user, array $receipt)
     {
@@ -94,7 +109,8 @@ class ReceiptService
             'currency' => $payment?->currency ?? 'MYR',
             'items' => $items,
             'total' => $total,
-            'points' => $refunded ? 0 : (int) floor($total),
+            'points' => $refunded || $first->isGuest() ? 0 : (int) floor($total),
+            'guest' => $first->isGuest(),
             'refunded' => $refunded,
         ];
     }

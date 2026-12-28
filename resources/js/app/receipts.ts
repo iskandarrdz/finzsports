@@ -7,9 +7,10 @@ import { t } from "./i18n";
  *
  *   receipt("TXN-123", "download")   one transaction
  *   receipt(null, "print")           statement of every paid court booking
+ *   receipt("TXN-123", "print", true)   staff: any member's or guest's receipt
  */
-export async function receipt(txnID: string | null, mode: "download" | "print"): Promise<void> {
-  const path = txnID ? `/receipts/${encodeURIComponent(txnID)}` : "/receipts";
+export async function receipt(txnID: string | null, mode: "download" | "print", staff = false): Promise<void> {
+  const path = txnID ? `${staff ? "/admin" : ""}/receipts/${encodeURIComponent(txnID)}` : "/receipts";
   const res = await apiFetch(`${path}?download=1`, { headers: { Accept: "application/pdf" } });
 
   if (!res.ok || !(res.headers.get("content-type") || "").includes("pdf")) {

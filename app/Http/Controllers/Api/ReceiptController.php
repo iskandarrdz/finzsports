@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  *   GET /api/receipts/{txnID}   one receipt (all courts paid in that transaction)
  *   GET /api/receipts           statement of every paid court booking
+ *   GET /api/admin/receipts/{txnID}   staff: the receipt of any member or walk-in guest
  *
  * Add ?download=1 to get it as an attachment; otherwise it opens inline (for printing).
  * The same receipt is emailed after payment (App\Jobs\SendPaymentReceipt).
@@ -31,6 +32,17 @@ class ReceiptController extends Controller
         }
 
         return $this->output($request, ReceiptService::pdf($user, $receipt), ReceiptService::filename($receipt));
+    }
+
+    /** Staff only (admin middleware). */
+    public function staff(Request $request, string $txnID): Response
+    {
+        [$contact, $receipt] = ReceiptService::withContact($txnID) ?? [null, null];
+        if (! $receipt) {
+            return response()->json(['success' => false, 'message' => __('No paid booking found for this receipt.')], 404);
+        }
+
+        return $this->output($request, ReceiptService::pdf($contact, $receipt), ReceiptService::filename($receipt));
     }
 
     public function index(Request $request): Response

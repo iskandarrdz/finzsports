@@ -66,15 +66,19 @@ class AdminBookingController extends Controller
     }
 
     /**
-     * POST /api/admin/bookings : walk-in booking made at the counter for a registered member,
-     * paid on the spot. It goes through the same rules as an online booking (opening hours,
-     * clashes, maintenance, pricing), then is marked Paid, so points, receipt email and
-     * reminders all work as usual.
+     * POST /api/admin/bookings : walk-in booking made at the counter for a member (userID) or a
+     * guest without an account (guest: {name, phone?, email?}), paid on the spot. It goes through the same rules as an online booking (opening hours,
+     * clashes, maintenance, pricing), then is marked Paid, so points (members only),
+     * receipt email and reminders all work as usual.
      */
     public function store(Request $request, BookingService $service): JsonResponse
     {
         $data = $request->validate([
-            'userID' => ['required', 'integer'],
+            'userID' => ['nullable', 'required_without:guest', 'integer'],
+            'guest' => ['nullable', 'array'],
+            'guest.name' => ['required_without:userID', 'nullable', 'string', 'min:2', 'max:100'],
+            'guest.phone' => ['nullable', 'string', 'max:20'],
+            'guest.email' => ['nullable', 'email', 'max:100'],
             'facilityIDs' => ['required', 'array', 'min:1', 'max:6'],
             'facilityIDs.*' => ['integer', 'distinct'],
             'date' => ['required', 'date_format:Y-m-d'],
@@ -84,14 +88,19 @@ class AdminBookingController extends Controller
             'reference' => ['nullable', 'string', 'max:60'],
         ]);
 
-        $member = User::find($data['userID']);
-        if (! $member) {
+        $member = isset($data['userID']) ? User::find($data['userID']) : null;
+        if (isset($data['userID']) && ! $member) {
             return response()->json(['success' => false, 'message' => __('That member no longer exists.')], 422);
         }
         $staff = $request->user();
+        $guest = $member ? [] : [
+            'guestName' => $data['guest']['name'],
+            'guestPhone' => $data['guest']['phone'] ?? null,
+            'guestEmail' => $data['guest']['email'] ?? null,
+        ];
 
-        $result = Mongo::transaction(function () use ($service, $data, $member, $staff) {
-            $reserved = $service->reserve($member->userID, $data['facilityIDs'], $data['date'], $data['startHour'], $data['duration']);
+        $result = Mongo::transaction(function () use ($service, $data, $member, $guest, $staff) {
+            $reserved = $service->reserve($member?->userID, $data['facilityIDs'], $data['date'], $data['startHour'], $data['duration'], $guest);
             if (is_string($reserved)) {
                 return $reserved;
             }
@@ -99,7 +108,7 @@ class AdminBookingController extends Controller
             Booking::where('transactionID', $reserved['txnID'])->update(['bookedBy' => $staff->userID, 'source' => 'Counter']);
 
             $payment = Payment::create([
-                'userID' => $member->userID,
+                'userID' => $member?->userID,
                 'transactionID' => $reserved['txnID'],
                 'purpose' => 'Booking',
                 'gateway' => 'Counter',
@@ -119,11 +128,18 @@ class AdminBookingController extends Controller
             return response()->json(['success' => false, 'message' => $result], 422);
         }
 
+        $email = $guest['guestEmail'] ?? null;
+        $receipt = match (true) {
+            $member !== null => __('Receipt sent to the member.'),
+            $email !== null => __('Receipt sent to :email.', ['email' => $email]),
+            default => __('Open the booking to print the receipt.'),
+        };
+
         return response()->json([
             'success' => true,
             'txnID' => $result['txnID'],
-            'message' => trans_choice('Booked :n court for :name (:txn), paid RM :total by :method. Receipt sent to the member.|Booked :n courts for :name (:txn), paid RM :total by :method. Receipt sent to the member.',
-                $result['bookings']->count(), ['n' => $result['bookings']->count(), 'name' => $member->userFullName, 'txn' => $result['txnID'], 'total' => number_format($result['total'], 2), 'method' => __($data['method'])]),
+            'message' => trans_choice('Booked :n court for :name (:txn), paid RM :total by :method.|Booked :n courts for :name (:txn), paid RM :total by :method.',
+                $result['bookings']->count(), ['n' => $result['bookings']->count(), 'name' => $member?->userFullName ?? $guest['guestName'], 'txn' => $result['txnID'], 'total' => number_format($result['total'], 2), 'method' => __($data['method'])]).' '.$receipt,
         ], 201);
     }
 
@@ -165,7 +181,7 @@ class AdminBookingController extends Controller
             GameMatch::where('bookingID', $b->bookingID)->where('matchStatus', '!=', 'Cancelled')->update(['matchStatus' => 'Cancelled']);
 
             // A refund takes back the reward points this booking earned (never below zero)
-            if ($wasPaid && $refund && ($member = User::whereKey($b->userID)->first())) {
+            if ($wasPaid && $refund && $b->userID !== null && ($member = User::whereKey($b->userID)->first())) {
                 $member->forceFill(['rewardPoints' => max(0, (int) $member->rewardPoints - (int) floor($b->totalAmount))])->save();
             }
 
@@ -176,9 +192,11 @@ class AdminBookingController extends Controller
             return response()->json(['success' => false, 'message' => $error], 422);
         }
 
-        return response()->json(['success' => true, 'message' => $refund
-            ? __('Booking cancelled and marked as refunded. The court is free again and the reward points were taken back.')
-            : __('Booking cancelled. The court is free again.')]);
+        return response()->json(['success' => true, 'message' => match (true) {
+            ! $refund => __('Booking cancelled. The court is free again.'),
+            (bool) Booking::find($id)?->isGuest() => __('Booking cancelled and marked as refunded. The court is free again.'),
+            default => __('Booking cancelled and marked as refunded. The court is free again and the reward points were taken back.'),
+        }]);
     }
 
     /** POST /api/admin/bookings/{id}/check-in : member arrived at the counter */
@@ -199,7 +217,7 @@ class AdminBookingController extends Controller
 
         $b->forceFill(['checkedInAt' => now(), 'checkedInBy' => $request->user()->userID])->save();
 
-        return response()->json(['success' => true, 'message' => __(':name checked in for :court.', ['name' => $b->user?->userFullName ?? __('Member'), 'court' => $b->facility?->facilityName ?? __('the court')])]);
+        return response()->json(['success' => true, 'message' => __(':name checked in for :court.', ['name' => $b->contact()?->userFullName ?? __('Member'), 'court' => $b->facility?->facilityName ?? __('the court')])]);
     }
 
     /** "18:00:00" -> 18 (a "23:59:59" end counts as 24) */

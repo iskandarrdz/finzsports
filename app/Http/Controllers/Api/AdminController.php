@@ -10,6 +10,7 @@ use App\Models\RewardRedemption;
 use App\Models\User;
 use App\Services\BookingService;
 use App\Services\PaymentService;
+use App\Services\ReceiptService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -132,6 +133,7 @@ class AdminController extends Controller
             ->when($request->query('q'), fn ($q, $s) => $q->where(fn ($w) => $w
                 ->where('transactionID', 'like', "%$s%")
                 ->orWhere('bookingID', (int) (ltrim(preg_replace('/\D/', '', $s), '0') ?: -1))
+                ->orWhere('guestName', 'like', "%$s%")->orWhere('guestPhone', 'like', "%$s%")
                 ->orWhereIn('userID', User::where('userFullName', 'like', "%$s%")->orWhere('username', 'like', "%$s%")->pluck('userID')->all())
                 ->orWhereIn('facilityID', Facility::withTrashed()->where('facilityName', 'like', "%$s%")->pluck('facilityID')->all())))
             ->when(in_array($request->query('status'), ['Confirmed', 'Pending', 'Cancelled'], true), fn ($q) => $q->where('bookingStatus', $request->query('status')))
@@ -154,13 +156,15 @@ class AdminController extends Controller
     public static function presentBooking(Booking $b): array
     {
         $ends = BookingService::endsAt($b);
+        $contact = $b->contact(); // the member, or the walk-in guest's details
 
         return [
             'id' => $b->bookingID,
             'ref' => 'BKG-'.str_pad($b->bookingID, 4, '0', STR_PAD_LEFT),
             'txnID' => $b->transactionID,
-            'member' => $b->user?->userFullName,
-            'username' => $b->user?->username,
+            'member' => $contact?->userFullName,
+            'isGuest' => $b->isGuest(),
+            'username' => $contact?->username,
             'facility' => $b->facility?->facilityName,
             'sport' => BookingService::sportOf($b->facility?->facilityType ?? ''),
             'date' => Carbon::parse($b->bookingDate)->translatedFormat('M d, Y'),
@@ -172,13 +176,14 @@ class AdminController extends Controller
             'matchTitle' => $b->match?->matchTitle,
             'createdAt' => Carbon::parse($b->dateAdded)->translatedFormat('M d, H:i'),
             'isoDate' => $b->bookingDate,
-            'email' => $b->user?->userEmail,
-            'phone' => $b->user?->userPhone,
+            'email' => $contact?->userEmail,
+            'phone' => $contact?->userPhone,
             'source' => $b->source === 'Counter' ? 'Counter' : 'Online',
             'checkedInAt' => $b->checkedInAt?->format('H:i'),
             'cancelReason' => $b->cancelReason,
             'cancelledAt' => $b->cancelledAt?->translatedFormat('M d, H:i'),
             // what staff can do with it right now
+            'hasReceipt' => $b->transactionID && in_array($b->paymentStatus, ReceiptService::RECEIPT_STATUSES, true),
             'canCancel' => $b->bookingStatus === 'Confirmed' && $ends->greaterThan(now()),
             'canCheckIn' => $b->bookingStatus === 'Confirmed' && $b->paymentStatus === 'Paid' && ! $b->checkedInAt
                 && now()->between(BookingService::startsAt($b)->subHour(), $ends),

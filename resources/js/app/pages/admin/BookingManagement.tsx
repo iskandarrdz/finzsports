@@ -36,7 +36,7 @@ export default function BookingManagement() {
   };
   const exportCsv = () => rows && downloadCsv(`finz-bookings-${when}-${new Date().toISOString().slice(0, 10)}.csv`,
     ["Booking", "Transaction", "Member", "Username", "Email", "Phone", "Court", "Sport", "Type", "Date", "Time", "Amount (RM)", "Payment", "Status", "Source", "Checked in", "Cancel reason", "Created"].map((h) => t(h)),
-    rows.map((b) => [b.ref, b.txnID, titleCase(b.member), b.username, b.email, b.phone, b.facility, b.sport, b.isMatch ? "Social match" : "Court", b.date, b.time.replace("–", "-"), b.amount.toFixed(2), b.paymentStatus, b.bookingStatus, b.source, b.checkedInAt, b.cancelReason, b.createdAt]));
+    rows.map((b) => [b.ref, b.txnID, titleCase(b.member), b.isGuest ? t("Guest") : b.username, b.email, b.phone, b.facility, b.sport, b.isMatch ? "Social match" : "Court", b.date, b.time.replace("–", "-"), b.amount.toFixed(2), b.paymentStatus, b.bookingStatus, b.source, b.checkedInAt, b.cancelReason, b.createdAt]));
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -107,7 +107,7 @@ export default function BookingManagement() {
                       </td>
                       <td data-label={t("Member")} className="px-5 py-3">
                         <p className="font-medium text-slate-800 md:truncate md:max-w-[200px]">{titleCase(b.member)}</p>
-                        <p className="text-xs text-slate-500">@{b.username}</p>
+                        <p className="text-xs text-slate-500">{b.isGuest ? t("Guest") : `@${b.username}`}</p>
                       </td>
                       <td data-label={t("Court")} className="wide px-5 py-3">
                         <span className="flex items-center gap-2 text-slate-700"><Icon size={15} className={`${b.isMatch ? "text-match" : "text-brand-primary"} shrink-0`} /> {b.facility}</span>

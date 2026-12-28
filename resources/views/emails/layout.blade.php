@@ -43,7 +43,9 @@
                 <tr><td style="padding:20px 28px 26px;">
                     <p style="margin:0; font-size:12px; color:#8A8C96; line-height:1.6;">
                         Badminton · Futsal · Pickleball — {{ __('open daily 08:00 to 02:00.') }}<br>
-                        {{ __('This email was sent to :email because you have a FINZ Sports account.', ['email' => $user->userEmail]) }}
+                        {{ $user->exists
+                            ? __('This email was sent to :email because you have a FINZ Sports account.', ['email' => $user->userEmail])
+                            : __('This email was sent to :email because it was given for a FINZ Sports booking.', ['email' => $user->userEmail]) }}
                     </p>
                 </td></tr>
                 <tr><td style="background:{{ $dark }}; padding:12px 28px; color:#9A9CA6; font-size:11px;">

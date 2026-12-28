@@ -21,20 +21,20 @@ class SendBookingReminder implements ShouldQueue
     public int $tries = 3;
     public array $backoff = [60, 180];
 
-    /** @param  int[]  $bookingIDs */
+    /** @param  int[]  $bookingIDs  $userID is 0 for a walk-in guest */
     public function __construct(public int $userID, public array $bookingIDs, public int $hoursBefore) {}
 
     public function handle(): void
     {
-        $user = User::find($this->userID);
         $bookings = Booking::with(['facility', 'match'])
             ->whereIn('bookingID', $this->bookingIDs)
             ->where('bookingStatus', 'Confirmed')
             ->where('paymentStatus', 'Paid')
             ->get();
+        $user = $this->userID ? User::find($this->userID) : $bookings->first()?->contact();
 
         // Cancelled or refunded since it was scheduled, or already started: nothing to remind about
-        if (! $user || $bookings->isEmpty() || \App\Services\BookingService::startsAt($bookings->first())->isPast()) {
+        if (! $user?->userEmail || $bookings->isEmpty() || \App\Services\BookingService::startsAt($bookings->first())->isPast()) {
             return;
         }
 

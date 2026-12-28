@@ -268,7 +268,9 @@ class PaymentService
                 ->where('matchStatus', 'Cancelled')
                 ->update(['matchStatus' => 'Open']);
 
-            User::where('userID', $payment->userID)->getQuery()->increment('rewardPoints', (int) floor($payment->amount));
+            if ($payment->userID !== null) { // walk-in guests have no account to collect points
+                User::where('userID', $payment->userID)->getQuery()->increment('rewardPoints', (int) floor($payment->amount));
+            }
 
             return true;
         });

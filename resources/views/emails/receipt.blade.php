@@ -54,12 +54,16 @@
         @if ($r['reference'])
             <tr><td style="{{ $kv }} color:#6B6E78;">{{ __('Reference') }}</td><td style="{{ $kv }} font-weight:bold; font-size:12px; word-break:break-all;">{{ $r['reference'] }}</td></tr>
         @endif
+        @unless ($r['guest'])
         <tr><td style="{{ $kv }} color:#6B6E78;">{{ __('Reward points earned') }}</td><td style="{{ $kv }} font-weight:bold; color:#DC1F26;">+{{ $r['points'] }} {{ __('pts') }}</td></tr>
+        @endunless
     </table>
 
-    @include('emails._button', ['url' => url('/user/my-bookings'), 'label' => __('View my bookings')])
+    @unless ($r['guest'])
+        @include('emails._button', ['url' => url('/user/my-bookings'), 'label' => __('View my bookings')])
+    @endunless
 
-    <p style="margin:0 0 6px; padding:12px 14px; background:#F3F4F7; border-left:4px solid #121216; border-radius:6px; font-size:13px; line-height:1.6; color:#4A4D57;">
+    <p style="margin:{{ $r['guest'] ? '22px' : '0' }} 0 6px; padding:12px 14px; background:#F3F4F7; border-left:4px solid #121216; border-radius:6px; font-size:13px; line-height:1.6; color:#4A4D57;">
         {{ __('Please arrive 10 minutes before your session and show this receipt or your booking ID at the counter if asked.') }}
         {{ __('We\'ll also email you a reminder before you play. Court bookings are non-refundable once paid.') }}
     </p>
