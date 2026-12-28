@@ -16,7 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Staff portal: day schedule, walk-in bookings at the counter, cancel / refund and check-in. */
+/** Staff portal: day schedule, walk-in bookings at the counter, cancel and check-in. */
 class AdminBookingController extends Controller
 {
     public const COUNTER_METHODS = ['Cash', 'Card terminal', 'DuitNow QR (counter)'];
@@ -38,7 +38,6 @@ class AdminBookingController extends Controller
             'status' => $f->status === 'Maintenance' ? 'Maintenance' : 'Available',
         ]);
 
-        $paid = $bookings->where('paymentStatus', 'Paid');
         $hoursOpen = BookingService::CLOSE_HOUR - BookingService::OPEN_HOUR;
         $hoursBooked = $bookings->sum(fn (Booking $b) => self::hour($b->endTime) - self::hour($b->startTime));
 
@@ -57,7 +56,7 @@ class AdminBookingController extends Controller
             ])->values(),
             'summary' => [
                 'bookings' => $bookings->count(),
-                'revenue' => round((float) $paid->sum('totalAmount'), 2),
+                'revenue' => round((float) Booking::realMoney()->where('bookingDate', $date)->where('paymentStatus', 'Paid')->sum('totalAmount'), 2),
                 'checkedIn' => $bookings->whereNotNull('checkedInAt')->count(),
                 'pending' => $bookings->where('paymentStatus', 'Pending')->count(),
                 'occupancy' => $courts->count() ? (int) round($hoursBooked / ($courts->count() * $hoursOpen) * 100) : 0,
@@ -143,17 +142,18 @@ class AdminBookingController extends Controller
         ], 201);
     }
 
-    /** POST /api/admin/bookings/{id}/cancel  {reason, refund: bool} */
+    /**
+     * POST /api/admin/bookings/{id}/cancel  {reason}
+     * Bookings are non-refundable: the payment stays Paid and the member keeps the points.
+     */
     public function cancel(Request $request, int $id): JsonResponse
     {
         $data = $request->validate([
             'reason' => ['required', 'string', 'min:3', 'max:200'],
-            'refund' => ['boolean'],
         ]);
-        $refund = (bool) ($data['refund'] ?? false);
         $staffID = $request->user()->userID;
 
-        $error = Mongo::transaction(function () use ($id, $data, $refund, $staffID) {
+        $error = Mongo::transaction(function () use ($id, $data, $staffID) {
             Booking::lockForWrite($id);
             $b = Booking::whereKey($id)->first();
             if (! $b) {
@@ -169,10 +169,8 @@ class AdminBookingController extends Controller
                 return __('This session has already ended, so it can no longer be cancelled.');
             }
 
-            $wasPaid = $b->paymentStatus === 'Paid';
             $b->forceFill([
                 'bookingStatus' => 'Cancelled',
-                'paymentStatus' => $wasPaid && $refund ? 'Refunded' : $b->paymentStatus,
                 'cancelReason' => trim($data['reason']),
                 'cancelledAt' => now(),
                 'cancelledBy' => $staffID,
@@ -190,11 +188,6 @@ class AdminBookingController extends Controller
                 }
             }
 
-            // A refund takes back the reward points this booking earned (never below zero)
-            if ($wasPaid && $refund && $b->userID !== null && ($member = User::whereKey($b->userID)->first())) {
-                $member->forceFill(['rewardPoints' => max(0, (int) $member->rewardPoints - (int) floor($b->totalAmount))])->save();
-            }
-
             return null;
         });
 
@@ -202,11 +195,7 @@ class AdminBookingController extends Controller
             return response()->json(['success' => false, 'message' => $error], 422);
         }
 
-        return response()->json(['success' => true, 'message' => match (true) {
-            ! $refund => __('Booking cancelled. The court is free again.'),
-            (bool) Booking::find($id)?->isGuest() => __('Booking cancelled and marked as refunded. The court is free again.'),
-            default => __('Booking cancelled and marked as refunded. The court is free again and the reward points were taken back.'),
-        }]);
+        return response()->json(['success' => true, 'message' => __('Booking cancelled. The court is free again.')]);
     }
 
     /** POST /api/admin/bookings/{id}/check-in : member arrived at the counter */

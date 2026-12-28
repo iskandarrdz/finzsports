@@ -87,7 +87,7 @@ class DashboardController extends Controller
                 'upcomingBookings' => $upcoming->count(),
                 'hoursPlayed' => $hours($played),
                 'sessionsPlayed' => $played->count(),
-                'totalSpent' => round((float) $paid->sum(fn (Booking $b) => (float) $b->totalAmount), 2),
+                'totalSpent' => round((float) $all->where('paymentStatus', 'Paid')->sum(fn (Booking $b) => (float) $b->totalAmount), 2),
                 'matchesPlayed' => $matchesPlayed,
                 'openMatches' => $openMatches,
                 'activeVouchers' => RewardRedemption::where('userID', $user->userID)
@@ -203,12 +203,13 @@ class DashboardController extends Controller
                         ]);
                     }
                 } elseif ($first->bookingStatus === 'Cancelled') {
+                    $byStaff = $first->paymentStatus !== 'Pending'; // it was paid for
                     $items->push([
                         'id' => "bk-x-$txn",
                         'type' => 'booking',
-                        'title' => $first->paymentStatus === 'Refunded' ? __('Booking refunded') : __('Reservation released'),
-                        'message' => $first->paymentStatus === 'Refunded'
-                            ? __(':courts on :when was cancelled and refunded.', ['courts' => $courts, 'when' => $when])
+                        'title' => $byStaff ? __('Booking cancelled') : __('Reservation released'),
+                        'message' => $byStaff
+                            ? __(':courts on :when was cancelled by the sport centre. Reason: :reason', ['courts' => $courts, 'when' => $when, 'reason' => $first->cancelReason ?: __('not given')])
                             : __(':courts on :when was not paid in time, so the hold was released.', ['courts' => $courts, 'when' => $when]),
                         'at' => Carbon::parse($first->dateUpdated)->toIso8601String(),
                         'link' => '/user/my-bookings',

@@ -221,12 +221,12 @@ The assistant pays by card (Stripe) only.
 **Sequence:** Admin, React App, AdminController / AdminBookingController, BookingService, PaymentService, MongoDB.
 1. GET /api/admin/bookings (search, filter); GET /api/admin/schedule?date=.
 2. Walk-in: POST /api/admin/bookings → reserve() → Payment (gateway Counter: Cash, Card terminal or DuitNow QR at counter) → markPaid() → receipt queued.
-3. Cancel: POST /api/admin/bookings/{id}/cancel {reason, refund}.
+3. Cancel: POST /api/admin/bookings/{id}/cancel {reason}. Bookings are non-refundable: the payment stays Paid.
 4. Check-in: POST /api/admin/bookings/{id}/check-in.
-5. Reports: GET /api/admin/reports?from=&to= (revenue, paid bookings, refunds, cancellations, by day or month, sport, court, payment method, online or walk-in); GET /api/admin/reports/{bookings|matches|vouchers} (25 a page, all=1 for CSV); GET /api/admin/reports/pdf. Dates are the day played; simulated test payments are never counted (AdminReportController, ReportService).
+5. Reports: GET /api/admin/reports?from=&to= (revenue, paid bookings, cancellations, by day or month, sport, court, payment method, online or walk-in); GET /api/admin/reports/{bookings|matches|vouchers} (25 a page, all=1 for CSV); GET /api/admin/reports/pdf. Dates are the day played; simulated test payments are never counted (AdminReportController, ReportService).
 
 **Activity: Walk-in:** select member, or guest without an account (name; phone and email optional) → select courts, slot, method → available? no: error → reserve → record payment → confirmed → End.
-**Activity: Cancel:** enter reason → Confirmed and session not ended? no: error → refund? yes: mark Refunded and take back points → booking Cancelled → match on this court? it goes on if it still has another court, otherwise Cancelled → End. (A refund is recorded only; money is returned outside the system.)
+**Activity: Cancel:** enter reason → Confirmed and session not ended? no: error → booking Cancelled → match on this court? it goes on if it still has another court, otherwise Cancelled → End. (No refund: the payment stays Paid and counts as revenue.)
 **Activity: Check-in:** confirmed and paid? already checked in? within 1 hour before start until end? (fail: error) → record check-in → End.
 
 ## 4. ERD
@@ -239,7 +239,7 @@ MongoDB collections. PK = primary key, FK = logical reference (enforced by the a
 
 **pricing_rules**: ruleID (PK), facilityType, dayGroup, startTime, endTime, hourlyRate
 
-**bookings**: bookingID (PK), userID (FK, null for a walk-in guest), guestName, guestPhone, guestEmail, facilityID (FK), transactionID (FK to payments), bookingDate, startTime, endTime, totalAmount, paymentStatus (Pending, Paid, Refunded), bookingStatus (Pending, Confirmed, Cancelled), source, bookedBy (FK users), checkedInAt, checkedInBy (FK users), cancelReason, cancelledAt, cancelledBy (FK users), reminder24hSentAt, reminder2hSentAt, dateAdded, dateUpdated
+**bookings**: bookingID (PK), userID (FK, null for a walk-in guest), guestName, guestPhone, guestEmail, facilityID (FK), transactionID (FK to payments), bookingDate, startTime, endTime, totalAmount, paymentStatus (Pending, Paid; Refunded on old records only), bookingStatus (Pending, Confirmed, Cancelled), source, bookedBy (FK users), checkedInAt, checkedInBy (FK users), cancelReason, cancelledAt, cancelledBy (FK users), reminder24hSentAt, reminder2hSentAt, dateAdded, dateUpdated
 
 **payments**: paymentID (PK), userID (FK, null for a walk-in guest), transactionID (UK), purpose (Booking, Match), gateway (Stripe, Counter), amount, currency, status (Pending, Paid, Cancelled, Expired, RefundDue), stripeSessionId, stripePaymentIntentId, paymentMethod (card, fpx), bank, bankReference, providerRef, providerTxnRef, isSimulated (old test payments only), expiresAt, paidAt, receiptEmailedAt, dateAdded, dateUpdated
 

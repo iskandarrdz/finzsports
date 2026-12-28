@@ -106,7 +106,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/pricing/{id}', [AdminPricingController::class, 'update'])->whereNumber('id');
         Route::delete('/pricing/{id}', [AdminPricingController::class, 'destroy'])->whereNumber('id');
 
-        // Bookings: list, day schedule, walk-in at the counter, cancel / refund, check-in
+        // Bookings: list, day schedule, walk-in at the counter, cancel, check-in
         Route::get('/bookings', [AdminController::class, 'bookings']);
         Route::get('/schedule', [AdminBookingController::class, 'schedule']);
         Route::post('/bookings', [AdminBookingController::class, 'store']);

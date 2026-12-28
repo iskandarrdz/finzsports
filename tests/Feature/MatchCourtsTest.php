@@ -127,13 +127,13 @@ class MatchCourtsTest extends TestCase
     public function test_match_goes_on_until_staff_cancel_its_last_court(): void
     {
         $this->hostAndPay([1, 2]);
-        $cancel = fn (int $id) => $this->as($this->staff)->postJson("/api/admin/bookings/$id/cancel", ['reason' => 'Leaking roof', 'refund' => true])->assertOk();
+        $cancel = fn (int $id) => $this->as($this->staff)->postJson("/api/admin/bookings/$id/cancel", ['reason' => 'Leaking roof'])->assertOk();
         $this->as($this->staff)->getJson('/api/admin/bookings')->assertJsonPath('bookings.0.matchHasOtherCourts', true);
 
         $cancel(1); // the main court
         $this->as($this->player)->getJson('/api/matches')->assertJsonPath('matches.0.facility', 'Badminton Court 2')->assertJsonPath('matches.0.courtTotal', '40.00');
         $this->postJson('/api/matches/1/join')->assertOk();
-        $this->assertSame(40, (int) $this->host->fresh()->rewardPoints);
+        $this->assertSame(80, (int) $this->host->fresh()->rewardPoints); // no refund, so the points stay
         $this->as($this->staff)->getJson('/api/admin/bookings')->assertJsonPath('bookings.0.matchHasOtherCourts', false);
 
         $cancel(2);

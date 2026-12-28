@@ -27,7 +27,7 @@ class AdminController extends Controller
 
         $thisMonth = now()->startOfMonth();
         $lastMonth = now()->startOfMonth()->subMonth();
-        $paid = fn () => Booking::realMoney()->where('paymentStatus', 'Paid')->where('bookingStatus', '!=', 'Cancelled');
+        $paid = fn () => Booking::realMoney()->where('paymentStatus', 'Paid'); // also when cancelled later: bookings are non-refundable
         $inMonth = fn (Builder $q, Carbon $m) => $q->whereBetween('bookingDate', [$m->toDateString(), $m->copy()->endOfMonth()->toDateString()]);
 
         $monthly = collect(range(5, 0))->map(function (int $ago) use ($paid, $inMonth) {
@@ -136,8 +136,7 @@ class AdminController extends Controller
                 ->orWhere('guestName', 'like', "%$s%")->orWhere('guestPhone', 'like', "%$s%")
                 ->orWhereIn('userID', User::where('userFullName', 'like', "%$s%")->orWhere('username', 'like', "%$s%")->pluck('userID')->all())
                 ->orWhereIn('facilityID', Facility::withTrashed()->where('facilityName', 'like', "%$s%")->pluck('facilityID')->all())))
-            ->when(in_array($request->query('status'), ['Confirmed', 'Pending', 'Cancelled'], true), fn ($q) => $q->where('bookingStatus', $request->query('status')))
-            ->when($request->query('status') === 'Refunded', fn ($q) => $q->where('paymentStatus', 'Refunded'));
+            ->when(in_array($request->query('status'), ['Confirmed', 'Pending', 'Cancelled'], true), fn ($q) => $q->where('bookingStatus', $request->query('status')));
 
         match ($request->query('when', 'all')) {
             'today' => $query->where('bookingDate', $today)->orderBy('startTime'),
@@ -147,7 +146,7 @@ class AdminController extends Controller
         };
 
         $total = (clone $query)->count();
-        $paid = (clone $query)->realMoney()->where('paymentStatus', 'Paid')->where('bookingStatus', '!=', 'Cancelled')->sum('totalAmount'); // of all of them, not just the ones listed
+        $paid = (clone $query)->realMoney()->where('paymentStatus', 'Paid')->sum('totalAmount'); // of all of them, not just the ones listed
         $bookings = $query->limit(200)->get()->map(fn (Booking $b) => self::presentBooking($b));
 
         return response()->json(['success' => true, 'total' => $total, 'paid' => round((float) $paid, 2), 'bookings' => $bookings]);

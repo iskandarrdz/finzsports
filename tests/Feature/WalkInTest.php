@@ -105,12 +105,14 @@ class WalkInTest extends TestCase
         Mail::assertNothingSent();
     }
 
-    public function test_cancelling_a_guest_booking_with_refund(): void
+    public function test_a_cancelled_booking_is_never_refunded(): void
     {
         $this->walkIn(['guest' => ['name' => 'Pak Ali']])->assertCreated();
-        $this->postJson('/api/admin/bookings/1/cancel', ['reason' => 'Court maintenance', 'refund' => true])
-            ->assertOk()->assertJsonPath('message', 'Booking cancelled and marked as refunded. The court is free again.');
-        $this->assertSame('Refunded', Booking::first()->paymentStatus);
+        $this->postJson('/api/admin/bookings/1/cancel', ['reason' => 'Court maintenance', 'refund' => true]) // an old page may still ask for one
+            ->assertOk()->assertJsonPath('message', 'Booking cancelled. The court is free again.');
+        $this->assertSame(['Paid', 'Cancelled'], [Booking::first()->paymentStatus, Booking::first()->bookingStatus]);
+        $this->getJson('/api/admin/overview')->assertJsonPath('stats.revenueTotal', 20); // the money was kept
+        $this->getJson('/api/admin/schedule?date='.now()->toDateString())->assertJsonPath('summary.revenue', 20)->assertJsonCount(0, 'bookings');
         $this->walkIn(['guest' => ['name' => 'Next Guest']])->assertCreated();
     }
 
@@ -121,8 +123,10 @@ class WalkInTest extends TestCase
         $this->assertFalse(Booking::first()->isGuest());
         Mail::assertSent(BookingReceiptMail::class, fn ($m) => $m->hasTo('aina@example.test') && str_contains($m->render(), 'my-bookings'));
 
-        $this->postJson('/api/admin/bookings/1/cancel', ['reason' => 'Member asked', 'refund' => true])->assertOk();
-        $this->assertSame(0, $this->aina->fresh()->rewardPoints);
+        $this->postJson('/api/admin/bookings/1/cancel', ['reason' => 'Leaking roof'])->assertOk();
+        $this->assertSame(20, $this->aina->fresh()->rewardPoints);
+        $note = collect($this->actingAs($this->aina, 'sanctum')->getJson('/api/notifications')->json('notifications'))->firstWhere('title', 'Booking cancelled');
+        $this->assertStringContainsString('cancelled by the sport centre. Reason: Leaking roof', $note['message']);
     }
 
     public function test_someone_must_be_named(): void

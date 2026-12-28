@@ -48,19 +48,20 @@
             <tr>
                 <td><div class="box"><div class="label">{{ __('Revenue') }}</div><div class="big" style="color:#DC1F26">{{ $rm($r['totals']['revenue']) }}</div></div></td>
                 <td><div class="box"><div class="label">{{ __('Paid bookings') }}</div><div class="big">{{ $r['totals']['bookings'] }}</div></div></td>
-                <td><div class="box"><div class="label">{{ __('Refunded') }}</div><div class="big">{{ $rm($r['totals']['refunded']) }}</div><div class="hint">{{ __('Bookings') }}: {{ $r['totals']['refundedCount'] }}</div></div></td>
-                <td><div class="box"><div class="label">{{ __('Cancelled') }}</div><div class="big">{{ $r['totals']['cancelled'] }}</div>@if ($r['totals']['kept'] > 0)<div class="hint">{{ __('Not refunded') }}: {{ $rm($r['totals']['kept']) }}</div>@endif</div></td>
+                <td><div class="box"><div class="label">{{ __('Cancelled') }}</div><div class="big">{{ $r['totals']['cancelled'] }}</div>@if ($r['totals']['cancelledPaid'] > 0)<div class="hint">{{ __('In revenue') }}: {{ $rm($r['totals']['cancelledPaid']) }}</div>@endif</div></td>
+                <td><div class="box"><div class="label">{{ __('Social matches') }}</div><div class="big">{{ $r['totals']['matches'] }}</div></div></td>
             </tr>
             <tr>
-                <td><div class="box"><div class="label">{{ __('Social matches') }}</div><div class="big">{{ $r['totals']['matches'] }}</div></div></td>
                 <td><div class="box"><div class="label">{{ __('Vouchers exchanged') }}</div><div class="big">{{ $r['totals']['vouchersExchanged'] }}</div></div></td>
                 <td><div class="box"><div class="label">{{ __('Vouchers collected') }}</div><div class="big">{{ $r['totals']['vouchersCollected'] }}</div></div></td>
+                <td></td>
                 <td></td>
             </tr>
         </table>
 
         @foreach ([__('Revenue by sport') => $r['bySport'], __('Revenue by court') => $r['byCourt'], __('Payment method') => $r['byMethod'], __('Online and walk-in') => $r['bySource'],
             ($r['chart']['by'] === 'day' ? __('Revenue by day') : __('Revenue by month')) => collect($r['chart']['bars'])->where('bookings', '>', 0)->map(fn ($b) => ['name' => $b['label']] + $b)->all()] as $title => $rows)
+            <div @class(['keep' => count($rows) <= 20])>
             <table class="items">
                 <thead><tr><th style="width:60%">{{ $title }}</th><th class="r" style="width:18%">{{ __('Bookings') }}</th><th class="r" style="width:22%">{{ __('Revenue') }}</th></tr></thead>
                 <tbody>
@@ -74,9 +75,10 @@
                     @endif
                 </tbody>
             </table>
+            </div>
         @endforeach
 
-        <div class="note">{{ __('Bookings count on the day they are played. Revenue leaves out cancelled and refunded bookings.') }}</div>
+        <div class="note">{{ __('Bookings count on the day they are played. Bookings are non-refundable, so revenue includes cancelled ones that were paid.') }}</div>
     </div>
 </body>
 </html>

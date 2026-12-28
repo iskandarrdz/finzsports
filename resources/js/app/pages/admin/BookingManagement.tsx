@@ -76,7 +76,6 @@ export default function BookingManagement() {
             <option value="Confirmed">{t("Confirmed")}</option>
             <option value="Pending">{t("Awaiting payment")}</option>
             <option value="Cancelled">{t("Cancelled")}</option>
-            <option value="Refunded">{t("Refunded")}</option>
           </select>
         </div>
 

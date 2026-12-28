@@ -45,7 +45,9 @@
                 <td><div class="box"><div class="label">{{ __('Court bookings') }}</div><div class="big">{{ $totals['count'] }}</div></div></td>
                 <td><div class="box"><div class="label">{{ __('Hours booked') }}</div><div class="big">{{ $totals['hours'] }}</div></div></td>
                 <td><div class="box"><div class="label">{{ __('Total paid') }}</div><div class="big" style="color:#DC1F26">RM {{ number_format($totals['paid'], 2) }}</div></div></td>
+                @if ($totals['refunded'] > 0){{-- old records only: bookings are non-refundable --}}
                 <td><div class="box"><div class="label">{{ __('Refunded') }}</div><div class="big">RM {{ number_format($totals['refunded'], 2) }}</div></div></td>
+                @endif
             </tr>
         </table>
 

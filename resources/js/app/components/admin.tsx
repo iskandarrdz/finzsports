@@ -279,9 +279,7 @@ export type ActionBooking = { id: number; ref: string; member: string; facility:
 
 export function CancelBookingModal({ booking, onClose, onDone }: { booking: ActionBooking; onClose: () => void; onDone: (message: string) => void }) {
   const [confirm, confirmDialog] = useConfirm();
-  const paid = booking.paymentStatus === "Paid";
   const [reason, setReason] = useState("");
-  const [refund, setRefund] = useState(paid);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const REASONS = ["Court maintenance", "Member requested cancellation", "Weather / outdoor court closed", "Double booking"].map((r) => t(r));
@@ -290,11 +288,11 @@ export function CancelBookingModal({ booking, onClose, onDone }: { booking: Acti
     if (reason.trim().length < 3) { setError(t(booking.isGuest ? "Give a short reason." : "Give a short reason. The member will see it.")); return; }
     const ok = await confirm([
       { title: t("Cancel {ref}?", { ref: booking.ref }), message: <p>{titleCase(booking.member)} · {booking.facility}<br />{booking.date}, {booking.time}{booking.isMatch && <><br /><strong>{t(booking.matchHasOtherCourts ? "The social match stays open on its other courts." : "The social match on this court is cancelled too.")}</strong></>}</p>, confirmText: t("Continue") },
-      { title: t("This cannot be undone"), message: <p>{refund ? tr(booking.isGuest ? "Mark {amount} as refunded. Remember to return the money to the guest." : "Mark {amount} as refunded and take back the reward points. Remember to return the money to the member.", { amount: <strong>{money(booking.amount)}</strong> }) : t("The booking is cancelled without a refund.")}</p>, confirmText: t("Cancel Booking"), tone: "danger" },
+      { title: t("This cannot be undone"), message: <p>{tr("{amount} was paid and is not refunded. Court bookings are non-refundable.", { amount: <strong>{money(booking.amount)}</strong> })}</p>, confirmText: t("Cancel Booking"), tone: "danger" },
     ]);
     if (!ok) return;
     setBusy(true);
-    const r = await send(`/admin/bookings/${booking.id}/cancel`, "POST", { reason: reason.trim(), refund: paid && refund });
+    const r = await send(`/admin/bookings/${booking.id}/cancel`, "POST", { reason: reason.trim() });
     setBusy(false);
     if (r.ok) onDone(r.message);
     else setError(r.message);
@@ -313,12 +311,7 @@ export function CancelBookingModal({ booking, onClose, onDone }: { booking: Acti
       <div className="flex flex-wrap gap-2">
         {REASONS.map((r) => <button type="button" key={r} onClick={() => setReason(r)} className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">{r}</button>)}
       </div>
-      {paid && (
-        <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer">
-          <input type="checkbox" checked={refund} onChange={(e) => setRefund(e.target.checked)} className="mt-1 accent-brand-primary" />
-          <span className="text-sm text-slate-700"><strong>{t("Refund {amount}", { amount: money(booking.amount) })}</strong><br /><span className="text-slate-500">{booking.isGuest ? t("Marks the payment as Refunded. Return the money via the original method.") : t("Marks the payment as Refunded and removes the {n} reward points it earned. Return the money via the original method.", { n: Math.floor(booking.amount) })}</span></span>
-        </label>
-      )}
+      <p className="text-sm text-slate-500">{t("Court bookings are non-refundable. The payment stays recorded as Paid.")}</p>
       {confirmDialog}
     </Modal>
   );

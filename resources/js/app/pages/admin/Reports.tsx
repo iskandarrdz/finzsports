@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Wallet, CalendarCheck, Undo2, XCircle, Download, Printer, Trophy, MapPin, CreditCard, Store, ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { Wallet, CalendarCheck, Users, XCircle, Download, Printer, Trophy, MapPin, CreditCard, Store, ChevronLeft, ChevronRight, FileText } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { apiFetch } from "../../api";
 import { t, tn } from "../../i18n";
@@ -12,7 +12,7 @@ import type { AdminBooking } from "./Schedule";
 type Group = { name: string; bookings: number; revenue: number };
 type Summary = {
   label: string;
-  totals: { revenue: number; bookings: number; refunded: number; refundedCount: number; cancelled: number; kept: number; matches: number; vouchersExchanged: number; vouchersCollected: number };
+  totals: { revenue: number; bookings: number; cancelled: number; cancelledPaid: number; matches: number; vouchersExchanged: number; vouchersCollected: number };
   chart: { by: "day" | "month"; bars: { label: string; revenue: number; bookings: number }[] };
   bySport: Group[]; byCourt: Group[]; byMethod: Group[]; bySource: Group[];
 };
@@ -197,7 +197,6 @@ function Records({ range }: { range: Range }) {
           <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label={t("Status")} className={`${inputCls} md:w-48`}>
             <option value="">{t("All statuses")}</option>
             <option value="paid">{t("Paid")}</option>
-            <option value="refunded">{t("Refunded")}</option>
             <option value="cancelled">{t("Cancelled after payment")}</option>
             <option value="unpaid">{t("Never paid")}</option>
           </select>
@@ -291,9 +290,9 @@ export default function Reports() {
         <>
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
             <StatCard tone="dark" label={t("Revenue")} icon={Wallet} value={<span className="text-2xl sm:text-3xl">{money(totals.revenue)}</span>} />
-            <StatCard label={t("Paid bookings")} icon={CalendarCheck} value={totals.bookings} hint={tn(totals.matches, "{n} social match", "{n} social matches")} />
-            <StatCard label={t("Refunded")} icon={Undo2} value={<span className="text-2xl sm:text-3xl">{money(totals.refunded)}</span>} hint={tn(totals.refundedCount, "{n} booking", "{n} bookings")} />
-            <StatCard label={t("Cancelled")} icon={XCircle} value={totals.cancelled} hint={totals.kept > 0 ? t("{amount} not refunded", { amount: money(totals.kept) }) : undefined} />
+            <StatCard label={t("Paid bookings")} icon={CalendarCheck} value={totals.bookings} />
+            <StatCard label={t("Social matches")} icon={Users} value={totals.matches} />
+            <StatCard label={t("Cancelled")} icon={XCircle} value={totals.cancelled} hint={totals.cancelledPaid > 0 ? t("{amount} in revenue", { amount: money(totals.cancelledPaid) }) : undefined} />
           </div>
 
           <Panel title={t(data.chart.by === "day" ? "Revenue by day" : "Revenue by month")} icon={Wallet}>
@@ -320,7 +319,7 @@ export default function Reports() {
           </div>
 
           <Records key={`${range.from}|${range.to}`} range={range} />
-          <p className="text-sm text-slate-500">{t("Bookings count on the day they are played. Revenue leaves out cancelled and refunded bookings.")}</p>
+          <p className="text-sm text-slate-500">{t("Bookings count on the day they are played. Bookings are non-refundable, so revenue includes cancelled ones that were paid.")}</p>
         </>
       )}
     </div>

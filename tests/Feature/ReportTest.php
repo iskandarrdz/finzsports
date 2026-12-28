@@ -55,8 +55,8 @@ class ReportTest extends TestCase
         $this->booking('2026-11-01', 20);
         $this->booking('2026-11-30', 100, ['facilityID' => 2], ['paymentMethod' => 'fpx']);
         $this->booking('2026-11-30', 30, ['source' => 'Counter'], ['gateway' => 'Counter', 'providerRef' => 'Cash']);
-        $this->booking('2026-11-10', 40, ['paymentStatus' => 'Refunded', 'bookingStatus' => 'Cancelled', 'cancelReason' => 'Leaking roof']);
-        $this->booking('2026-11-11', 25, ['bookingStatus' => 'Cancelled']); // cancelled, money kept
+        $this->booking('2026-11-10', 40, ['paymentStatus' => 'Refunded', 'bookingStatus' => 'Cancelled']); // record from when refunds existed
+        $this->booking('2026-11-11', 25, ['bookingStatus' => 'Cancelled', 'cancelReason' => 'Leaking roof']); // non-refundable: still revenue
         $this->booking('2026-11-12', 60, ['paymentStatus' => 'Pending', 'bookingStatus' => 'Cancelled'], ['status' => 'Expired']); // checkout never finished
         $this->booking('2026-11-13', 999, [], ['isSimulated' => true]); // old test payment
         $this->booking('2026-12-01', 500); // the day after
@@ -67,13 +67,13 @@ class ReportTest extends TestCase
         $this->sampleNovember();
         $r = $this->report()->assertOk()->json();
 
-        $this->assertEquals(['revenue' => 150, 'bookings' => 3, 'refunded' => 40, 'refundedCount' => 1, 'cancelled' => 2, 'kept' => 25, 'matches' => 0, 'vouchersExchanged' => 0, 'vouchersCollected' => 0], $r['totals']);
-        $this->assertEquals([['name' => 'Futsal', 'bookings' => 1, 'revenue' => 100], ['name' => 'Badminton', 'bookings' => 2, 'revenue' => 50]], $r['bySport']);
+        $this->assertEquals(['revenue' => 175, 'bookings' => 4, 'cancelled' => 1, 'cancelledPaid' => 25, 'matches' => 0, 'vouchersExchanged' => 0, 'vouchersCollected' => 0], $r['totals']);
+        $this->assertEquals([['name' => 'Futsal', 'bookings' => 1, 'revenue' => 100], ['name' => 'Badminton', 'bookings' => 3, 'revenue' => 75]], $r['bySport']);
         $this->assertSame(['Futsal Court', 'Badminton Court 1'], array_column($r['byCourt'], 'name'));
-        $this->assertSame(['Online Banking (FPX)', 'Counter (Cash)', 'Card (Stripe)'], array_column($r['byMethod'], 'name'));
-        $this->assertEquals([['name' => 'Online', 'bookings' => 2, 'revenue' => 120], ['name' => 'Walk-in', 'bookings' => 1, 'revenue' => 30]], $r['bySource']);
+        $this->assertSame(['Online Banking (FPX)', 'Card (Stripe)', 'Counter (Cash)'], array_column($r['byMethod'], 'name'));
+        $this->assertEquals([['name' => 'Online', 'bookings' => 3, 'revenue' => 145], ['name' => 'Walk-in', 'bookings' => 1, 'revenue' => 30]], $r['bySource']);
         foreach (['bySport', 'byCourt', 'byMethod', 'bySource'] as $key) {
-            $this->assertEquals(150, array_sum(array_column($r[$key], 'revenue')), $key);
+            $this->assertEquals(175, array_sum(array_column($r[$key], 'revenue')), $key);
         }
         $this->assertSame('day', $r['chart']['by']);
         $this->assertCount(30, $r['chart']['bars']);
@@ -82,21 +82,21 @@ class ReportTest extends TestCase
         // a long range has one bar a month, also for the months without bookings
         $year = $this->report('', '2026-01-15', '2026-12-31')->assertOk()->json();
         $this->assertSame(['month', 12], [$year['chart']['by'], count($year['chart']['bars'])]);
-        $this->assertEquals([0, 500, 150, 500], array_column(array_slice($year['chart']['bars'], 8), 'revenue'));
-        $this->assertEquals(1150, $year['totals']['revenue']);
+        $this->assertEquals([0, 500, 175, 500], array_column(array_slice($year['chart']['bars'], 8), 'revenue'));
+        $this->assertEquals(1175, $year['totals']['revenue']);
 
         // the Overview agrees, and leaves out the test payment too
         $overview = $this->getJson('/api/admin/overview')->assertOk()->json();
-        $this->assertEquals([1150, 150], [$overview['stats']['revenueTotal'], $overview['stats']['revenueLastMonth']]);
+        $this->assertEquals([1175, 175], [$overview['stats']['revenueTotal'], $overview['stats']['revenueLastMonth']]);
     }
 
     public function test_booking_records_filter_page_and_export(): void
     {
         $this->sampleNovember();
         $all = $this->report('/bookings')->assertOk()->assertJsonPath('total', 6)->json('rows');
-        $this->assertSame('Leaking roof', collect($all)->firstWhere('paymentStatus', 'Refunded')['cancelReason']);
+        $this->assertSame('Leaking roof', collect($all)->where('paymentStatus', 'Paid')->firstWhere('bookingStatus', 'Cancelled')['cancelReason']);
         $this->assertSame('Counter (Cash)', $all[0]['method']);
-        foreach (['paid' => 3, 'refunded' => 1, 'cancelled' => 2, 'unpaid' => 1] as $status => $n) {
+        foreach (['paid' => 4, 'cancelled' => 1, 'unpaid' => 1] as $status => $n) {
             $this->report("/bookings?status=$status")->assertJsonPath('total', $n)->assertJsonCount($n, 'rows');
         }
 
@@ -150,7 +150,7 @@ class ReportTest extends TestCase
         $this->report('', '2026-11-30', '2026-11-01')->assertStatus(422);
         $this->report('', '30/11/2026', '2026-11-30')->assertStatus(422);
         $this->report('', '2010-01-01', '2026-11-30')->assertStatus(422);
-        $this->report('/bookings?status=other')->assertStatus(422);
+        $this->report('/bookings?status=refunded')->assertStatus(422);
         $this->report('/payments')->assertNotFound();
 
         foreach (['', '/pdf', '/bookings', '/vouchers'] as $path) {

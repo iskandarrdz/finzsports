@@ -15,8 +15,9 @@ use Illuminate\Support\Collection;
 /**
  * Staff reports for any range of dates (both included).
  *
- * Bookings and matches count on the day they are played, like the Overview page. Revenue is what
- * was paid for bookings that were not cancelled; old simulated test payments are never counted.
+ * Bookings and matches count on the day they are played, like the Overview page. Bookings are
+ * non-refundable, so revenue is everything paid, also for bookings staff cancelled later. Old
+ * simulated test payments are never counted.
  */
 class ReportService
 {
@@ -24,7 +25,7 @@ class ReportService
     private const DAILY_UP_TO = 62;
 
     /** Filters for the bookings list. */
-    public const STATUSES = ['paid', 'refunded', 'cancelled', 'unpaid'];
+    public const STATUSES = ['paid', 'cancelled', 'unpaid'];
 
     public function __construct(private string $from, private string $to) {}
 
@@ -32,9 +33,8 @@ class ReportService
     public function summary(): array
     {
         $all = $this->bookings()->with('facility')->get();
-        $paid = $all->filter(fn (Booking $b) => $b->paymentStatus === 'Paid' && $b->bookingStatus !== 'Cancelled')->values();
-        $refunded = $all->where('paymentStatus', 'Refunded');
-        $kept = $all->filter(fn (Booking $b) => $b->paymentStatus === 'Paid' && $b->bookingStatus === 'Cancelled'); // cancelled by staff without a refund
+        $paid = $all->where('paymentStatus', 'Paid')->values();
+        $cancelled = $paid->where('bookingStatus', 'Cancelled');
         $methods = $this->methods($paid);
         [$exchanged, $collected] = $this->voucherQueries();
 
@@ -45,10 +45,8 @@ class ReportService
             'totals' => [
                 'revenue' => self::sum($paid),
                 'bookings' => $paid->count(),
-                'refunded' => self::sum($refunded),
-                'refundedCount' => $refunded->count(),
-                'cancelled' => $refunded->count() + $kept->count(),
-                'kept' => self::sum($kept),
+                'cancelled' => $cancelled->count(),
+                'cancelledPaid' => self::sum($cancelled), // part of the revenue
                 'matches' => $this->matches()->where('matchStatus', '!=', 'Cancelled')->count(),
                 'vouchersExchanged' => $exchanged->count(),
                 'vouchersCollected' => $collected->count(),
@@ -66,10 +64,9 @@ class ReportService
     {
         $query = $this->bookings();
         match ($status) {
-            'paid' => $query->where('paymentStatus', 'Paid')->where('bookingStatus', '!=', 'Cancelled'),
-            'refunded' => $query->where('paymentStatus', 'Refunded'),
-            'cancelled' => $query->where('bookingStatus', 'Cancelled')->whereIn('paymentStatus', ['Paid', 'Refunded']),
-            'unpaid' => $query->whereNotIn('paymentStatus', ['Paid', 'Refunded']),
+            'paid' => $query->where('paymentStatus', 'Paid'),
+            'cancelled' => $query->where('paymentStatus', 'Paid')->where('bookingStatus', 'Cancelled'),
+            'unpaid' => $query->where('paymentStatus', 'Pending'),
             default => null,
         };
         $total = (clone $query)->count();

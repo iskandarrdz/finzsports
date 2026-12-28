@@ -34,7 +34,7 @@ class AdminFacilityController extends Controller
         $today = BookingService::earliestDate();
         $upcoming = Booking::where('bookingStatus', '!=', 'Cancelled')->where('bookingDate', '>=', $today)
             ->get(['facilityID', 'bookingDate'])->groupBy('facilityID');
-        $revenue = Booking::where('paymentStatus', 'Paid')->where('bookingStatus', '!=', 'Cancelled')
+        $revenue = Booking::where('paymentStatus', 'Paid')
             ->get(['facilityID', 'totalAmount'])->groupBy('facilityID')->map(fn ($rows) => $rows->sum('totalAmount'));
         $history = Booking::get(['facilityID'])->countBy('facilityID');
 
