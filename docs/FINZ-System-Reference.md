@@ -223,6 +223,7 @@ The assistant pays by card (Stripe) only.
 2. Walk-in: POST /api/admin/bookings → reserve() → Payment (gateway Counter: Cash, Card terminal or DuitNow QR at counter) → markPaid() → receipt queued.
 3. Cancel: POST /api/admin/bookings/{id}/cancel {reason, refund}.
 4. Check-in: POST /api/admin/bookings/{id}/check-in.
+5. Reports: GET /api/admin/reports?from=&to= (revenue, paid bookings, refunds, cancellations, by day or month, sport, court, payment method, online or walk-in); GET /api/admin/reports/{bookings|matches|vouchers} (25 a page, all=1 for CSV); GET /api/admin/reports/pdf. Dates are the day played; simulated test payments are never counted (AdminReportController, ReportService).
 
 **Activity: Walk-in:** select member, or guest without an account (name; phone and email optional) → select courts, slot, method → available? no: error → reserve → record payment → confirmed → End.
 **Activity: Cancel:** enter reason → Confirmed and session not ended? no: error → refund? yes: mark Refunded and take back points → booking Cancelled → match on this court? it goes on if it still has another court, otherwise Cancelled → End. (A refund is recorded only; money is returned outside the system.)
@@ -301,7 +302,7 @@ Attributes are the fields listed in the ERD.
 | FinzActions | listCourts(), availability(), prepare(), execute() | BookingService, CheckoutService |
 
 ### Controllers
-AuthController, GoogleAuthController, EmailVerificationController, ProfileController, FacilityController, BookingController, PaymentController, PasswordResetController, ReceiptController, MatchController, RewardController, CounterController, AssistantController, DashboardController, AdminController, AdminFacilityController, AdminPricingController, AdminBookingController.
+AuthController, GoogleAuthController, EmailVerificationController, ProfileController, FacilityController, BookingController, PaymentController, PasswordResetController, ReceiptController, MatchController, RewardController, CounterController, AssistantController, DashboardController, AdminController, AdminFacilityController, AdminPricingController, AdminBookingController, AdminReportController.
 
 ### Other classes
 - Jobs: SendPaymentReceipt, SendBookingReminder, SendMatchReminder
@@ -314,7 +315,7 @@ AuthController, GoogleAuthController, EmailVerificationController, ProfileContro
 1. Start → open website.
 2. Signed in? No → Register / Login / Google → success? No → back to login.
 3. Role Admin? 
-   - Yes → Admin menu: Overview, Users, Facilities, Pricing, Bookings, Schedule, Voucher Counter.
+   - Yes → Admin menu: Overview, Users, Facilities, Pricing, Bookings, Schedule, Reports, Voucher Counter.
    - No → Member menu: Dashboard, Book Court, Matches, My Bookings, Rewards, Assistant, Notifications, Profile.
 4. Booking or hosting → email verified? No → verify email. Yes → choose slot → court available? No → choose again. Yes → pay → paid? No → release court. Yes → confirm, award points, email receipt → send reminders → check-in at counter.
 5. Logout → End.

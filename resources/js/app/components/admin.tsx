@@ -61,7 +61,8 @@ export async function send(path: string, method: string, body?: unknown) {
 /** Download rows as a CSV file (opens in Excel). */
 export function downloadCsv(filename: string, header: string[], rows: (string | number | null | undefined)[][]) {
   const esc = (v: string | number | null | undefined) => {
-    const s = v === null || v === undefined ? "" : String(v);
+    let s = v === null || v === undefined ? "" : String(v);
+    if (/^[=@\t\r]|^[+-](?![\d\s().-]*$)/.test(s)) s = `'${s}`; // a name like "=1+1" must not run as an Excel formula
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const csv = "﻿" + [header, ...rows].map((r) => r.map(esc).join(",")).join("\r\n");

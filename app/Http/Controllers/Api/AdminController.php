@@ -27,7 +27,7 @@ class AdminController extends Controller
 
         $thisMonth = now()->startOfMonth();
         $lastMonth = now()->startOfMonth()->subMonth();
-        $paid = fn () => Booking::where('paymentStatus', 'Paid')->where('bookingStatus', '!=', 'Cancelled');
+        $paid = fn () => Booking::realMoney()->where('paymentStatus', 'Paid')->where('bookingStatus', '!=', 'Cancelled');
         $inMonth = fn (Builder $q, Carbon $m) => $q->whereBetween('bookingDate', [$m->toDateString(), $m->copy()->endOfMonth()->toDateString()]);
 
         $monthly = collect(range(5, 0))->map(function (int $ago) use ($paid, $inMonth) {
@@ -147,9 +147,10 @@ class AdminController extends Controller
         };
 
         $total = (clone $query)->count();
+        $paid = (clone $query)->realMoney()->where('paymentStatus', 'Paid')->where('bookingStatus', '!=', 'Cancelled')->sum('totalAmount'); // of all of them, not just the ones listed
         $bookings = $query->limit(200)->get()->map(fn (Booking $b) => self::presentBooking($b));
 
-        return response()->json(['success' => true, 'total' => $total, 'bookings' => $bookings]);
+        return response()->json(['success' => true, 'total' => $total, 'paid' => round((float) $paid, 2), 'bookings' => $bookings]);
     }
 
     /** One booking row for the staff portal (also used by AdminBookingController). */

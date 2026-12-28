@@ -18,6 +18,7 @@ const WHEN = [
 export default function BookingManagement() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [total, setTotal] = useState(0);
+  const [paid, setPaid] = useState(0); // of every booking found, not just the ones listed
   const [when, setWhen] = useState("upcoming");
   const [status, setStatus] = useState("");
   const [q, setQ] = useState("");
@@ -42,17 +43,15 @@ export default function BookingManagement() {
     const timer = setTimeout(() => {
       setRows(null);
       apiFetch(`/admin/bookings?${new URLSearchParams({ when, status, q })}`).then((r) => r.json())
-        .then((d) => { if (d.success) { setRows(d.bookings); setTotal(d.total); } })
+        .then((d) => { if (d.success) { setRows(d.bookings); setTotal(d.total); setPaid(d.paid); } })
         .catch(() => setRows([]));
     }, 250);
     return () => clearTimeout(timer);
   }, [when, status, q, reload]);
 
-  const revenue = (rows ?? []).filter((r) => r.paymentStatus === "Paid" && r.bookingStatus !== "Cancelled").reduce((s, r) => s + r.amount, 0);
-
   return (
     <div className="space-y-6">
-      <PageHeader title={t("Bookings")} subtitle={rows ? `${tn(total, "{n} booking", "{n} bookings")} · ${t("{amount} paid", { amount: money(revenue) })}${total > rows.length ? ` ${t("(showing first {n})", { n: rows.length })}` : ""}` : t("Loading...")}
+      <PageHeader title={t("Bookings")} subtitle={rows ? `${tn(total, "{n} booking", "{n} bookings")} · ${t("{amount} paid", { amount: money(paid) })}${total > rows.length ? ` ${t("(showing first {n})", { n: rows.length })}` : ""}` : t("Loading...")}
         actions={<>
           <button onClick={exportCsv} disabled={!rows?.length} className={btn.ghost}><Download size={16} /> {t("Export CSV")}</button>
           <button onClick={() => setWalkIn(true)} className={btn.primary}><Plus size={18} /> {t("Walk-in booking")}</button>

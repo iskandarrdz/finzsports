@@ -37,6 +37,7 @@ import UserManagement from "./pages/admin/UserManagement";
 import FacilityManagement from "./pages/admin/FacilityManagement";
 import BookingManagement from "./pages/admin/BookingManagement";
 import VoucherCounter from "./pages/admin/VoucherCounter";
+import Reports from "./pages/admin/Reports";
 import Schedule from "./pages/admin/Schedule";
 import PricingManagement from "./pages/admin/PricingManagement";
 
@@ -88,6 +89,7 @@ export const router = createBrowserRouter([
           { path: "users", element: <UserManagement /> },
           { path: "facilities", element: <FacilityManagement /> },
           { path: "bookings", element: <BookingManagement /> },
+          { path: "reports", element: <Reports /> },
           { path: "vouchers", element: <VoucherCounter /> },
           { path: "schedule", element: <Schedule /> },
           { path: "pricing", element: <PricingManagement /> },

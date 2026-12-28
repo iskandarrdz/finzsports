@@ -65,6 +65,7 @@ Route::prefix('admin')->name('admin.')->group(function () use ($page) {
     Route::get('/dashboard/users', $page('User Management'))->name('users');
     Route::get('/dashboard/facilities', $page('Facility Management'))->name('facilities');
     Route::get('/dashboard/bookings', $page('Booking Management'))->name('bookings');
+    Route::get('/dashboard/reports', $page('Reports'))->name('reports');
     Route::get('/dashboard/vouchers', $page('Voucher Counter'))->name('vouchers');
     Route::get('/dashboard/schedule', $page('Court Schedule'))->name('schedule');
     Route::get('/dashboard/pricing', $page('Pricing'))->name('pricing');

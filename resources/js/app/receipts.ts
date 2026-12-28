@@ -11,17 +11,22 @@ import { t } from "./i18n";
  */
 export async function receipt(txnID: string | null, mode: "download" | "print", staff = false): Promise<void> {
   const path = txnID ? `${staff ? "/admin" : ""}/receipts/${encodeURIComponent(txnID)}` : "/receipts";
-  const res = await apiFetch(`${path}?download=1`, { headers: { Accept: "application/pdf" } });
+  return pdfFile(`${path}?download=1`, txnID ? `FINZ-Receipt-${txnID}.pdf` : "FINZ-Booking-Statement.pdf", mode, t("Could not create the receipt. Please try again."));
+}
+
+/** Fetches any PDF from the API, then saves it or opens the print dialog. Throws with a message on failure. */
+export async function pdfFile(path: string, fallbackName: string, mode: "download" | "print", failed: string): Promise<void> {
+  const res = await apiFetch(path, { headers: { Accept: "application/pdf" } });
 
   if (!res.ok || !(res.headers.get("content-type") || "").includes("pdf")) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.message || t("Could not create the receipt. Please try again."));
+    throw new Error(data.message || failed);
   }
 
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const filename = /filename="?([^";]+)"?/.exec(res.headers.get("content-disposition") || "")?.[1]
-    ?? (txnID ? `FINZ-Receipt-${txnID}.pdf` : "FINZ-Booking-Statement.pdf");
+    ?? fallbackName;
 
   if (mode === "download") {
     const a = document.createElement("a");

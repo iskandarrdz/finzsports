@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AdminBookingController;
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AdminFacilityController;
 use App\Http\Controllers\Api\AdminPricingController;
+use App\Http\Controllers\Api\AdminReportController;
 use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
@@ -93,6 +94,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/facilities/{id}/status', [AdminFacilityController::class, 'status'])->whereNumber('id');
         Route::delete('/facilities/{id}', [AdminFacilityController::class, 'destroy'])->whereNumber('id');
         Route::post('/facilities/{id}/restore', [AdminFacilityController::class, 'restore'])->whereNumber('id');
+
+        // Reports for any dates: summary, records (bookings / matches / vouchers), PDF
+        Route::get('/reports', [AdminReportController::class, 'summary']);
+        Route::get('/reports/pdf', [AdminReportController::class, 'pdf']);
+        Route::get('/reports/{type}', [AdminReportController::class, 'records'])->whereIn('type', ['bookings', 'matches', 'vouchers']);
 
         // Hourly rates
         Route::get('/pricing', [AdminPricingController::class, 'index']);

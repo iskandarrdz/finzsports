@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Navigate, Outlet, NavLink, useNavigate, useLocation } from "react-router";
-import { LayoutDashboard, Users, Building2, CalendarCheck, CalendarRange, ScanLine, LogOut, ShieldCheck, Menu, X, Tags } from "lucide-react";
+import { LayoutDashboard, Users, Building2, CalendarCheck, CalendarRange, ScanLine, LogOut, ShieldCheck, Menu, X, Tags, BarChart3 } from "lucide-react";
 import { t, locale } from "../i18n";
 import { apiFetch } from "../api";
 import { useConfirm } from "../components/ConfirmDialog";
@@ -14,6 +14,7 @@ const NAV = [
   { name: "Overview", path: "/admin/dashboard", icon: LayoutDashboard },
   { name: "Schedule", path: "/admin/dashboard/schedule", icon: CalendarRange },
   { name: "Bookings", path: "/admin/dashboard/bookings", icon: CalendarCheck },
+  { name: "Reports", path: "/admin/dashboard/reports", icon: BarChart3 },
   { name: "Voucher Counter", path: "/admin/dashboard/vouchers", icon: ScanLine },
   { name: "Facilities", path: "/admin/dashboard/facilities", icon: Building2 },
   { name: "Pricing", path: "/admin/dashboard/pricing", icon: Tags },
