@@ -45,15 +45,6 @@ class GameMatch extends MongoModel
         return __(':sport Session', ['sport' => $type ? \App\Services\BookingService::sportOf($type) : __('Social')]);
     }
 
-    /** Paid for, not cancelled, not started and not full. */
-    public function isJoinable(): bool
-    {
-        return $this->matchStatus !== 'Cancelled'
-            && $this->booking?->paymentStatus === 'Paid' && $this->booking->bookingStatus !== 'Cancelled'
-            && $this->currentPlayersCount < $this->requiredPlayers
-            && \App\Services\BookingService::startsAt($this->booking)->isFuture();
-    }
-
     /** The match's main court: sets its date and time, which all its courts share. */
     public function booking(): BelongsTo
     {

@@ -40,7 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::put('/profile', [ProfileController::class, 'update']);
-    Route::put('/profile/match-preferences', [ProfileController::class, 'matchPreferences']); // favourite sports with a level each, new-match emails on/off
+    Route::put('/profile/match-preferences', [ProfileController::class, 'matchPreferences']); // favourite sports with a level each
     Route::put('/profile/locale', [ProfileController::class, 'locale']); // EN / BM switch: language for emails + receipts
 
     // Email verification: resend (60 s cooldown per member + at most 6 an hour)

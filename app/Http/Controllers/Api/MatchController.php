@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\GameMatch;
 use App\Models\MatchParticipant;
-use App\Models\Payment;
 use Illuminate\Support\Collection;
 use App\Services\BookingService;
 use App\Services\CheckoutService;
@@ -231,22 +230,6 @@ class MatchController extends Controller
             ->pluck('bookingID')->all();
 
         return GameMatch::whereIn('bookingID', $paidBookings)->with(['booking.facility', 'courts.facility', 'host']);
-    }
-
-    /**
-     * Matches people can still join, soonest first, and when each was paid for (when it opened).
-     *
-     * @return array{0: Collection<int, GameMatch>, 1: Collection<int, Carbon>} the second is keyed by matchID
-     */
-    public static function openWithPaidTimes(): array
-    {
-        $matches = self::baseQuery(self::recentDate())->with('participants')->where('matchStatus', '!=', 'Cancelled')->get()
-            ->filter(fn (GameMatch $m) => $m->isJoinable())
-            ->sortBy(fn (GameMatch $m) => BookingService::startsAt($m->booking)->timestamp)->values();
-        $payments = Payment::whereIn('transactionID', $matches->pluck('booking.transactionID')->filter()->values()->all())
-            ->where('status', 'Paid')->get()->keyBy('transactionID');
-
-        return [$matches, $matches->mapWithKeys(fn (GameMatch $m) => [$m->matchID => $payments->get($m->booking->transactionID)?->paidAt])->filter()];
     }
 
     /** Limits a match query to ones the user hosts or has joined. */

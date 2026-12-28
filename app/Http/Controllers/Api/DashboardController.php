@@ -11,7 +11,6 @@ use App\Models\Payment;
 use App\Models\RewardRedemption;
 use App\Models\User;
 use App\Services\BookingService;
-use App\Services\MatchRecommender;
 use App\Services\PaymentService;
 use App\Support\MemberTier;
 use Carbon\Carbon;
@@ -227,21 +226,6 @@ class DashboardController extends Controller
                 'at' => ($p->paidAt ?? Carbon::parse($p->dateUpdated))->toIso8601String(),
                 'link' => '/user/rewards',
             ]));
-
-        // New matches that fit my sports and levels, for members who asked to be told
-        if (MatchRecommender::wantsAlerts($user)) {
-            [$open, $paidAt] = MatchController::openWithPaidTimes();
-            MatchRecommender::alertable($user, $open)
-                ->filter(fn (GameMatch $m) => isset($paidAt[$m->matchID]) && (! $user->matchAlertsOnAt || $paidAt[$m->matchID]->gt($user->matchAlertsOnAt)))
-                ->each(fn (GameMatch $m) => $items->push([
-                    'id' => "mf-{$m->matchID}",
-                    'type' => 'match',
-                    'title' => __('New match for you'),
-                    'message' => __('“:title” · :sport at :court on :date at :time.', ['title' => $m->displayTitle(), 'sport' => __(BookingService::sportOf($m->booking->facility?->facilityType ?? '')), 'court' => $m->courtNames(), 'date' => Carbon::parse($m->booking->bookingDate)->translatedFormat('M d'), 'time' => BookingService::displayTime($m->booking->startTime)]),
-                    'at' => $paidAt[$m->matchID]->toIso8601String(),
-                    'link' => '/user/matches/'.$m->matchID,
-                ]));
-        }
 
         // Matches I joined (not hosted)
         MatchParticipant::with(['match.booking.facility', 'match.courts.facility'])->where('userID', $user->userID)->orderByDesc('joinDate')->limit(50)->get()

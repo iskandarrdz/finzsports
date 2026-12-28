@@ -166,7 +166,7 @@ function MatchCard({ m }: { m: MatchSummary }) {
         <h4 className="font-display text-2xl font-bold uppercase italic leading-tight text-brand-dark mt-3 line-clamp-2 group-hover:text-match transition-colors">{m.title}</h4>
         <p className="text-sm text-slate-500 mt-0.5">{t("Hosted by")} <span className="font-medium text-slate-700">{m.isHost ? t("You") : titleCase(m.host)}</span></p>
         {m.description && <p className="mt-2 text-sm text-slate-600 line-clamp-2 break-words">{m.description}</p>}
-        {m.fitsYou && <p className="mt-2 self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-match-soft text-match text-xs font-bold"><Sparkles size={12} className="shrink-0" /> {t("Fits your sport and skill")}</p>}
+        {m.fitsYou && <p className="mt-2 self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#15803d] text-[#fff] text-xs font-bold"><Sparkles size={12} className="shrink-0" /> {t("Fits your sport and skill")}</p>}
 
         <div className="mt-4 space-y-2 text-sm text-slate-600">
           <p className="flex items-center gap-2.5"><MapPin size={15} className="text-match shrink-0" /> {m.facility}</p>

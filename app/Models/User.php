@@ -61,9 +61,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return [
             'password' => 'hashed',
             'rewardPoints' => 'integer',
-            'emailNewMatches' => 'boolean',      // alerts for new matches that fit sportLevels (unset = off)
-            'matchAlertsOnAt' => 'datetime',     // when they were turned on: older matches aren't new
-            'matchAlertSentAt' => 'datetime',    // last alert email, at most one a day
             'email_verified_at' => 'datetime',
             'verificationSentAt' => 'datetime',
             'googleLinkedAt' => 'datetime',

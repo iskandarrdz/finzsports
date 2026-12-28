@@ -3,12 +3,10 @@
 namespace Tests\Feature;
 
 use App\Mail\BookingReminderMail;
-use App\Mail\MatchAlertMail;
 use App\Models\Booking;
 use App\Models\Facility;
 use App\Models\GameMatch;
 use App\Models\MatchParticipant;
-use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -85,10 +83,6 @@ class MatchmakingTest extends TestCase
         $this->player->fresh()->forceFill(['sportLevels' => null, 'favouriteSports' => ['Badminton'], 'skillLevel' => 'Beginner', 'recommendMatches' => false])->save();
         $this->assertSame(['any level', 'mine'], $this->marked());
 
-        // the email switch changes neither the marks nor the saved sports
-        $this->prefer(['emailNewMatches' => true]);
-        $this->prefer(['emailNewMatches' => false])->assertJsonPath('user.sportLevels', ['Badminton' => 'Beginner']);
-        $this->assertSame(['any level', 'mine'], $this->marked());
         $this->getJson('/api/matches')->assertJsonCount(5, 'matches');
     }
 
@@ -97,83 +91,11 @@ class MatchmakingTest extends TestCase
         $this->prefer(['sportLevels' => ['Chess' => 'Beginner']])->assertStatus(422);
         $this->prefer(['sportLevels' => ['Badminton' => 'All Levels']])->assertStatus(422);
         $this->prefer(['sportLevels' => ['Badminton' => null]])->assertStatus(422);
+        $this->prefer([])->assertStatus(422);
         $this->prefer(['sportLevels' => []])->assertOk()->assertJsonPath('user.sportLevels', []);
         $this->assertSame([], $this->marked());
         $this->app['auth']->forgetGuards();
         $this->putJson('/api/profile/match-preferences', [])->assertUnauthorized();
-    }
-
-    /** The host's payment going through is what opens a match. */
-    private function opens(string $title, int $hour, string $level, array $courts = [1]): GameMatch
-    {
-        $match = $this->match($title, $hour, $level, $courts);
-        Payment::create(['userID' => $this->host->userID, 'transactionID' => "TXN-$title", 'purpose' => 'Match', 'amount' => 20, 'currency' => 'myr', 'status' => 'Paid', 'paidAt' => now()]);
-
-        return $match;
-    }
-
-    private function alerts(): array
-    {
-        $this->artisan('finz:send-match-alerts')->assertOk();
-        $this->artisan('finz:send-match-alerts')->assertOk(); // a second run never repeats it
-
-        return Mail::sent(MatchAlertMail::class)->map(fn ($m) => [$m->user->username, $m->matches->pluck('matchTitle')->all()])->values()->all();
-    }
-
-    public function test_new_matches_are_emailed_when_sport_and_level_both_fit(): void
-    {
-        $this->player->forceFill(['email_verified_at' => now()])->save();
-        $this->prefer(['sportLevels' => ['Badminton' => 'Intermediate', 'Futsal' => 'Beginner']]);
-        $this->opens('before', 9, 'Intermediate');
-        $this->travel(1)->minutes();
-        $this->assertSame([], $this->alerts()); // off by default
-
-        $this->prefer(['emailNewMatches' => true])->assertJsonPath('user.emailNewMatches', true);
-        $this->travel(1)->minutes();
-        $this->assertSame([], $this->alerts()); // opened before the switch was turned on
-
-        $this->opens('wrong level', 11, 'Beginner');
-        $this->opens('wrong futsal level', 12, 'Intermediate', [3]);
-        $this->assertSame([], $this->alerts());
-
-        $this->opens('fits', 13, 'Intermediate', [1, 2]);
-        $this->opens('futsal fits', 14, 'Beginner', [3]);
-        $this->assertSame([['player', ['fits', 'futsal fits']]], $this->alerts());
-        $html = Mail::sent(MatchAlertMail::class)->first()->render();
-        foreach (['Host Name', 'Badminton Court 1, Badminton Court 2', '/user/matches/', 'Bring a dark shirt.', '#match-preferences'] as $text) {
-            $this->assertStringContainsString($text, $html);
-        }
-
-        // at most one a day: the next ones wait and come together
-        $this->travel(1)->hours();
-        $this->opens('later', 15, 'All Levels');
-        $this->assertCount(1, $this->alerts());
-        $titles = collect($this->actingAs($this->player->fresh(), 'sanctum')->getJson('/api/notifications')->json('notifications'))->where('title', 'New match for you');
-        $this->assertCount(3, $titles); // but the app shows them at once
-        $this->travel(23)->hours();
-        $this->assertSame(['player', ['later']], $this->alerts()[1]);
-    }
-
-    public function test_no_alert_when_off_unverified_own_joined_or_full(): void
-    {
-        $this->prefer(['sportLevels' => ['Badminton' => 'Beginner'], 'emailNewMatches' => true]);
-        $this->travel(1)->minutes();
-        $this->opens('one', 11, 'Beginner');
-        $this->assertSame([], $this->alerts()); // email not verified
-
-        $this->player->fresh()->forceFill(['email_verified_at' => now()])->save();
-        $this->prefer(['emailNewMatches' => false]);
-        $this->assertSame([], $this->alerts()); // switched off
-
-        $this->prefer(['emailNewMatches' => true]);
-        $this->travel(1)->minutes();
-        $this->opens('full', 16, 'Beginner')->update(['currentPlayersCount' => 4]);
-        $this->opens('own', 12, 'Beginner')->update(['hostUserID' => $this->player->userID]);
-        $joined = $this->opens('joined', 13, 'Beginner');
-        $this->postJson("/api/matches/{$joined->matchID}/join")->assertOk();
-        $this->opens('cancelled', 14, 'Beginner')->update(['matchStatus' => 'Cancelled']);
-        $this->match('unpaid', 15, 'Beginner')->booking->update(['paymentStatus' => 'Pending', 'bookingStatus' => 'Pending']);
-        $this->assertSame([], $this->alerts());
     }
 
     public function test_players_who_joined_are_reminded_once_at_24_and_2_hours(): void

@@ -51,22 +51,15 @@ class ProfileController extends Controller
         ]);
     }
 
-    /**
-     * PUT /api/profile/match-preferences: any of
-     * {sportLevels: {"Badminton": "Intermediate"}, emailNewMatches: bool}
-     */
+    /** PUT /api/profile/match-preferences: {sportLevels: {"Badminton": "Intermediate"}} */
     public function matchPreferences(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'sportLevels' => 'sometimes|array:'.implode(',', array_keys(BookingService::SPORTS)),
+            'sportLevels' => 'present|array:'.implode(',', array_keys(BookingService::SPORTS)),
             'sportLevels.*' => ['required', Rule::in(MatchRecommender::LEVELS)],
-            'emailNewMatches' => 'sometimes|boolean',
         ]);
 
         $user = $request->user();
-        if (($data['emailNewMatches'] ?? false) && ! $user->emailNewMatches) {
-            $data['matchAlertsOnAt'] = now(); // only matches opened from now on
-        }
         $user->forceFill($data)->save();
 
         return response()->json(['success' => true, 'message' => __('Match preferences saved.'), 'user' => $user->fresh()]);
