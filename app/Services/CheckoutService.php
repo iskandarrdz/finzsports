@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Booking;
 use App\Models\GameMatch;
 use App\Models\MatchParticipant;
 use App\Models\Payment;
@@ -34,33 +35,35 @@ class CheckoutService
     }
 
     /**
-     * The match appears in the lobby only once the court is paid.
+     * One match on one or more courts, all paid by the host together.
+     * The match appears in the lobby only once the courts are paid.
      *
-     * @param  array{facilityID: int, date: string, startHour: int, duration: int, title: string, skillLevel: string, requiredPlayers: int, description?: ?string}  $data
+     * @param  array{facilityIDs: array<int>, date: string, startHour: int, duration: int, title: string, skillLevel: string, requiredPlayers: int, description?: ?string}  $data
      * @return array{match: GameMatch, payment: Payment}|string
      */
     public function hostMatch(User $user, array $data, ?string $method = null): array|string
     {
         return Mongo::transaction(function () use ($user, $data, $method) {
-            $booked = $this->bookings->reserve($user->userID, [$data['facilityID']], $data['date'], $data['startHour'], $data['duration']);
+            $booked = $this->bookings->reserve($user->userID, $data['facilityIDs'], $data['date'], $data['startHour'], $data['duration']);
             if (is_string($booked)) {
                 return $booked;
             }
-            $booking = $booked['bookings']->first();
 
             $match = GameMatch::create([
-                'bookingID' => $booking->bookingID,
+                'bookingID' => $booked['bookings']->first()->bookingID,
                 'hostUserID' => $user->userID,
                 'matchTitle' => trim($data['title']),
                 'skillLevel' => $data['skillLevel'],
                 'requiredPlayers' => $data['requiredPlayers'],
                 'currentPlayersCount' => 1,
-                'costPerPlayer' => round($booking->totalAmount / $data['requiredPlayers'], 2),
+                'costPerPlayer' => round($booked['total'] / $data['requiredPlayers'], 2),
                 'description' => $data['description'] ?? null,
                 'matchStatus' => 'Open',
             ]);
 
-            // The host pays for the whole court (non-refundable)
+            $booked['bookings']->each(fn (Booking $b) => $b->update(['matchID' => $match->matchID]));
+
+            // The host pays for the courts in full (non-refundable)
             MatchParticipant::create(['matchID' => $match->matchID, 'userID' => $user->userID, 'paymentStatus' => 'Paid']);
 
             $payment = app(PaymentService::class)->createCheckout($user, 'Match', $booked['bookings'], $booked['txnID'], $booked['total'], $match->matchID, $method);

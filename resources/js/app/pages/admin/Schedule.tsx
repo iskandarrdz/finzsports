@@ -11,7 +11,7 @@ type Court = { id: number; name: string; type: string; sport: string; status: st
 export type AdminBooking = {
   id: number; ref: string; txnID: string | null; member: string; username: string | null; isGuest: boolean; hasReceipt: boolean; email: string | null; phone: string | null;
   facility: string; sport: string; date: string; isoDate: string; time: string; amount: number; paymentStatus: string; bookingStatus: string;
-  isMatch: boolean; matchTitle: string | null; source: string; checkedInAt: string | null; cancelReason: string | null;
+  isMatch: boolean; matchTitle: string | null; matchHasOtherCourts?: boolean; source: string; checkedInAt: string | null; cancelReason: string | null;
   canCancel: boolean; canCheckIn: boolean; facilityID?: number; start?: number; end?: number;
 };
 type Day = {

@@ -133,15 +133,15 @@ Each module gives the **Sequence** (participants and messages) and the **Activit
 
 ### M7 Social Match
 **Sequence: Host.** Host, React App, MatchController, CheckoutService, BookingService, GameMatch, MatchParticipant, Payment service.
-1. POST /api/matches (court, slot, title, skill level, players needed 2 to 100, description, payment method).
-2. In one transaction: reserve court, create match (Open, cost per player = court total / players), add host as participant (Paid), start payment for the full court fee.
-3. The match appears in the lobby only after the court is paid.
+1. POST /api/matches (one or more courts, slot, title, skill level, players needed 2 to 100, description, payment method).
+2. In one transaction: reserve all the courts, create match (Open, cost per player = total of all courts / players), mark each booking with the matchID, add host as participant (Paid), start one payment for the full court fee.
+3. The match appears in the lobby only after the courts are paid.
 
 **Sequence: Join / Leave / Cancel.** Member, MatchController, GameMatch, MatchParticipant, MongoDB.
 1. GET /api/matches?scope=open or mine; GET /api/matches/{id}.
 2. POST /api/matches/{id}/join: lock match, check rules, add participant (Pending), increase count, set Full when full.
 3. POST /api/matches/{id}/leave: remove participant, decrease count, reopen if it was Full.
-4. POST /api/matches/{id}/cancel (host only): match = Cancelled. The court stays booked and is not refunded.
+4. POST /api/matches/{id}/cancel (host only): match = Cancelled. The courts stay booked and are not refunded.
 
 **Activity: Join:** Open lobby → select match → court paid and match exists? → host? cancelled? started? already joined? full? (any yes: show reason) → add participant → full? yes: status Full → End.
 
@@ -223,7 +223,7 @@ The assistant pays by card (Stripe) only.
 4. Check-in: POST /api/admin/bookings/{id}/check-in.
 
 **Activity: Walk-in:** select member, or guest without an account (name; phone and email optional) → select courts, slot, method → available? no: error → reserve → record payment → confirmed → End.
-**Activity: Cancel:** enter reason → Confirmed and session not ended? no: error → refund? yes: mark Refunded and take back points → booking Cancelled, linked match Cancelled → End. (A refund is recorded only; money is returned outside the system.)
+**Activity: Cancel:** enter reason → Confirmed and session not ended? no: error → refund? yes: mark Refunded and take back points → booking Cancelled → match on this court? it goes on if it still has another court, otherwise Cancelled → End. (A refund is recorded only; money is returned outside the system.)
 **Activity: Check-in:** confirmed and paid? already checked in? within 1 hour before start until end? (fail: error) → record check-in → End.
 
 ## 4. ERD
@@ -240,7 +240,7 @@ MongoDB collections. PK = primary key, FK = logical reference (enforced by the a
 
 **payments**: paymentID (PK), userID (FK, null for a walk-in guest), transactionID (UK), purpose (Booking, Match), gateway (Stripe, Counter), amount, currency, status (Pending, Paid, Cancelled, Expired, RefundDue), stripeSessionId, stripePaymentIntentId, paymentMethod (card, fpx), bank, bankReference, providerRef, providerTxnRef, isSimulated (old test payments only), expiresAt, paidAt, receiptEmailedAt, dateAdded, dateUpdated
 
-**matches**: matchID (PK), bookingID (FK, UK), hostUserID (FK users), matchTitle, skillLevel, requiredPlayers, currentPlayersCount, costPerPlayer, description, matchStatus (Open, Full, Cancelled), dateAdded, dateUpdated
+**matches**: matchID (PK), bookingID (FK, UK, the main court; every court's booking has the matchID), hostUserID (FK users), matchTitle, skillLevel, requiredPlayers, currentPlayersCount, costPerPlayer, description, matchStatus (Open, Full, Cancelled), dateAdded, dateUpdated
 
 **match_participants**: participantID (PK), matchID (FK), userID (FK), paymentStatus, joinDate
 
@@ -263,7 +263,7 @@ Technical collections (leave out of the ERD unless asked): counters, jobs, faile
 | users | personal_access_tokens | 1 to 0..* |
 | facilities | bookings | 1 to 0..* |
 | payments | bookings | 1 to 1..* |
-| bookings | matches | 1 to 0..1 |
+| matches | bookings (courts) | 1 to 1..* |
 | matches | match_participants | 1 to 1..* |
 | rewards | reward_redemptions | 1 to 0..* |
 | pricing_rules | facilities | linked by facilityType (many to many, no key) |
@@ -278,7 +278,7 @@ Technical collections (leave out of the ERD unless asked): counters, jobs, faile
 | Facility | soft delete, restore | |
 | Booking | facility(), user(), match(), scopeRealMoney() | User, Facility, GameMatch |
 | Payment | bookings() | Booking |
-| GameMatch | displayTitle(), booking(), host(), participants() | Booking, User, MatchParticipant |
+| GameMatch | displayTitle(), courtNames(), playableCourts(), booking(), courts(), host(), participants() | Booking, User, MatchParticipant |
 | MatchParticipant | user(), match() | User, GameMatch |
 | PricingRule | (data only) | |
 | Reward | (data only) | |

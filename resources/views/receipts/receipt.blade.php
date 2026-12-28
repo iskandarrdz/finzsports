@@ -65,7 +65,7 @@
         </table>
 
         @if ($r['matchTitle'])
-            <div style="margin-top:14px" class="muted">{!! __('Court booked to host the social match :title.', ['title' => '<b style="color:#2563EB">“'.e($r['matchTitle']).'”</b>']) !!}</div>
+            <div style="margin-top:14px" class="muted">{!! __(count($r['items']) > 1 ? 'Courts booked to host the social match :title.' : 'Court booked to host the social match :title.', ['title' => '<b style="color:#2563EB">“'.e($r['matchTitle']).'”</b>']) !!}</div>
         @endif
 
         {{-- Items --}}

@@ -27,7 +27,7 @@ class AdminBookingController extends Controller
         PaymentService::releaseExpiredHolds();
         $date = $request->validate(['date' => ['nullable', 'date_format:Y-m-d']])['date'] ?? BookingService::earliestDate();
 
-        $bookings = Booking::with(['user', 'match', 'facility'])->where('bookingDate', $date)
+        $bookings = Booking::with(['user', 'match.courts', 'facility'])->where('bookingDate', $date)
             ->where('bookingStatus', '!=', 'Cancelled')->orderBy('startTime')->get();
 
         $courts = Facility::orderBy('facilityType')->orderBy('facilityID')->get()->map(fn (Facility $f) => [
@@ -178,7 +178,17 @@ class AdminBookingController extends Controller
                 'cancelledBy' => $staffID,
             ])->save();
 
-            GameMatch::where('bookingID', $b->bookingID)->where('matchStatus', '!=', 'Cancelled')->update(['matchStatus' => 'Cancelled']);
+            // A match goes on while it still has a court; it is cancelled with its last one
+            if ($b->matchID !== null) {
+                GameMatch::lockForWrite($b->matchID);
+                $match = GameMatch::whereKey($b->matchID)->first();
+                $left = Booking::where('matchID', $b->matchID)->where('bookingStatus', 'Confirmed')->orderBy('bookingID')->first();
+                if ($match && ! $left) {
+                    $match->update(['matchStatus' => 'Cancelled']);
+                } elseif ($match && $match->bookingID === $b->bookingID) {
+                    $match->update(['bookingID' => $left->bookingID]); // this was its main court
+                }
+            }
 
             // A refund takes back the reward points this booking earned (never below zero)
             if ($wasPaid && $refund && $b->userID !== null && ($member = User::whereKey($b->userID)->first())) {

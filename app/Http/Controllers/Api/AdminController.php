@@ -44,7 +44,7 @@ class AdminController extends Controller
             ->values();
 
         $today = BookingService::earliestDate(); // current operating day (until 02:00 it's still yesterday's session)
-        $schedule = Booking::with(['facility', 'user', 'match'])
+        $schedule = Booking::with(['facility', 'user', 'match.courts'])
             ->where('bookingDate', $today)->where('bookingStatus', '!=', 'Cancelled')
             ->orderBy('startTime')->get()
             ->map(fn (Booking $b) => self::presentBooking($b));
@@ -73,7 +73,7 @@ class AdminController extends Controller
             'monthly' => $monthly,
             'bySport' => $bySport,
             'today' => ['date' => Carbon::parse($today)->translatedFormat('D, M d'), 'bookings' => $schedule],
-            'recent' => Booking::with(['facility', 'user', 'match'])->orderByDesc('dateAdded')->limit(6)->get()
+            'recent' => Booking::with(['facility', 'user', 'match.courts'])->orderByDesc('dateAdded')->limit(6)->get()
                 ->map(fn (Booking $b) => self::presentBooking($b)),
         ]);
     }
@@ -129,7 +129,7 @@ class AdminController extends Controller
         PaymentService::releaseExpiredHolds();
         $today = BookingService::earliestDate();
 
-        $query = Booking::with(['facility', 'user', 'match'])
+        $query = Booking::with(['facility', 'user', 'match.courts'])
             ->when($request->query('q'), fn ($q, $s) => $q->where(fn ($w) => $w
                 ->where('transactionID', 'like', "%$s%")
                 ->orWhere('bookingID', (int) (ltrim(preg_replace('/\D/', '', $s), '0') ?: -1))
@@ -174,6 +174,7 @@ class AdminController extends Controller
             'bookingStatus' => $b->bookingStatus,
             'isMatch' => $b->match !== null,
             'matchTitle' => $b->match?->matchTitle,
+            'matchHasOtherCourts' => $b->match !== null && $b->match->courts->contains(fn (Booking $c) => $c->bookingID !== $b->bookingID && $c->bookingStatus === 'Confirmed'),
             'createdAt' => Carbon::parse($b->dateAdded)->translatedFormat('M d, H:i'),
             'isoDate' => $b->bookingDate,
             'email' => $contact?->userEmail,

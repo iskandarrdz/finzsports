@@ -15,7 +15,7 @@
 
     @if ($r['matchTitle'])
         <p style="margin:0 0 16px; font-size:14px; line-height:1.6;">
-            {!! __('This court hosts your social match :title.', ['title' => '<b style="color:#2563EB;">“'.e($r['matchTitle']).'”</b>']) !!}
+            {!! __(count($r['items']) > 1 ? 'These courts host your social match :title.' : 'This court hosts your social match :title.', ['title' => '<b style="color:#2563EB;">“'.e($r['matchTitle']).'”</b>']) !!}
         </p>
     @endif
 

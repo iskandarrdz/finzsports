@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 /**
  * Maps the `matches` table. Named GameMatch because `match` is a reserved word in PHP.
@@ -44,9 +45,31 @@ class GameMatch extends MongoModel
         return __(':sport Session', ['sport' => $type ? \App\Services\BookingService::sportOf($type) : __('Social')]);
     }
 
+    /** The match's main court: sets its date and time, which all its courts share. */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class, 'bookingID', 'bookingID');
+    }
+
+    /** Every court booked for this match, including the main one. */
+    public function courts(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'matchID', 'matchID');
+    }
+
+    /** Courts the match is played on: those staff cancelled are left out, unless all were. */
+    public function playableCourts(): Collection
+    {
+        $courts = $this->courts->sortBy('facilityID')->values();
+        $active = $courts->where('bookingStatus', '!=', 'Cancelled')->values();
+
+        return $active->isNotEmpty() ? $active : $courts;
+    }
+
+    /** "Badminton Court 1, Badminton Court 2" */
+    public function courtNames(): string
+    {
+        return $this->playableCourts()->map(fn (Booking $b) => $b->facility?->facilityName)->filter()->implode(', ');
     }
 
     public function host(): BelongsTo

@@ -135,7 +135,7 @@ export default function MatchDetails() {
                 <div className="space-y-6">
                   <div className="surface-3d bg-white p-5 rounded-2xl space-y-4">
                     {[
-                      { icon: MapPin, label: t("Court"), value: match.facility + (match.location ? ` · ${match.location}` : "") },
+                      { icon: MapPin, label: t((match.courtCount ?? 1) > 1 ? "Courts" : "Court"), value: match.facility + (match.location ? ` · ${match.location}` : "") },
                       { icon: Calendar, label: t("Date"), value: match.date },
                       { icon: Clock, label: t("Time"), value: `${match.time} – ${match.endTime} (${tn(match.duration, "{n} Hour", "{n} Hours")})` },
                     ].map(({ icon: Icon, label, value }) => (

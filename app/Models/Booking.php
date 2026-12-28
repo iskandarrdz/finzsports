@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends MongoModel
 {
@@ -16,6 +15,7 @@ class Booking extends MongoModel
 
     protected $fillable = [
         'userID', 'facilityID', 'bookingDate', 'startTime', 'endTime',
+        'matchID', // set on every court of a social match
         'totalAmount', 'transactionID', 'paymentStatus', 'bookingStatus',
         'guestName', 'guestPhone', 'guestEmail', // walk-in without an account: userID is null
     ];
@@ -27,6 +27,7 @@ class Booking extends MongoModel
     protected $casts = [
         'userID' => 'integer',
         'facilityID' => 'integer',
+        'matchID' => 'integer',
         'totalAmount' => 'float',
         // set once by `php artisan finz:send-booking-reminders`
         'reminder24hSentAt' => 'datetime',
@@ -71,8 +72,9 @@ class Booking extends MongoModel
         return $query->whereNotIn('transactionID', Payment::where('isSimulated', true)->pluck('transactionID')->all());
     }
 
-    public function match(): HasOne
+    /** The social match played on this court, if any (a match can have several courts). */
+    public function match(): BelongsTo
     {
-        return $this->hasOne(GameMatch::class, 'bookingID', 'bookingID');
+        return $this->belongsTo(GameMatch::class, 'matchID', 'matchID');
     }
 }

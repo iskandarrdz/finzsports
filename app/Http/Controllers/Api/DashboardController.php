@@ -228,13 +228,13 @@ class DashboardController extends Controller
             ]));
 
         // Matches I joined (not hosted)
-        MatchParticipant::with('match.booking.facility')->where('userID', $user->userID)->orderByDesc('joinDate')->limit(50)->get()
+        MatchParticipant::with(['match.booking.facility', 'match.courts.facility'])->where('userID', $user->userID)->orderByDesc('joinDate')->limit(50)->get()
             ->filter(fn ($p) => $p->match && $p->match->hostUserID !== $user->userID && $p->match->booking)
             ->each(fn ($p) => $items->push([
                 'id' => "mj-{$p->participantID}",
                 'type' => 'match',
                 'title' => $p->match->matchStatus === 'Cancelled' ? __('Match cancelled') : __('You joined a match'),
-                'message' => __('“:title” · :sport at :court on :date at :time.', ['title' => $p->match->displayTitle(), 'sport' => BookingService::sportOf($p->match->booking->facility->facilityType), 'court' => $p->match->booking->facility->facilityName, 'date' => Carbon::parse($p->match->booking->bookingDate)->translatedFormat('M d'), 'time' => BookingService::displayTime($p->match->booking->startTime)]),
+                'message' => __('“:title” · :sport at :court on :date at :time.', ['title' => $p->match->displayTitle(), 'sport' => BookingService::sportOf($p->match->booking->facility->facilityType), 'court' => $p->match->courtNames(), 'date' => Carbon::parse($p->match->booking->bookingDate)->translatedFormat('M d'), 'time' => BookingService::displayTime($p->match->booking->startTime)]),
                 'at' => Carbon::parse($p->joinDate)->toIso8601String(),
                 'link' => '/user/matches/'.$p->matchID,
             ]));

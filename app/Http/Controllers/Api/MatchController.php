@@ -69,13 +69,15 @@ class MatchController extends Controller
     }
 
     /**
-     * POST /api/matches: reserves the court for the host, creates the match, and starts a
-     * Stripe Checkout for the court. The match only appears in the lobby once the court is paid.
+     * POST /api/matches: reserves the host's courts (one or more), creates the match, and starts one
+     * Stripe Checkout for all of them. The match only appears in the lobby once that is paid.
      */
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate(BookingController::slotRules() + [
-            'facilityID' => 'required|integer', // existence is checked by BookingService::reserve
+            'facilityIDs' => 'required_without:facilityID|array|min:1|max:20', // existence is checked by BookingService::reserve
+            'facilityIDs.*' => 'integer|distinct',
+            'facilityID' => 'integer', // one court, as sent by pages opened before several courts were possible
             'title' => 'required|string|min:3|max:60',
             'skillLevel' => 'required|in:Beginner,Intermediate,Advanced,All Levels',
             // No per-court player limit; 100 is only a sanity cap against typos
@@ -83,6 +85,7 @@ class MatchController extends Controller
             'description' => 'nullable|string|max:500',
             'paymentMethod' => 'nullable|in:card,fpx', // fpx = online banking; both are paid on Stripe's page
         ]);
+        $data['facilityIDs'] ??= [$data['facilityID']];
         $method = $data['paymentMethod'] ?? 'card';
 
         $user = $request->user();
@@ -220,7 +223,7 @@ class MatchController extends Controller
             ->when($fromDate, fn ($q) => $q->where('bookingDate', '>=', $fromDate))
             ->pluck('bookingID')->all();
 
-        return GameMatch::whereIn('bookingID', $paidBookings)->with(['booking.facility', 'host']);
+        return GameMatch::whereIn('bookingID', $paidBookings)->with(['booking.facility', 'courts.facility', 'host']);
     }
 
     /** Limits a match query to ones the user hosts or has joined. */
@@ -258,6 +261,7 @@ class MatchController extends Controller
     public static function present(GameMatch $m, int $userID): array
     {
         $b = $m->booking;
+        $courts = $m->playableCourts();
         $start = BookingService::startsAt($b);
         $end = BookingService::endsAt($b);
 
@@ -273,8 +277,9 @@ class MatchController extends Controller
             'id' => $m->matchID,
             'title' => $m->displayTitle(),
             'sport' => BookingService::sportOf($b->facility->facilityType),
-            'facility' => $b->facility->facilityName,
-            'location' => $b->facility->location,
+            'facility' => $m->courtNames(),
+            'courtCount' => $courts->count(),
+            'location' => $courts->map(fn (Booking $c) => $c->facility?->location)->filter()->unique()->implode(', ') ?: null,
             'host' => $m->host?->userFullName,
             'level' => $m->skillLevel,
             'description' => $m->description,
@@ -286,7 +291,7 @@ class MatchController extends Controller
             'joined' => (int) $m->currentPlayersCount,
             'total' => (int) $m->requiredPlayers,
             'slots' => max(0, (int) $m->requiredPlayers - (int) $m->currentPlayersCount),
-            'courtTotal' => number_format((float) $b->totalAmount, 2, '.', ''),
+            'courtTotal' => number_format((float) $courts->sum('totalAmount'), 2, '.', ''),
             'status' => $status,
             'isHost' => $m->hostUserID === $userID,
             'isJoined' => (bool) $m->is_joined,

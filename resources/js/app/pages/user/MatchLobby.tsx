@@ -22,6 +22,7 @@ export type MatchSummary = {
   joined: number;
   total: number;
   slots: number;
+  courtCount?: number;
   courtTotal: string;
   status: "Open" | "Full" | "In Progress" | "Completed" | "Cancelled";
   isHost: boolean;

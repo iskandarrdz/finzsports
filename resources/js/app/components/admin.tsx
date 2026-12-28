@@ -274,7 +274,7 @@ export function WalkInModal({ preset, onClose, onDone }: { preset?: WalkInPreset
 
 /* ---------- cancel a confirmed booking ---------- */
 
-export type ActionBooking = { id: number; ref: string; member: string; facility: string; date: string; time: string; amount: number; paymentStatus: string; isMatch?: boolean; isGuest?: boolean };
+export type ActionBooking = { id: number; ref: string; member: string; facility: string; date: string; time: string; amount: number; paymentStatus: string; isMatch?: boolean; matchHasOtherCourts?: boolean; isGuest?: boolean };
 
 export function CancelBookingModal({ booking, onClose, onDone }: { booking: ActionBooking; onClose: () => void; onDone: (message: string) => void }) {
   const [confirm, confirmDialog] = useConfirm();
@@ -288,7 +288,7 @@ export function CancelBookingModal({ booking, onClose, onDone }: { booking: Acti
   const submit = async () => {
     if (reason.trim().length < 3) { setError(t(booking.isGuest ? "Give a short reason." : "Give a short reason. The member will see it.")); return; }
     const ok = await confirm([
-      { title: t("Cancel {ref}?", { ref: booking.ref }), message: <p>{titleCase(booking.member)} · {booking.facility}<br />{booking.date}, {booking.time}{booking.isMatch && <><br /><strong>{t("The social match on this court is cancelled too.")}</strong></>}</p>, confirmText: t("Continue") },
+      { title: t("Cancel {ref}?", { ref: booking.ref }), message: <p>{titleCase(booking.member)} · {booking.facility}<br />{booking.date}, {booking.time}{booking.isMatch && <><br /><strong>{t(booking.matchHasOtherCourts ? "The social match stays open on its other courts." : "The social match on this court is cancelled too.")}</strong></>}</p>, confirmText: t("Continue") },
       { title: t("This cannot be undone"), message: <p>{refund ? tr(booking.isGuest ? "Mark {amount} as refunded. Remember to return the money to the guest." : "Mark {amount} as refunded and take back the reward points. Remember to return the money to the member.", { amount: <strong>{money(booking.amount)}</strong> }) : t("The booking is cancelled without a refund.")}</p>, confirmText: t("Cancel Booking"), tone: "danger" },
     ]);
     if (!ok) return;

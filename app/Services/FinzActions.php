@@ -149,7 +149,7 @@ class FinzActions
         abort_if(abs($fresh['total'] - $quoted) >= 0.01, 422, __('The price has changed. Please ask again.'));
 
         $result = $action === 'host_social_match'
-            ? $this->checkout->hostMatch($user, $fresh['data'])
+            ? $this->checkout->hostMatch($user, $fresh['data'] + ['facilityIDs' => [$fresh['data']['facilityID']]])
             : $this->checkout->bookCourts($user, $fresh['data']);
 
         abort_if(is_string($result), 422, is_string($result) ? $result : '');

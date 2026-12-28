@@ -1,7 +1,7 @@
 import { apiFetch } from "../../api";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { Users, Trophy, MapPin, Calendar, Clock, AlignLeft, Timer, Type, Gauge, Info, Crown, CreditCard, Landmark } from "lucide-react";
+import { Users, Trophy, MapPin, Calendar, Clock, AlignLeft, Timer, Type, Gauge, Info, Crown, CreditCard, Landmark, Check } from "lucide-react";
 import {
   minBookingDate, hourLabel, isPastSlot, startHourOptions, firstAvailableHour,
   durationOptions, endTimeLabel, maxDurationFrom, rm,
@@ -34,7 +34,7 @@ export default function CreateMatch() {
   const [form, setForm] = useState({
     title: "",
     sport: "Futsal",
-    facilityID: 0,
+    facilityIDs: [] as number[], // one or more courts
     date: "",
     hour: 20,      // start hour 8..25 (24 = 00:00 next day)
     duration: 1,   // 1-6 hours
@@ -42,6 +42,8 @@ export default function CreateMatch() {
     players: DEFAULT_PLAYERS.Futsal,
     description: "",
   });
+
+  const [playersEdited, setPlayersEdited] = useState(false); // until then, the number follows sport x courts
 
   const [courts, setCourts] = useState<Court[]>([]);
   const [courtsLoading, setCourtsLoading] = useState(false);
@@ -74,23 +76,34 @@ export default function CreateMatch() {
     return () => { ignore = true; };
   }, [form.sport, form.date, form.hour, form.duration, slotReady]);
 
-  // Keep the selected court valid: default to the first available one
+  /** Selects courts; the suggested number of players grows with them unless the host typed their own. */
+  const withCourts = (f: typeof form, facilityIDs: number[]) => ({
+    ...f, facilityIDs, players: playersEdited ? f.players : DEFAULT_PLAYERS[f.sport] * Math.max(facilityIDs.length, 1),
+  });
+
+  // Keep the selection valid when the slot changes: drop courts that aren't free, default to the first free one
   useEffect(() => {
-    const current = courts.find((c) => c.facilityID === form.facilityID);
-    if (!current || current.status !== "Available") {
-      const first = courts.find((c) => c.status === "Available");
-      setForm((f) => ({ ...f, facilityID: first?.facilityID ?? 0 }));
-    }
+    if (courts.length === 0) return;
+    const free = courts.filter((c) => c.status === "Available").map((c) => c.facilityID);
+    setForm((f) => {
+      const kept = f.facilityIDs.filter((id) => free.includes(id));
+      return withCourts(f, kept.length ? kept : free.slice(0, 1));
+    });
   }, [courts]);
 
-  const court = courts.find((c) => c.facilityID === form.facilityID && c.status === "Available");
+  const picked = courts.filter((c) => form.facilityIDs.includes(c.facilityID) && c.status === "Available");
+  const courtNames = picked.map((c) => c.facilityName).join(", ");
+  const toggleCourt = (id: number) =>
+    setForm((f) => withCourts(f, f.facilityIDs.includes(id) ? f.facilityIDs.filter((x) => x !== id) : [...f.facilityIDs, id]));
   const MAX_PLAYERS = 100; // sanity cap only; no per-court limit
   const players = Math.min(Math.max(form.players || 2, 2), MAX_PLAYERS);
-  const courtTotal = court?.subtotal ?? null;
+  const courtTotal = picked.length ? picked.reduce((sum, c) => sum + (c.subtotal ?? 0), 0) : null;
   const SportIcon = sportIcon(form.sport);
 
-  const changeSport = (sport: string) =>
-    setForm({ ...form, sport, facilityID: 0, players: DEFAULT_PLAYERS[sport] });
+  const changeSport = (sport: string) => {
+    setPlayersEdited(false);
+    setForm({ ...form, sport, facilityIDs: [], players: DEFAULT_PLAYERS[sport] });
+  };
 
   const changeDate = (date: string) => {
     let hour = form.hour;
@@ -108,7 +121,7 @@ export default function CreateMatch() {
     if (title.length < 3) return setError(t("Give your match a name (at least 3 characters)."));
     if (!form.date || form.date < minBookingDate()) return setError(t("Please choose a date that hasn't passed."));
     if (isPastSlot(form.date, form.hour)) return setError(t("That start time has already passed. Please choose a later time."));
-    if (!court) return setError(t("Please choose an available court."));
+    if (!picked.length) return setError(t("Please choose at least one available court."));
 
     // Double confirmation: match details, then payment
     const ok = await confirm([
@@ -117,7 +130,7 @@ export default function CreateMatch() {
         message: (
           <>
             <p className="font-display text-xl font-bold uppercase italic text-match">{title}</p>
-            <p>{tr("{sport} at {court}", { sport: <strong>{t(form.sport)}</strong>, court: court.facilityName })}</p>
+            <p>{tr("{sport} at {court}", { sport: <strong>{t(form.sport)}</strong>, court: courtNames })}</p>
             <p>{form.date}, {startTime} – {endTime} ({tn(form.duration, "{n} Hour", "{n} Hours")})</p>
             <p>{t(form.level)} · {t("{n} players (including you)", { n: players })}</p>
           </>
@@ -125,12 +138,12 @@ export default function CreateMatch() {
         confirmText: t("Details are correct"),
       },
       {
-        title: t("Pay RM {amount} for the court?", { amount: rm(courtTotal ?? 0) }),
+        title: t(picked.length > 1 ? "Pay RM {amount} for the courts?" : "Pay RM {amount} for the court?", { amount: rm(courtTotal ?? 0) }),
         message: (
           <>
             {method === "card"
-              ? <p>{t("You'll be taken to our secure payment page (Stripe). The court is held for 30 minutes while you pay.")}</p>
-              : <p>{t("You'll choose your bank on our secure payment page (Stripe), then approve the payment in your online banking. The court is held for 30 minutes while you pay.")}</p>}
+              ? <p>{tn(picked.length, "You'll be taken to our secure payment page (Stripe). Your court is held for 30 minutes while you pay.", "You'll be taken to our secure payment page (Stripe). Your courts are held for 30 minutes while you pay.")}</p>
+              : <p>{tn(picked.length, "You'll choose your bank on our secure payment page (Stripe), then approve the payment in your online banking. Your court is held for 30 minutes while you pay.", "You'll choose your bank on our secure payment page (Stripe), then approve the payment in your online banking. Your courts are held for 30 minutes while you pay.")}</p>}
             <p>{t("Your match opens to other players once payment succeeds.")}</p>
             <p className="font-medium text-slate-700">{t("The court booking is non-refundable, even if you cancel the match later.")}</p>
           </>
@@ -143,12 +156,12 @@ export default function CreateMatch() {
 
     setLoading(true);
     try {
-      // Laravel reserves the court, creates the match, and returns a Stripe Checkout link
+      // Laravel reserves the courts, creates the match, and returns a Stripe Checkout link
       const res = await apiFetch("/matches", {
         method: "POST",
         body: JSON.stringify({
           title,
-          facilityID: court.facilityID,
+          facilityIDs: picked.map((c) => c.facilityID),
           date: form.date,
           startHour: form.hour,
           duration: form.duration,
@@ -263,26 +276,6 @@ export default function CreateMatch() {
               </div>
 
               <div>
-                <Label>{t("Court")}</Label>
-                <div className="relative">
-                  <select required className={field} value={form.facilityID || ""} disabled={!slotReady || courtsLoading}
-                    onChange={(e) => setForm({ ...form, facilityID: Number(e.target.value) })}>
-                    {!slotReady ? <option value="">{t("Choose date & time first")}</option>
-                      : courtsLoading ? <option value="">{t("Checking courts...")}</option>
-                      : !courts.some((c) => c.status === "Available") ? <option value="">{t("No courts free at this time")}</option>
-                      : null}
-                    {courts.map((c) => (
-                      <option key={c.facilityID} value={c.facilityID} disabled={c.status !== "Available"}>
-                        {c.facilityName}{c.status === "Available" ? ` — RM ${rm(c.rate ?? 0)}/${t("hr")}` : ` (${t(c.status)})`}
-                      </option>
-                    ))}
-                  </select>
-                  <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={17} />
-                </div>
-                {courtsError && <p className="text-xs text-red-600 mt-1">{courtsError}</p>}
-              </div>
-
-              <div>
                 <Label>{t("Skill level")}</Label>
                 <div className="relative">
                   <select required className={field} value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}>
@@ -296,10 +289,40 @@ export default function CreateMatch() {
                 <Label>{t("Total players (incl. you)")}</Label>
                 <div className="relative">
                   <input type="number" min={2} max={MAX_PLAYERS} required value={form.players} className={`${inputMatchCls} pl-10`}
-                    onChange={(e) => setForm({ ...form, players: Number(e.target.value) })}
+                    onChange={(e) => { setPlayersEdited(true); setForm({ ...form, players: Number(e.target.value) }); }}
                     onBlur={() => setForm({ ...form, players })} />
                   <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={17} />
                 </div>
+              </div>
+
+              <div className="md:col-span-2" role="group" aria-label={t("Courts")}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <Label>{t("Courts")}</Label>
+                  {slotReady && <span className="text-xs text-slate-500 mb-1.5">{t("Tap courts to select one or more.")}</span>}
+                </div>
+                {courtsError ? <p className="text-sm text-red-600">{courtsError}</p>
+                  : !slotReady || courtsLoading || !courts.length ? (
+                    <div className="flex items-center gap-2.5 px-3.5 py-3 rounded-xl text-sm bg-slate-100 inset-3d text-slate-500">
+                      <MapPin size={17} className="shrink-0" /> {!slotReady ? t("Choose date & time first") : courtsLoading ? t("Checking courts...") : t("No courts free at this time")}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {courts.map((c) => {
+                        const free = c.status === "Available";
+                        const on = free && form.facilityIDs.includes(c.facilityID);
+                        return (
+                          <button type="button" key={c.facilityID} disabled={!free} aria-pressed={on} onClick={() => toggleCourt(c.facilityID)}
+                            className={`flex items-center gap-3 p-3 rounded-xl border-2 text-left transition ${on ? "border-match bg-match-soft" : free ? "raised-3d bg-white border-transparent hover:border-slate-300" : "border-slate-100 opacity-50 cursor-not-allowed"}`}>
+                            <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${on ? "chip-3d bg-match text-white" : "bg-slate-100 text-slate-500"}`}>{on ? <Check size={16} /> : <SportIcon size={16} />}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold text-slate-800 break-words">{c.facilityName}</span>
+                              <span className="block text-xs text-slate-500">{free ? `RM ${rm(c.rate ?? 0)}/${t("hr")}` : t(c.status)}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
               </div>
 
               <div className="md:col-span-2">
@@ -335,7 +358,7 @@ export default function CreateMatch() {
               <button type="button" onClick={() => navigate(-1)} className={`${btn.ghost} px-6 py-3`}>
                 {t("Cancel")}
               </button>
-              <button type="submit" disabled={loading || !court || title.length < 3}
+              <button type="submit" disabled={loading || courtsLoading || !picked.length || title.length < 3}
                 className={`${btn.match} flex-1 py-3 text-lg font-bold`}>
                 {loading ? t("Processing...") : courtTotal !== null ? t("Create Match & Pay RM {amount}", { amount: rm(courtTotal) }) : t("Create Match & Pay")}
               </button>
@@ -359,7 +382,7 @@ export default function CreateMatch() {
                 </h4>
                 <p className="text-sm text-slate-500">{t("Hosted by")} <span className="font-medium text-slate-700">{t("You")}</span> · {t(form.level)}</p>
                 <div className="mt-4 space-y-2 text-sm text-slate-600">
-                  <p className="flex items-center gap-2.5"><MapPin size={15} className="text-match" /> {court?.facilityName ?? t("Court")}</p>
+                  <p className="flex items-center gap-2.5"><MapPin size={15} className="text-match shrink-0" /> {courtNames || t("Court")}</p>
                   <p className="flex items-center gap-2.5"><Calendar size={15} className="text-match" /> {form.date || t("Date")}</p>
                   <p className="flex items-center gap-2.5"><Clock size={15} className="text-match" /> {startTime} – {endTime}</p>
                   <p className="flex items-center gap-2.5 font-semibold text-slate-700"><Users size={15} className="text-match" /> {t("{joined}/{total} players", { joined: 1, total: players })}</p>
@@ -369,9 +392,11 @@ export default function CreateMatch() {
 
             <div className="surface-3d bg-white border-l-4 !border-l-match p-4 rounded-xl text-sm text-slate-600 flex items-start gap-3">
               <Info className="shrink-0 mt-0.5 text-match" size={18} />
-              {courtTotal !== null && court?.rate != null ? (
+              {courtTotal !== null ? (
                 <p>
-                  {tr("As the host, you pay for the court: {price}.", { price: <strong className="text-brand-dark">RM {rm(court.rate)}/{t("hr")} × {form.duration}{t("h")} = RM {rm(courtTotal)}</strong> })}{" "}
+                  {picked.length === 1
+                    ? tr("As the host, you pay for the court: {price}.", { price: <strong className="text-brand-dark">RM {rm(picked[0].rate ?? 0)}/{t("hr")} × {form.duration}{t("h")} = RM {rm(courtTotal)}</strong> })
+                    : tr("As the host, you pay for the {n} courts: {price}.", { n: picked.length, price: <strong className="text-brand-dark">{picked.map((c) => `RM ${rm(c.subtotal ?? 0)}`).join(" + ")} = RM {rm(courtTotal)}</strong> })}{" "}
                   {tr("The court booking is {nonRefundable}, even if you cancel the match.", { nonRefundable: <strong className="text-brand-dark">{t("non-refundable")}</strong> })}
                 </p>
               ) : (
