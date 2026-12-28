@@ -1,9 +1,9 @@
 import { apiFetch } from "../../api";
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router";
-import { Search, Filter, Plus, Users, MapPin, Calendar, Clock, Trophy, Crown, ArrowRight, Sparkles, SlidersHorizontal } from "lucide-react";
+import { Search, Filter, Plus, Users, MapPin, Calendar, Clock, Trophy, Crown, ArrowRight, Sparkles } from "lucide-react";
 import { t, tn } from "../../i18n";
-import { StatusBadge, EmptyState, Spinner, KindTag, Meter, sportIcon, titleCase, btn, inputMatchCls, seg, saveUser, useCurrentUser } from "../../components/brand";
+import { StatusBadge, EmptyState, Spinner, KindTag, Meter, sportIcon, titleCase, btn, inputMatchCls, seg } from "../../components/brand";
 
 export type MatchSummary = {
   id: number;
@@ -27,6 +27,7 @@ export type MatchSummary = {
   status: "Open" | "Full" | "In Progress" | "Completed" | "Cancelled";
   isHost: boolean;
   isJoined: boolean;
+  fitsYou?: boolean; // lobby list only: favourite sport at the member's own level
 };
 
 /** Skill levels as intensity steps of the match blue (no traffic-light colours). */
@@ -43,17 +44,12 @@ const actionLabel = (m: MatchSummary) =>
   : "View Details");
 
 type Tab = "open" | "mine";
-type Recommendations = "off" | "setup" | "on";
 
 export default function MatchLobby() {
   const [tab, setTab] = useState<Tab>("open");
   const [matches, setMatches] = useState<MatchSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const user = useCurrentUser();
-  const [recommendations, setRecommendations] = useState<Recommendations>("off");
-  const [recommendedIDs, setRecommendedIDs] = useState<number[]>([]);
 
   const [search, setSearch] = useState("");
   const [sport, setSport] = useState("All");
@@ -64,12 +60,7 @@ export default function MatchLobby() {
     setError("");
     apiFetch(`/matches?scope=${tab}`)
       .then((res) => res.json())
-      .then((data) => {
-        if (!data.success) return setError(data.message || t("Failed to load matches."));
-        setMatches(data.matches);
-        setRecommendations(data.recommendations ?? "off"); // only sent for open matches
-        setRecommendedIDs(data.recommended ?? []);
-      })
+      .then((data) => data.success ? setMatches(data.matches) : setError(data.message || t("Failed to load matches.")))
       .catch(() => setError(t("Failed to load matches.")))
       .finally(() => setLoading(false));
   }, [tab]);
@@ -82,24 +73,6 @@ export default function MatchLobby() {
       (!q || [m.title, m.sport, m.facility, m.host, m.location ?? "", m.description ?? ""].some((v) => (v || "").toLowerCase().includes(q)))
     );
   }, [matches, search, sport, level]);
-
-  // Shown above the full list, and out of the way while the member searches for something specific
-  const browsing = !loading && !error && tab === "open" && !search.trim() && sport === "All" && level === "All";
-  const recommended = recommendedIDs.flatMap((id) => matches.find((m) => m.id === id) ?? []);
-  const reasonFor = (m: MatchSummary) => [
-    user?.favouriteSports?.includes(m.sport) && t("Your sport"),
-    user?.skillLevel && t(m.level === user.skillLevel ? "Your level" : "All levels welcome"),
-  ].filter(Boolean).join(" · ");
-
-  const turnOff = async () => {
-    setRecommendations("off");
-    const res = await apiFetch("/profile/match-preferences", {
-      method: "PUT",
-      body: JSON.stringify({ favouriteSports: user?.favouriteSports ?? [], skillLevel: user?.skillLevel ?? null, recommendMatches: false }),
-    }).then((x) => x.json()).catch(() => null);
-    if (res?.success) saveUser(res.user);
-    else setRecommendations("setup");
-  };
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -150,35 +123,6 @@ export default function MatchLobby() {
         </div>
       </div>
 
-      {/* Recommended for you: from the favourite sports and skill level in the profile */}
-      {browsing && recommendations === "setup" && (
-        <div className="surface-3d bg-white border-l-4 !border-l-match rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-match chip-3d text-white flex items-center justify-center shrink-0"><Sparkles size={20} /></div>
-          <div className="flex-1">
-            <p className="font-bold text-slate-800">{t("Get matches recommended for you")}</p>
-            <p className="text-sm text-slate-500">{t("Tell us your favourite sport and skill level.")}</p>
-          </div>
-          <div className="flex gap-2">
-            <button onClick={turnOff} className={`${btn.ghost} text-sm`}>{t("No thanks")}</button>
-            <Link to="/user/profile#match-preferences" className={`${btn.match} text-sm`}>{t("Set it up")}</Link>
-          </div>
-        </div>
-      )}
-      {browsing && recommendations === "on" && (
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-2xl font-bold uppercase italic text-brand-dark flex items-center gap-2"><Sparkles size={20} className="text-match" /> {t("Recommended for you")}</h3>
-            <Link to="/user/profile#match-preferences" className="text-sm font-semibold text-match flex items-center gap-1.5"><SlidersHorizontal size={14} /> {t("Change")}</Link>
-          </div>
-          {recommended.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-              {recommended.map((m) => <MatchCard key={m.id} m={m} reason={reasonFor(m)} />)}
-            </div>
-          ) : <p className="surface-3d bg-white rounded-2xl p-4 text-sm text-slate-500">{t("No open match fits your sport and level right now.")}</p>}
-          {matches.length > 0 && <h3 className="font-display text-2xl font-bold uppercase italic text-brand-dark pt-4">{t("All open matches")}</h3>}
-        </section>
-      )}
-
       {/* Matches grid */}
       {loading ? <Spinner label={t("Loading matches...")} />
         : error ? <div className="text-center py-10 text-red-600">{error}</div>
@@ -199,8 +143,8 @@ export default function MatchLobby() {
   );
 }
 
-/** One match in the lobby. `reason` says why it is recommended. */
-function MatchCard({ m, reason }: { m: MatchSummary; reason?: string }) {
+/** One match in the lobby. */
+function MatchCard({ m }: { m: MatchSummary }) {
   const Icon = sportIcon(m.sport);
   const pct = Math.min(100, Math.round((m.joined / Math.max(1, m.total)) * 100));
   return (
@@ -222,7 +166,7 @@ function MatchCard({ m, reason }: { m: MatchSummary; reason?: string }) {
         <h4 className="font-display text-2xl font-bold uppercase italic leading-tight text-brand-dark mt-3 line-clamp-2 group-hover:text-match transition-colors">{m.title}</h4>
         <p className="text-sm text-slate-500 mt-0.5">{t("Hosted by")} <span className="font-medium text-slate-700">{m.isHost ? t("You") : titleCase(m.host)}</span></p>
         {m.description && <p className="mt-2 text-sm text-slate-600 line-clamp-2 break-words">{m.description}</p>}
-        {reason && <p className="mt-2 self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-match-soft text-match text-xs font-bold"><Sparkles size={12} className="shrink-0" /> {reason}</p>}
+        {m.fitsYou && <p className="mt-2 self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-match-soft text-match text-xs font-bold"><Sparkles size={12} className="shrink-0" /> {t("Fits your sport and skill")}</p>}
 
         <div className="mt-4 space-y-2 text-sm text-slate-600">
           <p className="flex items-center gap-2.5"><MapPin size={15} className="text-match shrink-0" /> {m.facility}</p>

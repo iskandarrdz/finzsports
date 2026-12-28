@@ -2,49 +2,44 @@
 
 namespace App\Services;
 
+use App\Models\GameMatch;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
- * "Recommended for you" in the match lobby. Uses only the favourite sports and skill level the
- * member set in their profile, and only if they haven't turned recommendations off.
+ * Which social matches fit a member: one of their favourite sports, at their own level for that sport
+ * (both set in their profile). Marks cards in the match lobby and decides who gets new-match alerts.
  */
 class MatchRecommender
 {
     public const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 
-    private const LIMIT = 3;
-
-    /** off: turned off. setup: on, but no favourite sport or level chosen yet. on: ready. */
-    public static function status(User $user): string
+    /** One of the member's sports, at their level for that sport or open to all levels. */
+    public static function fits(User $user, string $sport, string $level): bool
     {
-        return match (true) {
-            $user->recommendMatches === false => 'off',
-            ! $user->favouriteSports && ! $user->skillLevel => 'setup',
-            default => 'on',
-        };
+        $levels = $user->sportLevels;
+
+        return isset($levels[$sport]) && in_array($level, [$levels[$sport], 'All Levels'], true);
+    }
+
+    /** Turned on "Email me about new matches". */
+    public static function wantsAlerts(User $user): bool
+    {
+        return $user->emailNewMatches === true;
     }
 
     /**
-     * Best matches first: the member's own level, then matches for all levels. Other sports and
-     * other levels are never recommended. Equal matches keep their order (soonest first).
+     * Matches a member can be told about: still open to join, not theirs, and both the sport and
+     * the level fit.
      *
-     * @param  Collection<int, array>  $matches  lobby matches as MatchController::present() shapes them
-     * @return int[] match IDs
+     * @param  Collection<int, GameMatch>  $matches  with booking.facility and participants loaded
+     * @return Collection<int, GameMatch>
      */
-    public static function pick(User $user, Collection $matches): array
+    public static function alertable(User $user, Collection $matches): Collection
     {
-        if (self::status($user) !== 'on') {
-            return [];
-        }
-        $sports = (array) $user->favouriteSports;
-        $level = $user->skillLevel;
-
-        return $matches
-            ->filter(fn (array $m) => $m['status'] === 'Open' && ! $m['isHost'] && ! $m['isJoined'])
-            ->filter(fn (array $m) => ! $sports || in_array($m['sport'], $sports, true))
-            ->filter(fn (array $m) => ! $level || in_array($m['level'], [$level, 'All Levels'], true))
-            ->sortBy(fn (array $m) => $level && $m['level'] !== $level ? 1 : 0) // stable sort
-            ->take(self::LIMIT)->pluck('id')->values()->all();
+        return $matches->filter(fn (GameMatch $m) => $m->isJoinable()
+            && $m->hostUserID !== $user->userID
+            && ! $m->participants->contains('userID', $user->userID)
+            && self::fits($user, BookingService::sportOf($m->booking->facility?->facilityType ?? ''), $m->skillLevel))->values();
     }
 }

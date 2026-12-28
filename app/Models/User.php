@@ -48,7 +48,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     protected $attributes = ['userRole' => 'User', 'rewardPoints' => 0];
 
-    protected $appends = ['emailVerified', 'googleLinked'];
+    protected $appends = ['emailVerified', 'googleLinked', 'sportLevels'];
 
     /** Language for this member's emails and receipts: "en" or "ms" (EN / BM switch, `locale` field). */
     public function preferredLocale(): string
@@ -61,8 +61,9 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return [
             'password' => 'hashed',
             'rewardPoints' => 'integer',
-            // Match lobby recommendations: favouriteSports (list), skillLevel, recommendMatches (unset = on)
-            'recommendMatches' => 'boolean',
+            'emailNewMatches' => 'boolean',      // alerts for new matches that fit sportLevels (unset = off)
+            'matchAlertsOnAt' => 'datetime',     // when they were turned on: older matches aren't new
+            'matchAlertSentAt' => 'datetime',    // last alert email, at most one a day
             'email_verified_at' => 'datetime',
             'verificationSentAt' => 'datetime',
             'googleLinkedAt' => 'datetime',
@@ -91,6 +92,18 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function getGoogleLinkedAttribute(): bool
     {
         return ! empty($this->attributes['googleId']);
+    }
+
+    /**
+     * Favourite sports with the member's level in each, e.g. ["Badminton" => "Intermediate"].
+     * Before 30 Dec 2026 there was one skillLevel for every sport in favouriteSports (level may be null).
+     */
+    public function getSportLevelsAttribute(): array
+    {
+        // Read from $attributes: Laravel passes no value when it adds this to the JSON ($appends)
+        return isset($this->attributes['sportLevels'])
+            ? (array) $this->attributes['sportLevels']
+            : array_fill_keys((array) ($this->attributes['favouriteSports'] ?? []), $this->attributes['skillLevel'] ?? null);
     }
 
     // ----- Email verification -----

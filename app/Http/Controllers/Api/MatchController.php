@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\GameMatch;
 use App\Models\MatchParticipant;
+use App\Models\Payment;
 use Illuminate\Support\Collection;
 use App\Services\BookingService;
 use App\Services\CheckoutService;
@@ -39,12 +40,14 @@ class MatchController extends Controller
             // mine: still running or upcoming. open: not started yet, so people can still join (full ones show as Full)
             ->filter(fn (GameMatch $m) => ($mine ? BookingService::endsAt($m->booking) : BookingService::startsAt($m->booking))->greaterThan(now()))
             ->values()
-            ->map(fn (GameMatch $m) => $this->present($m, $userID));
+            ->map(function (GameMatch $m) use ($request, $userID) {
+                $match = self::present($m, $userID);
 
-        return response()->json(['success' => true, 'matches' => $matches] + ($mine ? [] : [
-            'recommendations' => MatchRecommender::status($request->user()),
-            'recommended' => MatchRecommender::pick($request->user(), $matches), // match IDs, best first
-        ]));
+                // Someone else's match in my sport and at my level: marked on its lobby card
+                return $match + ['fitsYou' => ! $match['isHost'] && MatchRecommender::fits($request->user(), $match['sport'], $match['level'])];
+            });
+
+        return response()->json(['success' => true, 'matches' => $matches]);
     }
 
     /** GET /api/matches/{id}: full details incl. player list. */
@@ -228,6 +231,22 @@ class MatchController extends Controller
             ->pluck('bookingID')->all();
 
         return GameMatch::whereIn('bookingID', $paidBookings)->with(['booking.facility', 'courts.facility', 'host']);
+    }
+
+    /**
+     * Matches people can still join, soonest first, and when each was paid for (when it opened).
+     *
+     * @return array{0: Collection<int, GameMatch>, 1: Collection<int, Carbon>} the second is keyed by matchID
+     */
+    public static function openWithPaidTimes(): array
+    {
+        $matches = self::baseQuery(self::recentDate())->with('participants')->where('matchStatus', '!=', 'Cancelled')->get()
+            ->filter(fn (GameMatch $m) => $m->isJoinable())
+            ->sortBy(fn (GameMatch $m) => BookingService::startsAt($m->booking)->timestamp)->values();
+        $payments = Payment::whereIn('transactionID', $matches->pluck('booking.transactionID')->filter()->values()->all())
+            ->where('status', 'Paid')->get()->keyBy('transactionID');
+
+        return [$matches, $matches->mapWithKeys(fn (GameMatch $m) => [$m->matchID => $payments->get($m->booking->transactionID)?->paidAt])->filter()];
     }
 
     /** Limits a match query to ones the user hosts or has joined. */

@@ -51,17 +51,22 @@ class ProfileController extends Controller
         ]);
     }
 
-    /** PUT /api/profile/match-preferences: what "Recommended for you" in the match lobby uses. */
+    /**
+     * PUT /api/profile/match-preferences: any of
+     * {sportLevels: {"Badminton": "Intermediate"}, emailNewMatches: bool}
+     */
     public function matchPreferences(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'favouriteSports' => 'present|array',
-            'favouriteSports.*' => ['distinct', Rule::in(array_keys(BookingService::SPORTS))],
-            'skillLevel' => ['present', 'nullable', Rule::in(MatchRecommender::LEVELS)],
-            'recommendMatches' => 'required|boolean',
+            'sportLevels' => 'sometimes|array:'.implode(',', array_keys(BookingService::SPORTS)),
+            'sportLevels.*' => ['required', Rule::in(MatchRecommender::LEVELS)],
+            'emailNewMatches' => 'sometimes|boolean',
         ]);
 
         $user = $request->user();
+        if (($data['emailNewMatches'] ?? false) && ! $user->emailNewMatches) {
+            $data['matchAlertsOnAt'] = now(); // only matches opened from now on
+        }
         $user->forceFill($data)->save();
 
         return response()->json(['success' => true, 'message' => __('Match preferences saved.'), 'user' => $user->fresh()]);
