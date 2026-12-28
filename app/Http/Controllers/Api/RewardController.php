@@ -10,6 +10,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Support\MemberTier;
 use App\Support\Mongo;
 
 class RewardController extends Controller
@@ -73,6 +74,7 @@ class RewardController extends Controller
             'success' => true,
             'currentPoints' => (int) $user->rewardPoints,
             'lifetimePoints' => (int) $earned->sum('points'),
+            'tier' => MemberTier::of(Booking::where('userID', $user->userID)->get())['tier'], // same as Dashboard and Profile
             'activeVouchers' => RewardRedemption::where('userID', $user->userID)
                 ->where('status', 'Active')->where('expiresAt', '>', now())->count(),
             'catalog' => $catalog,

@@ -38,9 +38,6 @@ const CATEGORIES = ["All", "Food & Beverage", "Equipment", "Merchandise", "Court
 const categoryIcon = (c: string) =>
   c === "Food & Beverage" ? Coffee : c === "Equipment" ? Dumbbell : c === "Merchandise" ? Shirt : Trophy;
 
-const getTier = (lifetime: number) =>
-  t(lifetime >= 5000 ? "Platinum Member" : lifetime >= 1000 ? "Gold Member" : "Silver Member");
-
 type Tab = "catalog" | "vouchers" | "history";
 
 export default function Rewards() {
@@ -49,6 +46,7 @@ export default function Rewards() {
 
   const [points, setPoints] = useState(0);
   const [lifetime, setLifetime] = useState(0);
+  const [tier, setTier] = useState("Rookie");
   const [activeCount, setActiveCount] = useState(0);
   const [catalog, setCatalog] = useState<Reward[]>([]);
   const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -76,6 +74,7 @@ export default function Rewards() {
       if (!r.success) throw new Error(r.message);
       setPoints(r.currentPoints);
       setLifetime(r.lifetimePoints);
+      setTier(r.tier);
       setActiveCount(r.activeVouchers);
       setCatalog(r.catalog);
       setHistory(r.history);
@@ -144,7 +143,7 @@ export default function Rewards() {
             <div className="w-11 h-11 rounded-xl bg-white/15 chip-3d flex items-center justify-center"><Trophy size={22} /></div>
           </div>
           <p className="font-display text-6xl font-bold leading-none mt-1 num-3d-light">{points.toLocaleString()}</p>
-          <p className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 text-xs font-bold uppercase tracking-wide"><Star size={12} className="fill-amber-400 text-amber-400" /> {getTier(lifetime)}</p>
+          <p className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 text-xs font-bold uppercase tracking-wide"><Star size={12} className="fill-amber-400 text-amber-400" /> {t(tier)}</p>
         </div>
 
         <div className="surface-3d lift-3d bg-white p-6 rounded-2xl">

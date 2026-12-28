@@ -12,6 +12,7 @@ use App\Models\RewardRedemption;
 use App\Models\User;
 use App\Services\BookingService;
 use App\Services\PaymentService;
+use App\Support\MemberTier;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,14 +24,6 @@ use Illuminate\Support\Collection;
  */
 class DashboardController extends Controller
 {
-    /** Member tiers by lifetime points earned (1 point per RM 1 paid). */
-    private const TIERS = [
-        ['name' => 'Rookie', 'min' => 0],
-        ['name' => 'Pro', 'min' => 300],
-        ['name' => 'Elite', 'min' => 1000],
-        ['name' => 'Legend', 'min' => 3000],
-    ];
-
     public function __construct(private BookingService $bookings) {}
 
     /** GET /api/dashboard */
@@ -81,8 +74,6 @@ class DashboardController extends Controller
             ->map(fn (Collection $c, string $sport) => ['sport' => $sport, 'hours' => $hours($c), 'sessions' => $c->count()])
             ->sortByDesc('hours')->values();
 
-        $lifetimePoints = (int) floor($paid->sum(fn (Booking $b) => (float) $b->totalAmount));
-
         return response()->json([
             'success' => true,
             'user' => [
@@ -90,7 +81,7 @@ class DashboardController extends Controller
                 'username' => $user->username,
                 'points' => (int) $user->rewardPoints,
                 'memberSince' => Carbon::parse($user->dateAdded)->translatedFormat('M Y'),
-                ...$this->tier($lifetimePoints),
+                ...MemberTier::of($all),
             ],
             'stats' => [
                 'upcomingBookings' => $upcoming->count(),
@@ -118,26 +109,6 @@ class DashboardController extends Controller
     }
 
     // ------------------------------------------------------------------
-
-    private function tier(int $lifetime): array
-    {
-        $current = self::TIERS[0];
-        $next = null;
-        foreach (self::TIERS as $i => $t) {
-            if ($lifetime >= $t['min']) {
-                $current = $t;
-                $next = self::TIERS[$i + 1] ?? null;
-            }
-        }
-
-        return [
-            'tier' => $current['name'],
-            'lifetimePoints' => $lifetime,
-            'nextTier' => $next['name'] ?? null,
-            'pointsToNextTier' => $next ? $next['min'] - $lifetime : 0,
-            'tierProgress' => $next ? round(($lifetime - $current['min']) / ($next['min'] - $current['min']) * 100) : 100,
-        ];
-    }
 
     private function presentBooking(Booking $b): array
     {
